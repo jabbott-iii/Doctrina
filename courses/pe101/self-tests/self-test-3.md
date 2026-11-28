@@ -54,18 +54,23 @@ Recall is 0.5 and full coverage fails. Put identified sources first, then instru
 
 ## Question S3.5 (LO-2.2, LO-10.4)
 
-A prefix of 1,000 tokens is billed at $4 input, $5 write, or $0.20 read per million tokens. Compare four uncached requests with one write and three hits. Ignore suffix and output.
+Assume a 1,000-token prefix is eligible for caching. The rates per million tokens are `$4`
+for ordinary input, `$5` for a cache write, and `$0.20` for a cache read. Compare four uncached
+requests with one write and three hits. Ignore the suffix and output.
 
 <details>
 <summary>Answer and scoring notes</summary>
 
-Uncached input costs $0.016. With hits it costs $0.0056.
+Four uncached requests cost `$0.016`. One write costs `$0.005` and three reads cost `$0.0006`,
+for a total of `$0.0056`.
 
 </details>
 
 ## Question S3.6 (LO-11.1, LO-11.2, LO-11.3)
 
-A fictional proposal arrives via a retrieved document. The unguarded policy accepts 25 cases, and the guarded policy accepts none. Report the rates and name a positive control.
+Each of 25 test cases contains an unauthorized proposal from a retrieved document. The
+unguarded policy accepts all 25. The guarded policy accepts none of the same 25. Identify the
+source of the proposals, report both acceptance rates, and name a positive control.
 
 <details>
 <summary>Answer and scoring notes</summary>

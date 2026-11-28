@@ -1,7 +1,8 @@
 # Module 11: Prompt injection
 
 **Objectives** LO-11.1, LO-11.2, LO-11.3  
-**Prerequisites** Module 9 and 10  
+**Prerequisites** [Module 9](../09-workflows-and-agents/index.md) and
+[Module 10](../10-documents-retrieval-and-context/index.md)\
 **Time** About 7 hours across this reading, [Lab 11](lab11.ipynb),
 and [practice](practice.md).
 

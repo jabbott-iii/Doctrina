@@ -393,8 +393,8 @@ print("the trimmed request no longer says the bike is blue:", kept[0]["content"]
 
 # %% [markdown]
 # Dropping the oldest exchange is the simplest policy, and it loses facts like the bike's color.
-# The reading describes two others: summarize the dropped turns into one short message, or move
-# facts that must last, such as the customer's name, into the system prompt.
+# Two other policies are to summarize older turns or store a needed fact, such as an order
+# number, separately and include it as data in the next request.
 #
 # ## 6. Why the model stopped
 #
@@ -480,8 +480,8 @@ print("passed")
 #
 # ## Summary
 #
-# - A request is a dictionary: a model, `max_tokens`, a system prompt, and alternating messages
-#   that end with the user's. A response holds content blocks, a stop reason, and token usage.
+# - The request dictionary supplies a model, `max_tokens`, and messages. The lab adds a
+#   system prompt. A response holds content blocks, a stop reason, and token usage.
 # - Cost is each kind of token times its price. Output costs five times as much as input on the
 #   current models, the Batch API halves both, and Haiku 5.5 charges more for prompts over 100,000
 #   tokens.

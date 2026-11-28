@@ -1,7 +1,8 @@
 # Module 10: Documents, retrieval, and context
 
 **Objectives** LO-10.1, LO-10.2, LO-10.3, LO-10.4  
-**Prerequisites** Module 7 and 8  
+**Prerequisites** [Module 7](../07-evaluating-prompts/index.md) and
+[Module 8](../08-structured-output-and-tools/index.md)\
 **Time** About 8 hours across this reading, [Lab 10](lab10.ipynb),
 and [practice](practice.md).
 
@@ -20,11 +21,14 @@ match verifies provenance. A separate judgment checks whether the quote supports
 
 ## Retrieve with BM25
 
-Search ranks documents for the question before composing an answer. BM25 gives more
-weight to words that occur in fewer documents, limits the benefit of repetition, and
-adjusts for document length. Here $N$ is the number of documents, $df$ is the number
-containing a query term, $tf$ is its count in one document, and $L/\bar L$ is document
-length divided by average length. Count each distinct query word once.
+BM25 is a formula for ranking documents by how well they match a search query. A word such
+as “bicycle” adds little if it appears in almost every handbook section. A rarer word such
+as “loan” can move a relevant section up the list. Repeating a word helps progressively less.
+
+Here $N$ is the total number of documents. Document frequency ($df$) counts the documents
+containing a query term. Term frequency ($tf$) counts its occurrences in the document being
+scored. The ratio $L/\bar L$ is document length divided by average length. The lab counts
+each distinct query word once.
 
 For a term, multiply its inverse document frequency
 $\log(1 + (N-df+0.5)/(df+0.5))$ by

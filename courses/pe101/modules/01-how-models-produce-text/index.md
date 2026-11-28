@@ -14,9 +14,9 @@ will see where next-token probabilities come from, how a model turns them into t
 the same prompt can give different answers. Last, you will see what the context window is and
 why a model remembers nothing it can't see.
 
-In Lab 1 you build a tokenizer and a small language model yourself. They are tiny, but they work
-the same way as the real thing in every respect this module covers but one, which the reading
-names.
+In Lab 1 you build a tokenizer and a model that predicts the next token from the previous two.
+You can inspect every count and every draw. That makes it possible to see how the same prompt
+can lead to two different continuations.
 
 ## Text in, tokens out
 
@@ -25,10 +25,10 @@ vocabulary, each with a number. A common word is often one token. A rare word, a
 in a language the vocabulary saw little of is split into several. A **tokenizer** turns text
 into tokens and back.
 
-Most tokenizers for large language models learn their vocabulary with a method called byte-pair
-encoding (BPE), which Sennrich, Haddow, and Birch adapted from data compression to split rare
-words into pieces. BPE starts with single characters and repeats one step: find the pair of
-adjacent symbols that occurs most often in a training text, and merge it into a new symbol.
+One way to learn a token vocabulary is **byte-pair encoding (BPE)**. Sennrich, Haddow, and Birch
+adapted it from data compression to split rare words into pieces. The lab starts with single
+characters. A byte-level tokenizer starts with bytes. In either case, BPE finds a frequent pair
+of adjacent symbols and merges it into one symbol, then counts pairs again.
 
 ### Worked example: three merges
 
@@ -52,17 +52,18 @@ its word occurs:
    `ride`, `ride r`, `h ide`.
 
 After three merges, "ride" is a single token, "rider" is two (`ride` and `r`), and "hide" is two
-(`h` and `ide`). The vocabulary favors what the training text repeats most. A tokenizer for a
-real model makes tens of thousands of merges over a huge training text, and then applies them,
-in the order it learned them, to any new text.
+(`h` and `ide`). The vocabulary favors what the training text repeats most. A large BPE
+tokenizer can learn tens of thousands of merges. It applies them to new text in the order it
+learned them.
 
 ### Why token counts differ from word counts
 
 Because the merges come from the training text, a tokenizer packs text like its training text
 tightly and splits other text into more pieces. In Lab 1, a tokenizer trained on English notes
-about a bicycle shop gives 3.2 characters per token on those notes, and only about 1.5 on a
-Spanish version of them and on a Python program. The word "mechanic" is one token, and
-"mecánico" is five: `" mec"`, `"á"`, `"n"`, `"ic"`, and `"o"`.
+about a bicycle shop gives 3.2 characters per token on those notes, 1.6 on the Spanish version,
+and 1.5 on a Python program. In “The mechanic” the tokenizer keeps the space and “mechanic” in
+one token. In “El mecánico” the space and the second word take five tokens together.
+The first token is `" mec"`, followed by `"á"`, `"n"`, `"ic"`, and `"o"`.
 
 Four consequences follow for anyone who writes prompts:
 
@@ -77,9 +78,8 @@ Four consequences follow for anyone who writes prompts:
 - **Tokens don't line up with words.** In Lab 1, "They" becomes `"The"` and `"y"`. A model that
   is asked to count letters, reverse a word, or match a rhyme works on pieces whose boundaries it
   never chose.
-- **Spaces are part of tokens.** `" mechanic"`, with its leading space, and `"mechanic"`, without
-  one, are different tokens. A prompt template that adds or drops a space changes the tokens the
-  model reads.
+- **A space can be part of a token.** Remove the space from `" mechanic"` in Lab 1 and the
+  tokenizer splits the remaining word into four pieces, `"me"`, `"c"`, `"han"`, and `"ic"`.
 
 ## Next-token probabilities
 
@@ -104,18 +104,16 @@ once. Then
 $$P(\text{" is"} \mid \text{"the bike"}) = \frac{3}{4} = 0.75, \qquad
 P(\text{" needs"} \mid \text{"the bike"}) = \frac{1}{4} = 0.25,$$
 
-and every other token gets probability 0. A context the model never saw gets no probabilities at
-all, which is the n-gram model's great weakness.
+and every other token gets probability 0. For a pair of tokens it has never seen, the lab's
+model has no counts to turn into probabilities. One way to handle that case is to use the
+counts for the last token alone.
 
 ### What real models do differently
 
-A large language model computes $P(w \mid c)$ with a neural network, the **transformer**, instead
-of a table of counts. It looks at the whole context, up to many thousands of tokens, not only
-the last two, and it gives sensible probabilities for contexts it never saw, because it has
-learned patterns rather than memorizing sequences. This course doesn't teach how a transformer
-works, because prompt engineering doesn't need it. Everything else in this module, from the
-tokens going in to the sampling that comes out, works the same way for a transformer as for the
-trigram model in Lab 1.
+A **transformer** is a neural network that can use relationships across a much longer context.
+Its learned weights let it assign next-token probabilities even to a sequence it never saw
+during training. The lab's trigram model looks up counts for the last two tokens. Both models
+produce a distribution over possible next tokens, which lets us study how a token is chosen.
 
 ## From probabilities to text
 
@@ -123,11 +121,12 @@ The model's probabilities don't say which token to write. A **decoding** rule de
 from a loop: get the probabilities for the context, choose a token, append it to the context,
 and repeat, until the model chooses a token that ends its turn or reaches a length limit.
 
-**Greedy decoding** always takes the most likely token. It sounds safe, but it fails. In Lab 1,
+**Greedy decoding** takes a most likely token at each step. In Lab 1,
 greedy decoding from "The mechanic" produces "The mechanic puts the bike in the tire. Then the
-mechanic puts the bike in the tire. Then…" forever: once a sequence repeats, the most likely
-continuation repeats with it. Holtzman and colleagues showed that large neural models fail the
-same way, producing repetitive, bland text when decoding always favors the likeliest tokens.
+mechanic puts the bike in the tire. Then…" until the length limit. In this trigram model, the
+same final pair leads to the same choice each time. In their experiments on open-ended text,
+Holtzman and colleagues also found that favoring high-probability sequences could lead to
+repetitive output.
 
 **Sampling** instead picks each token at random, in proportion to its probability. A token with
 probability 0.55 is chosen about 55 times in 100. Two settings reshape the probabilities before
@@ -169,8 +168,8 @@ unlikely tokens, where nonsense tends to come from, while leaving variety among 
 Because each token is sampled, two runs of the same prompt can choose differently at the first
 uncertain token, and every later token then follows a different context. In Lab 1, three seeds
 for the random number generator give three different continuations of "The mechanic". The same
-seed gives the same text every time, but that is a property of the lab's code: a hosted model
-gives you no seed.
+seed reproduces the lab result. The Claude Messages API used in this course has no seed
+parameter.
 
 On current Claude models you can't turn the variety down with temperature either. Anthropic's
 documentation for the Messages API says that Claude models from version 4.7 on don't support
@@ -192,10 +191,9 @@ window can't affect the prediction, however important it is. The trigram model's
 tokens. The current Claude models have a 1M-token context window, and can write up to 128K
 tokens in one response, according to Anthropic's models overview.
 
-A model also keeps nothing between requests. Each request is read from scratch: the model
-doesn't remember an earlier conversation, an earlier answer, or an instruction you gave
-yesterday. A chat program seems to remember because it sends the whole conversation again with
-each new message. Module 2 builds that history, and keeps it inside the window.
+The Claude Messages API is stateless. To make an earlier detail available in a new request,
+the application can send the relevant turns or a summary containing that detail. Module 2
+builds a conversation history and keeps it inside the window.
 
 ### Worked example: will it fit?
 
@@ -208,20 +206,20 @@ per word.
 ## Common misconceptions
 
 - **"A token is a word."** It is a piece of text from the tokenizer's vocabulary. In Lab 1,
-  "mecánico" takes five tokens and "They" takes two. Estimate tokens from characters or words
-  only as a rough guide, and count with the model's tokenizer when it matters.
+  the four letters in “They” take two tokens. Use character or word counts for a rough estimate
+  and count with the model's tokenizer when it matters.
 - **"A token count is a token count."** Counts depend on the tokenizer. Anthropic's newer
   tokenizer produces about 30% more tokens for the same text than the one before it, so a
   budget measured on an older model is wrong for a newer one.
-- **"Lower temperature makes a model more accurate."** It makes the model more predictable, not
-  more correct. The likeliest token can be wrong: the trigram model's greedy text, "puts the bike
-  in the tire", is its likeliest output and makes no sense.
-- **"Higher temperature makes a model more creative."** It only shifts probability toward tokens
-  the model already rated unlikely. It adds no knowledge, and at a high enough temperature it
-  mostly adds mistakes.
+- **"Lower temperature makes a model more accurate."** Lowering the temperature favors the
+  most likely next tokens. In Lab 1, choosing the most likely token at each step produces
+  “puts the bike in the tire.” Each choice can be likely even when the sentence makes no sense.
+- **"Higher temperature makes a model more creative."** A higher temperature makes the
+  probabilities of the available tokens more even. You may get more varied answers. Check
+  whether they meet the task.
 - **"The model remembers what I told it before."** It sees only what is in the current request,
-  and only the part of that inside its context window. In Lab 1, a note at the start of a long
-  text vanishes from a 500-token window, and nothing in the window says it was ever there.
+  and only the part inside its context window. In Lab 1's 500-token window exercise, the
+  note about the customer's bike eventually falls outside the retained text.
 
 ## Summary
 
@@ -230,11 +228,11 @@ per word.
   tokens. Costs and limits are counted in tokens, and counts differ between tokenizers.
 - A language model gives a probability for every possible next token. An n-gram model counts; a
   transformer computes, from the whole context.
-- Text comes from a decoding loop. Greedy decoding repeats itself; sampling varies. Temperature
+- Text comes from a decoding loop. Greedy decoding can repeat a sequence. Temperature
   sharpens or flattens the probabilities, and top-p drops the unlikely tail.
 - One prompt gives different outputs because each token is sampled. Current Claude models don't
   let you set a temperature, so prompts narrow the variety and evaluations measure it.
-- A model sees only its context window, and nothing carries over between requests.
+- The application chooses which earlier details to include in the next Messages API request.
 
 ## Self-check
 

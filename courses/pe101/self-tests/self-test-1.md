@@ -43,12 +43,15 @@ At least 15. That leaves 55 user and history tokens. Keep the current question a
 
 ## Question S1.4 (LO-2.1, LO-2.2)
 
-Give the roles in a request with one previous exchange and a new question. Input costs $4 and output $20 per million. Compute the charge for 500 input and 50 output tokens.
+Give the message roles in a request with one previous exchange and a new question. Input costs
+`$4` and output costs `$20` per million tokens. What is the charge for 500 input and 50 output
+tokens?
 
 <details>
 <summary>Answer and scoring notes</summary>
 
-user, assistant, user. The system field is separate. The cost is $0.002 + $0.001 = $0.003.
+`user`, `assistant`, `user`. The system field is separate. Input costs `$0.002` and output costs
+`$0.001`, for a total of `$0.003`.
 
 </details>
 

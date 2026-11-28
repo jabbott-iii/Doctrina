@@ -16,7 +16,7 @@ For the text “My wheel is fine now. Can you send my receipt?”, write a dispa
 > Route the ticket to the queue responsible for the customer's current request.
 > Use repair for mechanical service, billing for payments and receipts, and account for
 > profile access. When two topics appear, use the explicit current request.
-> Return exactly one line, in the form Label: billing, with the appropriate label.
+> Return exactly one line. Choose `Label: repair`, `Label: billing`, or `Label: account`.
 > Ticket: My wheel is fine now. Can you send my receipt?
 
 The receipt determines the label. A checker can test the line shape. A labeled case or a

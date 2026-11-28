@@ -16,8 +16,8 @@ has no LaTeX documents, so its symbols have no LaTeX macros: every page writes t
   and the course never presents it as one.
 - **The model**, in a lab, is a stand-in from `promptlab` that answers from a script. The lab says
   so where one first appears.
-- Exercise 3.4 is the fourth exercise in Module 3's practice, and Exercise L3.4 is the fourth in
-  Lab 3. Neither number ever changes once published.
+- Exercise P3.4 is the fourth exercise in Module 3's practice. Exercise L3.4 is the fourth in
+  its lab. Practices in Modules 1 and 2 use numbers such as 1.4 without the P prefix.
 
 ## Money and tokens
 

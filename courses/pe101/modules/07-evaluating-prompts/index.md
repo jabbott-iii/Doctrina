@@ -28,10 +28,11 @@ disagreements. A judge that rates longer answers more highly can prefer extra wo
 over the actual requirement.
 
 For binary pass labels, observed agreement is the share of item pairs that match.
-Chance agreement from the graders' margins is $p q + (1-p)(1-q)$, where p and q
-are the fractions each grader passes. Cohen's kappa is the observed agreement minus
-chance agreement, divided by one minus chance agreement. If everyone gives the same
-constant label, the denominator is zero. Report the raw agreement and mark kappa
+Let $p$ and $q$ be the shares of cases the two graders pass. If each grader kept that pass
+rate and labeled independently, their expected agreement would be $p q + (1-p)(1-q)$.
+Cohen's kappa subtracts this expected agreement from the observed agreement and divides by
+one minus the expected agreement. If both graders pass every case, or both fail every case,
+the denominator is zero. Report the raw agreement and mark kappa
 undefined. Review disagreements even if overall agreement is high.
 
 ## Quantify variation
@@ -45,9 +46,9 @@ Show the run-level pass rate and use case-level resampling for comparisons.
 
 Compare A and B on the same cases. Compute each case's average success over its runs
 for A and for B. Subtract A from B within each case, then resample those case
-differences with replacement. The center of the original differences estimates the
-change, and the sorted resamples approximate its uncertainty. Preserve whole cases so
-a hard case that affects both prompts stays paired.
+differences with replacement. The mean of the original differences estimates the change.
+For each resample, compute its mean. The middle 95% of those means gives the lab's
+percentile interval. Preserve whole cases so a hard case that affects both prompts stays paired.
 
 ## Protect the held-out cases
 

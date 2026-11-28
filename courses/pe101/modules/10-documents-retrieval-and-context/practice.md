@@ -64,7 +64,9 @@ The quote exists. It neither states nor supports the number, so the answer fails
 
 ### Exercise P10.4 (LO-10.4, ★★★, about 25 minutes)
 
-A 10,000-token prefix at $4 per million gets written at $5 and read at $0.20. Ignore the suffix. When do the costs cross?
+A 10,000-token prefix costs `$4` per million tokens as ordinary input, `$5` per million to
+write to the cache, and `$0.20` per million to read. Assume one write and a hit on every
+later request. Ignoring the suffix, how many requests make caching cheaper?
 
 <details>
 <summary>Hint</summary>
@@ -76,6 +78,7 @@ Compare one request and then two.
 <details>
 <summary>Answer</summary>
 
-One request costs $0.04 uncached and $0.05 cached. Two cost $0.08 uncached and $0.052 with one hit. Eligibility and a hit are assumptions.
+One request costs `$0.04` uncached or `$0.05` for a cache write. Two cost `$0.08` uncached
+or `$0.052` for a write and a hit. Caching is cheaper starting with the second request.
 
 </details>

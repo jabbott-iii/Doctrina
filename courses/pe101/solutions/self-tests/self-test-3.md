@@ -28,7 +28,8 @@ Award one point for the first correct part of the answer. Award the second when 
 
 ## S3.5 (LO-2.2, LO-10.4)
 
-Uncached input costs $0.016. With hits it costs $0.0056.
+Four uncached requests cost `$0.016`. One write costs `$0.005` and three reads cost `$0.0006`,
+for a total of `$0.0056`.
 
 Award one point for the first correct part of the answer. Award the second when the explanation or remaining requirement is present.
 

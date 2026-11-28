@@ -15,9 +15,8 @@ What did it cost?
 2. Multiply and add: 2,000 × 4 + 10,000 × 0.20 + 400 × 20 = 8,000 + 2,000 + 8,000 = 18,000.
 3. Divide by a million: 18,000 / 1,000,000 = 0.018 dollars.
 
-The 10,000 cached tokens cost as much as the 2,000 uncached ones, because a cache read on Opus 5.5
-costs a twentieth of the input price. Without the cache, those 10,000 tokens would have cost
-40,000 / 1,000,000 = 0.04 dollars on their own.
+The 10,000 cache-read tokens cost `$0.002`. The 2,000 uncached input tokens cost `$0.008`,
+four times as much. Reading those same 10,000 tokens at the uncached rate would cost `$0.04`.
 
 ### Exercise 2.1 (LO-2.1, ★, about 10 minutes)
 
@@ -157,7 +156,7 @@ the user's name or the problem they started with, is lost.
 ### Exercise 2.8 (LO-2.3, ★★, about 15 minutes)
 
 Choose a policy for keeping each history within budget (drop the oldest exchanges, summarize them,
-or pin facts in the system prompt), and justify each choice in a sentence:
+or keep a separate record of needed facts), and justify each choice in a sentence:
 
 1. A support chat where the customer gives their order number in the first message.
 2. A brainstorming chat, where only the last few ideas matter.
@@ -166,8 +165,8 @@ or pin facts in the system prompt), and justify each choice in a sentence:
 <details>
 <summary>Answer</summary>
 
-1. Pin the order number in the system prompt, then drop the oldest exchanges: every later turn
-   needs that one fact, and little else from the start.
+1. Store the order number in the application's order field. Include it as data in each request
+   that needs it, even after the program drops the oldest exchanges.
 2. Drop the oldest exchanges: early ideas no longer matter, and dropping is the cheapest policy.
 3. Summarize: the pattern of mistakes matters, but not every word, and a summary keeps the
    pattern in a few lines.

@@ -36,16 +36,14 @@ request = {
 - **`max_tokens`** is the most tokens the model may write in its answer. It is a ceiling, not a
   target: the model usually stops well before it. On models that think before they answer, which
   includes Claude Opus 5.5, the thinking tokens count toward `max_tokens` too.
-- **`system`** is the system prompt: instructions and context that apply to the whole
-  conversation. It is a string, or a list of text blocks. Module 3 decides what belongs in it.
+- **`system`** is an optional top-level field for instructions and context. It takes a string
+  or a list of text blocks. In this example the application sends the shop's policy each turn.
 - **`messages`** is the conversation so far, oldest first. Each message has a `role`, `"user"`
   or `"assistant"`, and `content`, which is a string or a list of content blocks. A string is
   shorthand for a list of one text block.
 
-The messages alternate between the user and the assistant, and the last one is the user's,
-because the model writes the next turn. The API reference says it combines two user turns in a
-row into one turn, so code that builds requests should alternate on purpose rather than rely on
-that.
+The course builds alternating user and assistant turns and ends with the user's message.
+The API combines consecutive messages that have the same role.
 
 ### Prefill is gone
 
@@ -94,8 +92,8 @@ from characters or words, is only a plan.
 ## What a request costs
 
 Anthropic prices each model per million tokens, separately for input, output, cache writes, and
-cache reads. These prices for the three current models were taken from Anthropic's pricing page on
-November 26, 2026, and are in the course's `data/prices.json`:
+cache reads. The course's `data/prices.json` records the November 26, 2026 rates for the three
+models used in the exercises.
 
 | Model | Input | Output | Cache write (5 minutes) | Cache read |
 | :- | -: | -: | -: | -: |
@@ -139,20 +137,22 @@ Whether Haiku does the task well enough is a separate question, which only an ev
 
 The context window holds the prompt and the answer together. The current Claude models each have
 a 1M-token window and can write at most 128K tokens in one response, according to Anthropic's
-models overview. So a request needs room for both: its prompt tokens plus its `max_tokens`
-within the window, and its `max_tokens` within the output limit. If an answer does fill the
-window, the response stops with the reason `model_context_window_exceeded`.
+models overview. To leave room for the entire requested answer, add the input count to
+`max_tokens` and compare the sum with the window. The API can accept a prompt that fits on
+its own even if the full requested answer would exceed the window. If generation reaches that
+boundary, the stop reason is `model_context_window_exceeded`. The output limit still applies.
 
 To check before you have a real count, estimate. Module 1's rule of thumb, 2.5 characters per
 token, gives a 2-million-character manual about 800,000 tokens, which fits with room for a
-4,000-token answer. Anthropic also offers a token-counting endpoint, free to use, which counts a
-prompt exactly for a given model. This course estimates instead, since it never calls the API.
+4,000-token answer. Anthropic's free token-counting endpoint gives a model-specific input
+estimate for supported request content. For a completed request, use the token counts in
+`usage`. [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting)
 
 ## Conversations
 
-A model keeps nothing between requests. A chat program keeps the conversation in its own memory,
-as a list of messages, and sends the whole list with each new message. The model can use an
-earlier turn only because the program sent it again.
+The Messages API is stateless. The chat program in this example stores the conversation as a
+list and sends it with each new message. The model can use an earlier detail when the program
+includes it in the current request.
 
 ### Worked example: what a conversation costs
 
@@ -173,8 +173,9 @@ policies keep a history within a budget, and each loses something:
   starts with a user message.
 - **Summarize the dropped turns.** Replace the oldest exchanges with one short message that sums
   them up. It keeps the gist, costs a request to write, and loses detail the summary left out.
-- **Pin what must last.** Move facts that every later turn needs into the system prompt, which is
-  sent with every request and never trimmed.
+- **Pin what must last.** The application can keep a needed fact, such as an order number, in
+  a separate field and include it as data on later turns. Keep user-supplied facts distinct
+  from system instructions.
 
 Prompt caching, in Module 10, makes the repeated part of each request cheaper without dropping
 anything, but it doesn't make a history fit a window it has outgrown.
@@ -193,10 +194,10 @@ Every response gives a `stop_reason`. Anthropic's documentation lists seven:
 | `"tool_use"` | The model is asking to call a tool | Run the tool and send its result back (Module 8) |
 | `"pause_turn"` | A loop of server-side tools reached its limit | Send the response back to let it continue; this course doesn't use server-side tools |
 
-A cut-off answer and a refusal arrive as ordinary, successful responses. The API reports an error
-only when the request itself is wrong, such as a prefill or a `temperature` on a current model.
-Code that reads `content` without checking `stop_reason` will eventually show a user half an
-answer as if it were whole.
+A refusal or a cut-off answer can arrive with HTTP 200. Read `stop_reason` before displaying
+the text. If the request fails, check the HTTP status instead. For example, HTTP 429 means the
+client reached a rate limit, and HTTP 529 means the service is overloaded.
+[API errors](https://platform.claude.com/docs/en/api/errors)
 
 ## Common misconceptions
 
@@ -216,9 +217,8 @@ answer as if it were whole.
 
 ## Summary
 
-- A request is a JSON object: a model, `max_tokens`, a system prompt, and messages that alternate
-  and end with the user's. A request that ends with an assistant turn is a prefill, which current
-  models reject.
+- The request specifies a model, `max_tokens`, and messages. Add `system` when you have
+  instructions for the conversation. The course models reject an assistant prefill.
 - A response holds content blocks, a stop reason, and token usage. Pick out the text blocks, and
   check the stop reason first.
 - Cost is each kind of token times its price. Output costs five times as much as input, thinking

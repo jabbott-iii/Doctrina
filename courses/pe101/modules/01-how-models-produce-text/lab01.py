@@ -83,10 +83,9 @@ for name, text in texts.items():
 # a new symbol. After many merges, common words and word pieces have become single tokens, and
 # rare words are still split into pieces.
 #
-# Real tokenizers first split the text into chunks that a merge may not cross, so that a token
-# never spans two words. This one makes each chunk a run of letters with the space before it, a
-# single digit with the space before it, a run of punctuation, a run of underscores, or a run of
-# whitespace. Joining the chunks gives back the text exactly, which the cell checks.
+# This lab splits text into chunks before learning merges. A merge stays inside its chunk.
+# Look at the space before each word in the output below. The pattern can keep that space with
+# the letters that follow it. Other tokenizers can choose different boundaries.
 
 # %%
 CHUNK = re.compile(r" ?[^\W\d_]+| ?\d| ?[^\w\s]+| ?_+|\s+")
@@ -550,8 +549,8 @@ plt.show()
 # A model reads only a limited number of tokens at once: its context window. The trigram model's
 # window is two tokens, so nothing earlier in the text can change its prediction. A real model's
 # window is far larger, 1M tokens for the current Claude models, but anything outside it is just
-# as invisible. A model also keeps nothing between requests: a chat program resends the
-# conversation each time, as Module 2 shows.
+# as invisible. The Messages API is stateless. The chat program in Module 2 makes earlier
+# turns available by including them in its next request.
 #
 # ### Exercise L1.8 (LO-1.3, ★, about 15 minutes)
 #
@@ -603,11 +602,11 @@ print(f"about {estimated_tokens:,.0f} tokens; about {copies:,.0f} copies fit in 
 #   unfamiliar text, such as another language, code, or numbers, into more tokens.
 # - A language model gives a probability for every possible next token. The trigram model gets
 #   them by counting; a real model computes them with a neural network, from the whole context.
-# - Text comes from repeatedly choosing a next token. Greedy choice loops; sampling varies.
+# - Text comes from repeatedly choosing a next token. Greedy choice loops in the shop example.
 #   Temperature sharpens or flattens the probabilities, and top-p cuts off the unlikely tail.
 # - One prompt gives different outputs because each token is sampled. Current Claude models don't
 #   let you set a temperature, so their variety is managed with the prompt and measured with
 #   repeated runs.
-# - A model sees only what fits in its context window, and remembers nothing between requests.
+# - Each Messages API request supplies its own context, including any earlier turns it needs.
 #
 # Next, do the [Module 1 practice](practice.md).

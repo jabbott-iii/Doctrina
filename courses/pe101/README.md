@@ -1,17 +1,13 @@
 # PE101: Prompt Engineering from First Prompt to Coding Agents
 
-Large language models (LLMs) now run inside many programs and write much of the code in others.
-This course teaches prompt engineering: writing the instructions, examples, and context that get
-a model to do a task reliably, and building the code that checks whether it does. It is for
-programmers who have finished one programming course and haven't built with an LLM before. You
-start by building a tiny language model, to see how a prompt becomes text. Then you learn to write
-clear, structured prompts, improve them with examples, reasoning, and chains of prompts, and
-measure them with evaluations you build yourself. From there you work up to structured output,
-tools, agents, answers drawn from documents, and defenses against prompt injection. The last two
-modules turn to coding agents: you write task prompts for Claude Code and configure it with
-project instructions, rules, skills, permissions, and hooks. The course is self-paced, with no
-deadlines and no grades: 13 modules in three parts, five assignments, three self-tests, and a
-capstone project for your portfolio.
+In this course you write instructions for a large language model (LLM) and build checks for its
+answers. A bicycle shop gives you a running example. Can a dispatcher tell a brake repair request
+from a request for the repair receipt, and how would you measure that?
+
+You start by building a small language model. Then you write prompts, evaluate their outputs, and
+build programs that retrieve documents or call tools. In the last two modules you give a coding
+agent a task, review its changes, and configure its project instructions and permissions. The
+course is self-paced, with 13 modules, five assignments, three self-tests, and a capstone project.
 
 **The course calls no model.** It needs no account, no API key, and no payment. Its labs build
 requests, read responses, and test the code around a model with stand-ins, programs that answer
@@ -21,8 +17,7 @@ model](#how-the-course-teaches-without-a-model) explains what that covers and wh
 Start with [setting up your environment](setup.md). If you are new to Python, read
 [Python for the labs](python-primer.md) too.
 
-This edition is being published one module at a time. A module without a link in the
-[suggested pace](#suggested-pace) isn't published yet.
+The [suggested pace](#suggested-pace) links to all 13 modules and their assignments.
 
 ## Learning objectives
 
@@ -197,9 +192,8 @@ experience with language models.
 (how-the-course-teaches-without-a-model)=
 ## How the course teaches without a model
 
-Prompt engineering is usually learned by trying prompts on a model, which costs money for every
-request. This course calls no model, so it costs nothing, and it is plain about what it does
-instead:
+The labs use local code and example responses, so you can repeat every exercise without an API
+account or a bill. Each type of exercise gives you different evidence about your work.
 
 - **What you never see:** a live model's response to a prompt you wrote. What you learn about how
   real models respond comes from the readings, which cite the documentation or a paper for every
@@ -267,8 +261,8 @@ you have learned and what to review:
 | Capstone project: proposal, milestone, and final version | The brief's checklists and rubric | LO-2.2, LO-3.1, LO-4.2, LO-4.3, LO-6.3, LO-7.1–7.4, LO-8.1, LO-9.3, LO-10.4, LO-11.2, LO-11.3, LO-12.1–12.3, LO-13.1–13.3 |
 
 - **The assignments** check your code with visible tests, which you can run as often as you like.
-  Their hidden tests aren't published: they stay with the answer keys, for an instructor or a
-  mentor who reviews your work, so test the cases each statement describes yourself.
+  The course website and student notebooks omit the instructor's hidden tests. Use the
+  assignment statement to design additional cases of your own.
 - **The prompts you write** have no single right answer. Score each with the prompt rubric that
   Module 3 introduces, and compare it with the worked examples in the readings.
 - **The self-tests** mix questions from many modules. Take each in one sitting, without notes,

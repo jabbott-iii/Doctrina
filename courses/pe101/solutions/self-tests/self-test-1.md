@@ -22,7 +22,8 @@ Award one point for the first correct part of the answer. Award the second when 
 
 ## S1.4 (LO-2.1, LO-2.2)
 
-user, assistant, user. The system field is separate. The cost is $0.002 + $0.001 = $0.003.
+`user`, `assistant`, `user`. The system field is separate. Input costs `$0.002` and output costs
+`$0.001`, for a total of `$0.003`.
 
 Award one point for the first correct part of the answer. Award the second when the explanation or remaining requirement is present.
 
