@@ -157,16 +157,18 @@ print(geometry.distance(0, 0, 3, 4))       --> 5.0
 
 ### How `require` finds and keeps modules
 
-`require(name)` does two things:
+`require(name)` checks the cache before it looks for a loader.
 
-1. **It looks in `package.loaded`** first. This table holds every module already loaded, under its
-   name. If `name` is there, `require` returns it without running the file again. So a module's
-   code runs once per program, and every file that requires it gets the same table.
-2. **Otherwise it searches `package.path`** for the file. `package.path` is a string of
-   **templates** separated by semicolons, such as `./?.lua;./?/init.lua;…`. `require` replaces
-   each `?` with the module's name, with its dots turned into directory separators, and loads the
-   first file that exists. It stores the file's result in `package.loaded[name]`, and returns it,
-   with the file's path as a second result.
+1. If `package.loaded[name]` is truthy, `require` returns that value alone. For `geometry`,
+   every caller receives the same table. A cached `false` or `nil` triggers another search.
+2. On a cache miss, Lua tries its searchers in order. The Lua-file searcher reads
+   `package.path`, a string of **templates** separated by semicolons, such as `./?.lua;./?/init.lua`.
+   It replaces dots in the module name with directory separators and substitutes the name for
+   each `?`. After running the loader, `require` returns the module value and the loader
+   data. For a Lua file, that second result is the file's path.
+
+Lua caches any non-`nil` value the loader returns. If the loader returns `nil` and leaves
+`package.loaded[name]` unset, Lua records `true`.
 
 So `require("geo.point")` with the template `./?.lua` loads `./geo/point.lua`. When no template
 matches, the error lists every file it tried:
@@ -185,9 +187,9 @@ Two consequences catch people out:
 
 - **Changing a module's file doesn't change a running program.** In a notebook or in `lua -i`,
   set `package.loaded.geometry = nil` before requiring it again.
-- **The paths are relative to the current directory,** the one the program was started from, not
-  to the file that calls `require`. A program run from another folder can fail to find a module
-  that sits next to it.
+- **Relative templates start in the current working directory.** For example, `./?.lua`
+  searches the directory where you ran `lua`. An absolute template always searches the
+  directory it names.
 
 ### Every place `require` looks
 
@@ -343,9 +345,8 @@ doesn't test that error. Lab 6 checks your tests this way.
   `v` is truthy.
 - `pcall(f, ...)` returns `true` and the results, or `false` and the error; `xpcall` calls a
   handler such as `debug.traceback` before the stack unwinds.
-- A module is a file that returns a table; `require` loads it once, from the first template in
-  `package.path` that matches, and caches it in `package.loaded`. Before the files, it checks
-  `package.preload`, and a searcher of your own can be added to `package.searchers`.
+- A Lua module usually returns a table. `require` reuses any truthy entry in `package.loaded`.
+  On a cache miss the default searchers try `package.preload`, then Lua files, then C libraries.
 - busted runs `describe` and `it` blocks from spec files; test every function's normal cases,
   edges, and failures, and check that the tests fail when the code is broken.
 

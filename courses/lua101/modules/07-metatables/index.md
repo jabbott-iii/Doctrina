@@ -80,9 +80,9 @@ your choosing.
 `__eq`, `__lt`, and `__le` define `==`, `<`, and `<=`. Lua derives the other three: `a ~= b` is
 `not (a == b)`, `a > b` is `b < a`, and `a >= b` is `b <= a`. Three details matter:
 
-- `__eq` is called only when both operands are tables, and they aren't the same table. A table
-  is never equal to a number, whatever its metamethods say, and a table is always equal to
-  itself.
+- Lua tries `__eq` for two distinct tables or two distinct full userdata values (the C objects
+  in [Module 13](../13-lua-and-c/index.md)). Comparing a table with itself gives `true`
+  immediately. Comparing it with a number gives `false`.
 - The result of a comparison is always a boolean: Lua converts whatever the metamethod returns.
 - Define `__le` yourself. The Lua 5.4 manual doesn't derive `<=` from `__lt`. The makefile in
   Lua's own source release does turn on a compatibility option that still derives it, so a `lua`

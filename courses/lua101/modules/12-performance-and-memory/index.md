@@ -56,7 +56,7 @@ benchmark, and the cause wasn't established.
 
 ### Memory
 
-`collectgarbage("count")` returns the memory Lua is using, in kilobytes, as a float. To measure
+`collectgarbage("count")` reports Lua-managed memory in units of 1,024 bytes. To measure
 what a structure costs, collect garbage, read the count, build the structure, collect again, and
 read the count again; the difference, divided by the number of entries, is the cost of each:
 
@@ -86,10 +86,11 @@ array part was reallocated when the items 1, 2, 3, 5, 9, 17, 33, and 65 were add
 time. Over many appends the copying adds up to about one more copy of the list, so each append
 costs $O(1)$ on average, but an append that triggers a rehash costs $O(n)$.
 
-The two parts explain module 3's puzzles. `#t` searches the array part for a border, so how a table
-was built decides which border it finds. And memory differs a lot: a million integers stored by
-index took 16.8 bytes each, while a million entries with the string keys `"k1"` to `"k1000000"`
-took 73.8 bytes each, counting the strings themselves.
+The two parts explain Module 3's puzzles. When Lua 5.4 computes `#t` for a plain table, it
+checks the array part and can continue the search among integer keys in the hash part.
+How a table with holes was built can therefore affect which border Lua finds. In the measurement
+above, a million integers stored by index took 16.8 bytes each. A million entries with string
+keys from `"k1"` to `"k1000000"` took 73.8 bytes each, including the strings.
 
 Lua 5.4 has no way to set a table's sizes in advance, except a constructor: `{ 0, 0, 0 }` starts
 with an array part of three. Lua 5.5 adds `table.create(narray, nhash)`, and LuaJIT has

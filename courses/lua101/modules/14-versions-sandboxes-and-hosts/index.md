@@ -75,7 +75,7 @@ the version gets both wrong.
 -- A missing function: use the one that exists.
 local unpack = table.unpack or unpack
 
--- A missing library: fall back to an equivalent.
+-- Count code points in text already known to be valid UTF-8.
 local function utf8_len(s)
   if utf8 then return utf8.len(s) end
   return select(2, s:gsub("[^\128-\191]", ""))  -- count the bytes that start a character
@@ -92,10 +92,11 @@ before any line runs. Code that must compile everywhere keeps newer syntax insid
 compiles it only where it works. `math.type`, `jit` (a global table that only LuaJIT has), and
 `pcall(load, "return 1", "=probe", "t", {})`, which fails on 5.1, are other useful probes.
 
-Two differences can't be detected away. On 5.1 and LuaJIT every number is a 64-bit float, so
-integers above $2^{53}$, about $9 \times 10^{15}$, lose precision. Code that handles 64-bit values,
-such as database keys or the current time in nanoseconds (about $1.8 \times 10^{18}$), needs Lua
-5.3 or later. And the loader differs in safety, which the next section explains.
+The 5.1 and LuaJIT builds in the lab use double-precision numbers. Above $2^{53}$, consecutive
+integers can round to the same value. To keep a large database ID exact across these versions,
+read it as a string and keep it as text. For arithmetic, choose a representation with the
+required range. The course's Lua 5.4 build has 64-bit integers, and LuaJIT offers 64-bit C
+integer types through the library described next.
 
 ## LuaJIT's FFI
 
@@ -375,14 +376,12 @@ show that you understood the API correctly, so try the plugin in the real host t
 - LuaJIT's FFI calls C functions and allocates C data without the C API. Its arrays start at 0
   and have no bounds checks, so keep them behind a function, and keep a plain-Lua path for the
   other Luas.
-- Every global is a field of `_ENV`. `local _ENV` gives a block its own globals, and `load`'s
-  environment argument gives a chunk its own, which is what a sandbox's allowlist fills.
-- A sandbox combines an allowlist environment, `load` in text mode, and a hook in the plugin's own
-  coroutine that limits instructions and memory and, once a limit is reached, raises an error at
-  every instruction. A `pcall` that passes the sandbox's errors and stack overflows on closes the
-  two escapes through `pcall`.
-- A hook can't see work done inside one C call, or compiled LuaJIT code; an allocator limit and a
-  separate process cover what the hook can't.
+- In Lua 5.4, global names resolve through `_ENV`. A host can pass a table of permitted names
+  to `load` and select text mode when compiling a plugin.
+- The lab's instruction hook illustrates a limit inside the interpreter. It observes memory
+  periodically and cannot set a hard allocation or elapsed-time limit. A host that runs
+  untrusted code needs limits it can enforce outside the plugin, such as a memory quota and
+  a deadline on an isolated process.
 - A host chooses the Lua, the globals, and when your code runs. Keep its API in a thin layer, and
   test the logic with the host replaced by a stand-in.
 

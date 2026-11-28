@@ -203,7 +203,9 @@ has three limits:
   cache table per argument.
 - A result of `nil` is never cached, because `cache[n] = nil` stores nothing, so the function runs
   again on every call. Lab 5 has you fix that.
-- The cache only grows. A weak table, in module 7, lets Lua discard entries no one uses.
+- This cache retains every result. Fibonacci uses numbers for both keys and values, so even a
+  weak table would keep its entries. [Module 7](../07-metatables/index.md) shows how weak keys
+  let the collector remove an entry when its key is a table the program has finished using.
 
 ## Iterators and the generic `for`
 

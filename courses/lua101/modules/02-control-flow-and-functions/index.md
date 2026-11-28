@@ -5,11 +5,9 @@
 **Time:** about 9 hours: 2.5 for this reading, 2 for [Lab 2](lab02.ipynb), 1.5 for the
 [practice](practice.md), and 3 for PA1, which follows this module
 
-This module covers the statements that decide what runs and how often, and the functions that
-package code for reuse. Most of it will look familiar from other languages. Three parts won't:
-a function can return several values, and Lua quietly adjusts how many arrive; a call in one
-particular position, the proper tail call, uses no stack at all; and Lua has no named
-parameters, so you pass a table of options instead.
+Lua functions can return several values. Where you put a call determines how many of those
+values reach the caller and whether Lua can reuse the caller's stack frame. Start with the
+conditions and loops that control execution, then use functions to package that work for reuse.
 
 ## Conditions
 
@@ -256,9 +254,10 @@ larger overflows sooner.
 
 ### Proper tail calls
 
-A call in the form `return f(args)` is a **proper tail call**. The caller has nothing left to do
-after `f` returns, so Lua reuses the caller's stack frame for `f` instead of adding one. A chain
-of tail calls can be as long as you like:
+In a **proper tail call**, Lua reuses the caller's stack frame for the next call. Write
+`return f(args)` where the caller has no local variable marked `<close>` in scope. Such a
+variable requires cleanup after `f` returns, as [Module 10](../10-files-os-and-data/index.md)
+shows. The recursive call below can reuse the frame at every step.
 
 ```lua
 local function count_up(n, acc)
@@ -273,8 +272,7 @@ version that recursed without a tail call failed before 500,000. The extra param
 **accumulator**: it carries the partial result forward, so nothing is left to do after the
 recursive call.
 
-Only the exact form `return f(args)` is a tail call. Each of these leaves work for the caller, so
-none of them is:
+Each of these forms leaves work for the caller after `f` returns.
 
 ```lua
 return 1 + f(x)     -- adds after f returns
@@ -340,7 +338,7 @@ table. For booleans, compare with `nil`.
 | A float step lands exactly on the bound | Rounding error accumulates | `for x = 0, 1, 0.1` ends at 0.99999999999999989 |
 | A call always gives all its results | Only as the last item in a list | `{ two(), 3 }` is `{ 1, 3 }` |
 | `#{...}` counts the arguments | It can miss trailing `nil`s | `#{1, nil, nil}` is 1 |
-| `return f(x) + 1` is a tail call | Only `return f(args)` is | Deep recursion with `1 + f(x)` overflows the stack |
+| `return f(x) + 1` is a tail call | The caller must keep its frame for the addition | Deep recursion with `1 + f(x)` overflows the stack |
 | `local f = function` can call itself as `f` | Inside, `f` is still the global | Use `local function f` |
 | `opts.flag or true` gives a default | It makes `false` impossible | `{ flag = false }` gives `true` |
 
@@ -354,8 +352,8 @@ table. For booleans, compare with `nil`.
 - A call gives all its results only as the last item in a list; elsewhere it gives one.
   Parentheses keep one.
 - Count varargs with `select("#", ...)` or `table.pack(...).n`, never with `#{...}`.
-- `return f(args)` is a proper tail call and uses no stack, so a recursion written that way can't
-  overflow.
+- A chain of proper tail calls reuses one stack frame. A pending `<close>` local keeps its
+  caller's frame alive.
 - Pass optional settings in a table, and test a boolean option for `nil`, not with `or`.
 
 ## Self-check
@@ -378,7 +376,8 @@ table. For booleans, compare with `nil`.
    gives both.
    </details>
 
-3. Which of these is a proper tail call: `return f(x)`, `return (f(x))`, `return f(x), 1`?
+3. With no `<close>` local in scope, which form is a proper tail call? Choose from
+   `return f(x)`, `return (f(x))`, and `return f(x), 1`.
 
    <details>
    <summary>Answer</summary>

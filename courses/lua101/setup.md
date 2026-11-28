@@ -10,8 +10,9 @@ Run every command from the root folder of the repository that holds the course, 
 
 ## The notebook environment
 
-The labs are Jupyter notebooks. Their `%%lua` cells run Lua 5.4.8 through lupa, a Python package
-that has the Lua interpreter built in, so the notebooks need no separate Lua.
+The labs are Jupyter notebooks. Their `%%lua` cells use the Lua interpreter built into lupa, a
+Python package. The default is Lua 5.4.8. Labs that compile C code or launch a separate Lua
+process also use the standalone tools you install below.
 
 1. Install Python 3.12 and [uv](https://docs.astral.sh/uv/), a Python package installer.
 2. Create the environment and install the course's packages:
@@ -32,8 +33,9 @@ that has the Lua interpreter built in, so the notebooks need no separate Lua.
    ```
 
    JupyterLab opens in your browser.
-4. Open a lab notebook, for example `courses/lua101/modules/01-first-steps/lab01.ipynb`, and run
-   its first two cells. The second prints `Lua 5.4`.
+4. Open `courses/lua101/modules/01-first-steps/lab01.ipynb`. Run the first code cell under
+   **Setup** to load the extension and print the Python and lupa versions. Run the next code
+   cell to see `Lua 5.4`.
 
 ## Standalone Lua and LuaRocks
 
@@ -53,7 +55,8 @@ them with `sudo apt install libreadline-dev` on Debian and Ubuntu, or
 
    hererocks downloads both from GitHub, builds them, and ends with `Done.` The command names the
    releases from GitHub because hererocks' own list of Lua versions stops at 5.4.4. Version 5.4.8
-   matches the Lua in the notebooks, so a script behaves the same in both.
+   matches the language version in the notebooks. The standalone interpreter also supports
+   operations the notebook disables, such as `os.exit`.
 
    If the build stops with `readline/readline.h: No such file or directory`, the readline headers
    are missing. Install them and run the command again, or add `--no-readline` to the end of the
@@ -79,8 +82,9 @@ them with `sudo apt install libreadline-dev` on Debian and Ubuntu, or
    Lua 5.4.8  Copyright (C) 1994-2025 Lua.org, PUC-Rio
    ```
 
-Any Lua 5.4 release works for the course, so a `lua5.4` package from your operating system's
-package manager is fine too. The course's examples were checked on 5.4.8.
+A system Lua 5.4 interpreter works for the standalone language examples. For Lab 13, use the
+hererocks build above. Its C compiler commands look for the interpreter, headers, and static
+library under `.venv/lua`.
 
 ## Tools for later modules
 

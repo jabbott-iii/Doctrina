@@ -82,11 +82,10 @@ attacks it stops, and by a `THREATS.md` that names honestly the ones it doesn't.
 - **The stand-in records calls.** A good test replaces the host's API with a table whose functions
   record their arguments, and checks those records, for example that a Neovim plugin called
   `vim.api.nvim_buf_set_lines` with the right lines.
-- **Versions are named.** Neovim's Lua interface is Lua 5.1, and its documentation recommends
-  building it with LuaJIT; Pandoc embeds Lua 5.4. LÖVE's Lua
-  [citation needed: the Lua implementation LÖVE embeds; love2d.org refused automated reads on
-  2026-11-23]. Code that uses `//`, integers, or `<close>`, none of which Lua 5.1 or LuaJIT has,
-  must say how it handles the difference, as module 14 teaches.
+- **Versions are named.** Ask for the host release and its Lua runtime. For example, LÖVE 11.4
+  switched the builds that bundle LuaJIT to LuaJIT 2.1. A plugin targeting one of those builds
+  needs an alternative to Lua 5.4 syntax such as `//` or `<close>`.
+  [LÖVE 11.4 release notes](https://github.com/love2d/love/releases/tag/11.4)
 
 ## Proposals that work, and proposals that don't
 

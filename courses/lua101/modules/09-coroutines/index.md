@@ -66,8 +66,9 @@ print(coroutine.resume(co))           --> false  cannot resume dead coroutine
 ### Errors
 
 An error inside a coroutine stops it and makes it dead, and `resume` returns `false` and the error
-message, the way `pcall` does; the error doesn't reach the code that called `resume`.
-`debug.traceback(co)` returns the dead coroutine's stack, which shows where it failed.
+object. The caller can inspect the failed coroutine with `debug.traceback(co)` to see where it
+stopped. Lua keeps that stack available, including any pending `<close>` locals. After
+inspection, call `coroutine.close(co)` to run their cleanup. Check its return values too.
 
 ### `coroutine.wrap`
 

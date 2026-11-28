@@ -68,10 +68,11 @@ moved the ones above it down. `insert 1` moved the top value to index 1, shiftin
 `settop 2` cut the stack to two values. Lab 13 has you trace sequences like this one and check your
 answers against a C program that prints the stack.
 
-The API doesn't check indices or room by default. An index past the top is a bug whose result is
-undefined, not an error. When Lua calls a C function, it guarantees room for 20 more values
-(`LUA_MINSTACK`); a function that may push more, such as one that pushes every item of a list, first
-calls `lua_checkstack(L, n)`, which grows the stack or returns 0 if it can't.
+Use an index that holds a value when moving or removing stack entries. Query functions also
+accept positive indices above the top if they fall within the allocated stack space. For example,
+`lua_type(L, 1)` returns `LUA_TNONE` when a Lua caller supplies no first argument. When Lua calls
+C, it guarantees at least `LUA_MINSTACK` spare slots (20 in this build). A function that needs
+more calls `lua_checkstack(L, n)` before pushing and handles a return of 0.
 
 The stack is a deliberate design, and it bridges two differences between the languages. Lua's
 values carry their types while the program runs, but C's types are fixed when it compiles; and Lua
@@ -149,27 +150,52 @@ system.
 
 ## Embedding Lua in a C program
 
-A C program that runs Lua creates a state, loads the libraries, runs a script, and calls the
-script's functions:
+Suppose `script.lua` defines `function transform(n) return n * 3 end`. Save this host as
+`host.c` alongside `script.lua` in the repository root for the commands below. It runs the
+script, calls `transform(2)`, and expects an integer. Each protected call requests exactly
+the number of results the host needs.
 
 ```c
-lua_State *L = luaL_newstate();          /* a new, empty interpreter */
-luaL_openlibs(L);                        /* the standard libraries */
-if (luaL_dofile(L, "script.lua") != LUA_OK) {
-  fprintf(stderr, "host: %s\n", lua_tostring(L, -1));   /* the error message is on top */
+#include <stdio.h>
+#include <lua.h>
+#include <lauxlib.h>
+#include <lualib.h>
+
+int main(void) {
+  lua_State *L = luaL_newstate();
+  if (L == NULL) {
+    fputs("host: could not create a Lua state\n", stderr);
+    return 1;
+  }
+  luaL_openlibs(L);
+  int status = luaL_loadfile(L, "script.lua");
+  if (status == LUA_OK) status = lua_pcall(L, 0, 0, 0);
+  if (status == LUA_OK) {
+    lua_getglobal(L, "transform");
+    lua_pushinteger(L, 2);
+    status = lua_pcall(L, 1, 1, 0);
+  }
+
+  int exit_code = 1;
+  if (status != LUA_OK) {
+    const char *message = lua_tostring(L, -1);
+    if (message != NULL) fprintf(stderr, "host: %s\n", message);
+    else fprintf(stderr, "host: Lua raised a %s value\n", luaL_typename(L, -1));
+  } else if (lua_isinteger(L, -1)) {
+    printf("%lld\n", (long long)lua_tointeger(L, -1));
+    exit_code = 0;
+  } else {
+    fputs("host: transform must return an integer\n", stderr);
+  }
+  lua_pop(L, 1);  /* the result or error object */
+  lua_close(L);
+  return exit_code;
 }
-lua_getglobal(L, "transform");           /* push the function */
-lua_pushinteger(L, 2);                   /* push its argument */
-if (lua_pcall(L, 1, 1, 0) != LUA_OK) {   /* call with 1 argument, expecting 1 result */
-  fprintf(stderr, "host: %s\n", lua_tostring(L, -1));
-} else {
-  printf("%lld\n", (long long)lua_tointeger(L, -1));
-}
-lua_pop(L, 1);                           /* the result, or the message */
-lua_close(L);                            /* free everything */
 ```
 
-Link the program with Lua's library, and the math and dynamic-loading libraries it uses:
+From the repository root, build the example with the course's Lua library. On Linux use the
+command below. On macOS omit `-ldl`. Run `./host` from the directory with `script.lua`.
+It prints `6`.
 
 ```bash
 gcc -O2 -Wall -I.venv/lua/include host.c -o host .venv/lua/lib/liblua54.a -lm -ldl
@@ -177,15 +203,13 @@ gcc -O2 -Wall -I.venv/lua/include host.c -o host .venv/lua/lib/liblua54.a -lm -l
 
 Three rules keep an embedding program correct:
 
-- **Call Lua with `lua_pcall`, never `lua_call`, from the host.** `lua_pcall` catches an error,
-  leaves the message on the stack, and returns a status. An error outside any protected call goes
-  to Lua's **panic function**, which by default prints the message and aborts the whole program.
-- **Keep the stack balanced.** Pop each result and each error message once you have used them. A
-  loop that forgets one leaves a value per pass, and nothing complains until the stack reaches its
-  limit, `LUAI_MAXSTACK`, a million values in a standard build. In a test, a host that called a
-  function and never popped its result ran 999,996 passes before `lua_pcall` failed with
-  `stack overflow`. Checking that `lua_gettop(L)` is back to its starting value at the end of each
-  pass catches the mistake on the first pass.
+- **Protect calls into Lua with `lua_pcall`.** On error, it leaves the error object on the stack
+  and returns a status. An error outside a protected call invokes Lua's **panic function**.
+  If that function returns, Lua aborts the program.
+- **Keep the stack balanced.** Record `lua_gettop(L)` before a loop iteration and check that it
+  returns to that value after you pop the result or error object. C code must ensure it has room
+  for every push. If you need more slots than the API guarantees, call `lua_checkstack` before
+  pushing and handle failure.
 - **Check the type of what comes back.** A script can return anything; `lua_isinteger` or
   `luaL_checkinteger` in a protected call make the host's assumptions explicit.
 
@@ -232,7 +256,8 @@ so it must be safe on any buffer, used or not. A **light userdata**, by contrast
 pointer with no memory, metatable, or collection of its own; use it as a key, not as an object.
 
 The collector also doesn't see the memory C allocated. It decides when to run from the memory Lua
-itself allocated, so a userdata of 16 bytes that holds 125 KB counts as 16 bytes. In a test with
+itself allocated. A userdata with a 16-byte payload also has Lua bookkeeping overhead. A separate
+125 KB buffer allocated with C's `malloc` is outside Lua's accounting. In a test with
 Lab 13's bit sets, on Linux with Lua 5.4.8, a program with 169 MB of Lua tables created 20,000 bit
 sets of 125 KB each and kept none of them, yet all 20,000 were still alive at the end: about 2.5 GB
 of C memory that no collection had come for. A type that holds a large or scarce resource needs a
@@ -293,8 +318,8 @@ way to release it explicitly, with `__gc` as the safety net.
    the stack, so the host can report it and go on.
    </details>
 
-4. A host calls a script's function in a loop, and after about a million passes `lua_pcall` starts
-   failing with `stack overflow`. What is the likely bug?
+4. A host calls a script's function in a loop. The stack top is one slot higher after every
+   iteration. What is the likely bug?
 
    <details>
    <summary>Answer</summary>

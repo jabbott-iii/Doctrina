@@ -190,10 +190,11 @@ When a level may be missing, test it first: `settings.window and settings.window
 
 ## The length operator and holes
 
-`#t` is exact for a sequence. For any other table, it can mislead you, and the reason is in its
-definition. The manual defines `#t` as a **border** of `t`: an index whose value is present and
-whose next index is absent, or 0 when `t[1]` is absent. A sequence has exactly one border, its
-length. A table with a **hole**, a `nil` between present values, has more than one:
+For a plain table, `#t` returns a **border**. A positive integer key is a border when its value
+is present and the next integer key is absent. The largest possible integer, `math.maxinteger`,
+also counts as a border if its value is present. Zero is a border when `t[1]` is absent.
+A sequence has exactly one border, its length. A table with a **hole** in its positive integer
+keys can have several borders.
 
 ```lua
 local t = { 10, 20, nil, 40 }   -- borders: 2 (t[3] is nil) and 4 (t[5] is nil)
@@ -220,8 +221,9 @@ integer key, so it is fast, but it doesn't count items.
 
 Three habits keep the length reliable:
 
-- **Remove from the end only:** `t[#t] = nil` or `table.remove(t)` keeps a sequence a sequence.
-  Setting a middle item to `nil` makes a hole.
+- **Keep the remaining items together.** Remove the last item with `t[#t] = nil` or
+  `table.remove(t)`. To remove an item in the middle, use `table.remove(t, i)`, which shifts the
+  later items down. Assigning `nil` at that middle position leaves a hole.
 - **Don't store `nil` in a list.** If an item can be missing, store a placeholder value such as
   `false` instead.
 - **When a list must hold `nil`, keep the count yourself,** in a field named `n`, the convention

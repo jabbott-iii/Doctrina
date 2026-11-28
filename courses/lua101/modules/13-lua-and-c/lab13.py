@@ -227,8 +227,9 @@ print("passed")
 #   `-7 / 2` is -3 in C. For `b == 0`, raise `bad argument #2 to 'divmod' (division by zero)`.
 #
 # Check both arguments with `luaL_checkinteger`, so that `gcd(1.5, 2)` raises `number has no
-# integer representation`. The check leaves out `math.mininteger`, whose absolute value doesn't fit
-# in an integer, and for which C's `a / b` overflows when `b` is -1.
+# integer representation`. If the mathematical GCD is too large for a Lua integer, report a
+# range error. Unsigned magnitudes let the smallest integer take part in the calculation.
+# Handle division by -1 before using C's signed division on the smallest integer.
 #
 # <details>
 # <summary>Hint</summary>
@@ -358,9 +359,14 @@ int main(int argc, char **argv) {
     return 2;
   }
   lua_State *L = luaL_newstate();
+  if (L == NULL) {
+    fputs("scorer: could not create a Lua state\n", stderr);
+    return 1;
+  }
   luaL_openlibs(L);
-  if (luaL_dofile(L, argv[1]) != LUA_OK) {
-    fprintf(stderr, "scorer: %s\n", lua_tostring(L, -1));
+  if (luaL_loadfile(L, argv[1]) != LUA_OK || lua_pcall(L, 0, 0, 0) != LUA_OK) {
+    const char *message = lua_tostring(L, -1);
+    fprintf(stderr, "scorer: %s\n", message != NULL ? message : luaL_typename(L, -1));
     lua_close(L);
     return 1;
   }
@@ -369,6 +375,12 @@ int main(int argc, char **argv) {
     lua_Integer score;
     if (call_score(L, argv[i], &score)) {
       printf("%s: %lld\n", argv[i], (long long)score);
+      if ((score > 0 && total > LUA_MAXINTEGER - score) ||
+          (score < 0 && total < LUA_MININTEGER - score)) {
+        fputs("scorer: total out of range\n", stderr);
+        lua_close(L);
+        return 1;
+      }
       total += score;
     }
   }
@@ -426,7 +438,8 @@ print(run("./scorer", "rules.lua", "lua", "tables"))
 # - `bitset_test`: `b:test(i)` returns `true` if bit `i` is set, and `false` otherwise.
 # - `bitset_gc`: `__gc` frees the words, sets the pointer to `NULL`, and subtracts 1 from `live`,
 #   but only if the words haven't been freed already: a program can call `__gc` itself, and the
-#   collector calls it again later.
+#   collector calls it again later. Use `luaL_checkudata` to check its type in the finalizer.
+#   Ordinary methods use `check_bitset`, which also checks that the bitset is open.
 #
 # Use `check_bitset` and `check_index`, which raise errors such as `bad argument #1 to 'set' (index
 # out of range)`. Bit `i`, counting from 0, is in word `i / WORD_BITS`, at position
@@ -458,7 +471,9 @@ typedef struct {
 static int live = 0; /* bitsets created and not yet freed */
 
 static Bitset *check_bitset(lua_State *L) {
-  return (Bitset *)luaL_checkudata(L, 1, "bitset");
+  Bitset *b = (Bitset *)luaL_checkudata(L, 1, "bitset");
+  luaL_argcheck(L, b->words != NULL, 1, "bitset is closed");
+  return b;
 }
 
 /* The bit index at argument 2, checked to be from 1 to the bitset's size, counted from 0. */

@@ -38,13 +38,13 @@ PREDICTION = [
 #
 # The key also handles `b == -1` on its own, because `math.mininteger / -1` overflows in C, which
 # is undefined behavior and crashes many machines; Lua defines the result as `math.mininteger`
-# again, with remainder 0. The lab's check leaves that case out. The one result the key can't
-# give exactly is `gcd(math.mininteger, 0)`, whose true value, $2^{63}$, doesn't fit in a Lua
-# integer and wraps to `math.mininteger`.
+# again, with remainder 0. If the unsigned GCD exceeds `LUA_MAXINTEGER`, the function reports
+# that the result is out of range. For example, the GCD of the smallest 64-bit integer and zero
+# is $2^{63}$.
 #
-# Common mistakes: `luaL_checknumber` instead of `luaL_checkinteger`, which accepts 1.5 and
-# truncates it silently; `return 1` after pushing two results, which drops `q`; and testing
-# `b == 0` after dividing, which is too late.
+# `luaL_checknumber` accepts 1.5. Assigning its result to an integer would silently truncate
+# the fraction. Use `luaL_checkinteger` to reject it. Check for a zero divisor before division
+# and return 2 after pushing the quotient and remainder.
 
 # %% tags=["answer-L13.2"]
 # %%writefile scratch/intmath.c
@@ -63,6 +63,7 @@ static int l_gcd(lua_State *L) {
     x = y;
     y = r;
   }
+  if (x > (lua_Unsigned)LUA_MAXINTEGER) return luaL_error(L, "gcd out of range");
   lua_pushinteger(L, (lua_Integer)x);
   return 1;
 }
@@ -124,7 +125,8 @@ static int call_score(lua_State *L, const char *word, lua_Integer *result) {
   lua_getglobal(L, "score");
   lua_pushstring(L, word);
   if (lua_pcall(L, 1, 1, 0) != LUA_OK) {
-    printf("%s: error: %s\n", word, lua_tostring(L, -1));
+    const char *message = lua_tostring(L, -1);
+    printf("%s: error: %s\n", word, message != NULL ? message : luaL_typename(L, -1));
     lua_pop(L, 1);
     return 0;
   }
@@ -144,9 +146,14 @@ int main(int argc, char **argv) {
     return 2;
   }
   lua_State *L = luaL_newstate();
+  if (L == NULL) {
+    fputs("scorer: could not create a Lua state\n", stderr);
+    return 1;
+  }
   luaL_openlibs(L);
-  if (luaL_dofile(L, argv[1]) != LUA_OK) {
-    fprintf(stderr, "scorer: %s\n", lua_tostring(L, -1));
+  if (luaL_loadfile(L, argv[1]) != LUA_OK || lua_pcall(L, 0, 0, 0) != LUA_OK) {
+    const char *message = lua_tostring(L, -1);
+    fprintf(stderr, "scorer: %s\n", message != NULL ? message : luaL_typename(L, -1));
     lua_close(L);
     return 1;
   }
@@ -155,6 +162,12 @@ int main(int argc, char **argv) {
     lua_Integer score;
     if (call_score(L, argv[i], &score)) {
       printf("%s: %lld\n", argv[i], (long long)score);
+      if ((score > 0 && total > LUA_MAXINTEGER - score) ||
+          (score < 0 && total < LUA_MININTEGER - score)) {
+        fputs("scorer: total out of range\n", stderr);
+        lua_close(L);
+        return 1;
+      }
       total += score;
     }
   }
@@ -171,8 +184,8 @@ int main(int argc, char **argv) {
 # cutting the stack to its first argument, `lua_settop(L, 1)`. `__gc` frees only once, and counts
 # only once, because it sets the pointer to `NULL`.
 #
-# A production type would also check for `NULL` in `check_bitset` and raise `bitset is freed`:
-# after the check's explicit `__gc`, any method call on `keep` would read through a null pointer.
+# Ordinary methods use `check_bitset` to report a closed bitset. The finalizer checks only
+# the userdata type, so calling it again is harmless.
 # Common mistakes: allocating with `malloc`, whose memory isn't zeroed, so bits start out set at
 # random; `1 << p` instead of `1UL << p`, which shifts a 32-bit `int`, so the shift is undefined
 # for positions 32 to 63 (compiled with gcc 13 on x86-64, setting bit 64 set 33 bits, from 32 to
@@ -197,7 +210,9 @@ typedef struct {
 static int live = 0; /* bitsets created and not yet freed */
 
 static Bitset *check_bitset(lua_State *L) {
-  return (Bitset *)luaL_checkudata(L, 1, "bitset");
+  Bitset *b = (Bitset *)luaL_checkudata(L, 1, "bitset");
+  luaL_argcheck(L, b->words != NULL, 1, "bitset is closed");
+  return b;
 }
 
 /* The bit index at argument 2, checked to be from 1 to the bitset's size, counted from 0. */
@@ -263,7 +278,7 @@ static int bitset_tostring(lua_State *L) {
 
 /* Frees the bits, once: the collector, or a program, may call __gc again. */
 static int bitset_gc(lua_State *L) {
-  Bitset *b = check_bitset(L);
+  Bitset *b = (Bitset *)luaL_checkudata(L, 1, "bitset");
   if (b->words != NULL) {
     free(b->words);
     b->words = NULL;

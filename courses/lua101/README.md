@@ -1,15 +1,14 @@
 # LUA101: Lua from Front to Back
 
-Lua is a small, fast scripting language built to be embedded in other programs: it runs game
-logic, editor plugins in Neovim, scripts inside Redis, filters in Pandoc, and web handlers in
-OpenResty. This course is for programmers who already know one language and are new to Lua. It
-starts at the first Lua program and ends with embedding Lua in C. Along the way you learn the
-language's central idea, the table, which serves as array, record, module, object, and class. You
-use closures, metatables, and coroutines to build abstractions, and you package, test, lint, and
-measure your code with the tools Lua programmers use at work. The last third extends Lua with C,
-runs untrusted code in a sandbox, and adapts code to the other Lua versions and hosts you will
-meet. The course teaches Lua 5.4. It is self-paced, with no deadlines and no grades: 14 modules,
-two self-tests, and a capstone project, a Lua package for your portfolio.
+Lua runs inside other programs, from Neovim plugins to Pandoc filters. This course teaches
+Lua 5.4 to programmers who already know one language. You start by running a script. Then you
+use Lua's table to represent a list of values, a record with named fields, and an object with
+methods. Later you test and package a module, call Lua from C, and adapt a plugin to its host.
+The final module also examines which limits a host can enforce on plugin code.
+
+Work through 14 modules, five programming assignments, and two self-tests at your own pace.
+For the capstone, you release a Lua package for your portfolio. The course has no deadlines
+or grades.
 
 Start with [setting up your environment](setup.md).
 

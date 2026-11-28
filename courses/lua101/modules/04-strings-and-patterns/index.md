@@ -34,7 +34,7 @@ parentheses before the colon: `("ab"):rep(3)` works, but `"ab":rep(3)` is a synt
 | :- | :- | :- |
 | `s:len()` | The length in bytes, the same as `#s` | `("hello"):len()` is 5 |
 | `s:sub(i, j)` | The bytes from position `i` to `j` | `("hello"):sub(2, 4)` is `"ell"` |
-| `s:upper()`, `s:lower()` | The string with ASCII letters changed | `("MiXeD"):lower()` is `"mixed"` |
+| `s:upper()`, `s:lower()` | A string with letters converted according to the current locale | `("MiXeD"):lower()` is `"mixed"` |
 | `s:rep(n, sep)` | `n` copies, with `sep` between them | `("ab"):rep(3, "-")` is `"ab-ab-ab"` |
 | `s:reverse()` | The bytes in reverse order | `("abc"):reverse()` is `"cba"` |
 | `s:byte(i, j)` | The numeric codes of the bytes | `("Hi"):byte(1, 2)` is `72, 105` |
@@ -92,11 +92,11 @@ and a few have special meanings.
 
 ### Character classes
 
-A **character class** matches any one character from a set:
+A **character class** matches one byte from a set. The table uses Lua's default C locale.
 
 | Class | Matches |
 | :- | :- |
-| `.` | Any character |
+| `.` | Any byte |
 | `%a` | A letter |
 | `%d` | A decimal digit |
 | `%l`, `%u` | A lowercase or uppercase letter |
@@ -106,9 +106,9 @@ A **character class** matches any one character from a set:
 | `%x` | A hexadecimal digit |
 | `%c` | A control character |
 
-The uppercase version of each class matches the opposite set: `%D` is any character that isn't
-a digit, and `%S` any character that isn't whitespace. These classes cover ASCII only; the section
-on UTF-8 below shows what that means for other text.
+An uppercase class such as `%D` matches the opposite set. For example, `%D` matches any byte
+outside `0` through `9`. In the default locale, `%a` recognizes the ASCII letters A–Z and a–z.
+The section on UTF-8 below shows how to read characters that span several bytes.
 
 A **set** in square brackets matches one character from a set you define. `[aeiou]` matches a
 vowel, `[0-9a-f]` a digit or a letter from `a` to `f`, and `[%w_]` a letter, digit, or
@@ -385,30 +385,30 @@ joins them in one step.
 
 ## Text that isn't ASCII: UTF-8
 
-Lua's string functions work on bytes, and know nothing of characters. Most text today is
-**UTF-8**, an encoding that stores each character, or **code point**, in one to four bytes:
-ASCII characters take one byte, `é` takes two, and `€` three. So in UTF-8 text, a byte position
-isn't a character position:
+Lua strings hold bytes. **UTF-8** encodes a Unicode **code point** in one to four bytes.
+For example, the single code point `é` takes two bytes. A reader can also see one letter where
+the text contains two code points, as with an `e` followed by a combining accent.
+Try these operations in Lua's default C locale.
 
 ```lua
 local word = "héllo"
 print(#word)                 --> 6: five characters, six bytes
 print(word:upper())          --> HéLLO: upper changes only ASCII letters
 print(word:match("%a+"))     --> h: %a matches only ASCII letters
-print(word:sub(1, 2))        --> half of é: an invalid string
+print(utf8.len(word:sub(1, 2))) --> nil  2 (the slice ends inside é)
 ```
 
 `s:reverse()` reverses bytes, so it scrambles any character longer than one byte, and `s:sub`
-can cut one in half. The `utf8` library works with characters instead:
+can cut one in half. Use the `utf8` library to work with code points.
 
 | Function | Result | Example |
 | :- | :- | :- |
-| `utf8.len(s)` | The number of characters, or `nil` and the position of the first invalid byte | `utf8.len("héllo")` is 5 |
+| `utf8.len(s)` | The number of code points, or `nil` and the starting byte of the first invalid sequence | `utf8.len("héllo")` is 5 |
 | `utf8.char(...)` | The string of the given code points | `utf8.char(72, 233)` is `"Hé"` |
 | `utf8.codepoint(s, i, j)` | The code points of the characters that start between bytes `i` and `j` | `utf8.codepoint("é")` is 233 |
 | `utf8.codes(s)` | An iterator over each character's byte position and code point | See below |
 | `utf8.offset(s, n)` | The byte position where character `n` starts | `utf8.offset("hé€x", 3)` is 4 |
-| `utf8.charpattern` | A pattern that matches one UTF-8 character | `s:gmatch(utf8.charpattern)` |
+| `utf8.charpattern` | A pattern that matches one code point in an already valid UTF-8 string | `s:gmatch(utf8.charpattern)` |
 
 ```lua
 for position, code in utf8.codes("hé€") do
@@ -417,11 +417,10 @@ end
 ```
 
 `€` starts at byte 4 because `é` took bytes 2 and 3. `utf8.codes` stops with
-`invalid UTF-8 code` on bytes that aren't valid UTF-8, and `utf8.len` returns `nil` and the
-position of the first bad byte, so test text from outside your program with `utf8.len` first.
-Characters aren't everything a reader sees as one letter: an accent can also be stored as a
-separate code point after its letter, so even `utf8.len` can count more characters than a reader
-sees. Full Unicode text handling needs a library beyond Lua's standard one.
+`invalid UTF-8 code` on malformed input. To check text before walking it, call `utf8.len`.
+On failure its second result points to the start of the invalid sequence. On success, decide
+whether the code-point count answers your question. For example, `utf8.len("é")` is 1 and
+`utf8.len("e\u{301}")` is 2, although both display as one letter.
 
 ## Common misconceptions
 
@@ -437,7 +436,7 @@ sees. Full Unicode text handling needs a library beyond Lua's standard one.
 | `^` anchors a `gmatch` pattern | It matches a literal `^` there | `("aaa"):gmatch("^a")` finds nothing |
 | `s = s .. piece` in a loop is fine | It is $O(n^2)$ | 40,000 pieces took 0.59 s instead of 1.7 ms |
 | `#s` counts characters | It counts bytes | `#"héllo"` is 6 |
-| `%a` and `upper` handle any letter | They handle ASCII only | `("héllo"):match("%a+")` is `"h"` |
+| `%a` and `upper` handle any letter | In the default C locale, they recognize ASCII letters | `("héllo"):match("%a+")` is `"h"` |
 
 ## Summary
 
@@ -453,8 +452,8 @@ sees. Full Unicode text handling needs a library beyond Lua's standard one.
   the varying part in code.
 - Build long strings with `table.concat`, which is $O(n)$, not with `..` in a loop, which is
   $O(n^2)$.
-- For UTF-8 text, count and walk characters with the `utf8` library; `#`, `sub`, `reverse`,
-  `upper`, and `%a` work on bytes and ASCII.
+- For UTF-8 text, count and walk code points with the `utf8` library. `#`, `sub`, and `reverse`
+  count or rearrange bytes. `upper` and `%a` recognize letters according to the current locale.
 - LPeg, a C library, builds patterns from functions and operators, with ordered choice (`+`),
   quantified groups, captures that become values, and grammars for nested formats.
 

@@ -85,7 +85,7 @@ end
 
 `%f[%a]%a` matches one letter at the start of a word, and `gsub` replaces it with the result of
 `string.upper`. Passing `string.upper` directly works because `gsub` calls the function with the
-match. Like `%a`, this handles only ASCII letters.
+match. In Lua's default C locale, the pattern recognizes the ASCII letters A–Z and a–z.
 </details>
 
 ### Exercise 4.4 (LO-4.2, ★★, about 15 minutes)

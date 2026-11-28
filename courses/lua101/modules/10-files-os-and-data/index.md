@@ -14,8 +14,8 @@ never run as code or as a shell command.
 ## Files
 
 `io.open(name, mode)` opens a file and returns a **file handle**, an object with methods for
-reading and writing. Like every function that touches the outside world, it returns `nil` and a
-message when it fails, instead of raising an error:
+reading and writing. If the operating system refuses the open, the first two results are
+`nil` and a message. This example prints those two results.
 
 ```lua
 local file, message = io.open("missing.txt")
@@ -66,9 +66,9 @@ is closed when it goes out of scope, however that happens:
 ```lua
 local function first_line(path)
   local file <close> = assert(io.open(path))
-  local line = file:read("l")
+  local line, message = file:read("l")
   if line == nil then
-    error("empty file: " .. path)        -- the file is closed here too
+    error(message or ("empty file: " .. path))
   end
   return line                            -- and here
 end
@@ -95,9 +95,13 @@ do
 end                                      --> load, the seconds, and ok, when the block ends
 ```
 
-The generic `for` uses the same mechanism: its fourth value, the closing value from module 5, is
-closed when the loop ends. `io.lines` returns the file as that value, so a `break` out of an
-`io.lines` loop closes the file. A local declared `<const>` can't be assigned after its
+In a coroutine, cleanup waits until the scope unwinds. If `coroutine.resume` reports an error,
+or you stop resuming a suspended coroutine, call `coroutine.close` to close its pending locals.
+
+The generic `for` uses the same mechanism. Its fourth value, the closing value from Module 5,
+is closed when the loop ends. `io.lines(path)` opens the file and returns it as that value,
+so leaving the loop with `break` also closes it. With `file:lines()` you supply an already
+open handle and manage its lifetime yourself. A local declared `<const>` can't be assigned after its
 declaration, which the compiler checks.
 
 ## The operating system
