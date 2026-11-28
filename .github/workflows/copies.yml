@@ -26,6 +26,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: "Codex and Claude use the same rules directory"
+        run: test .agents/rules -ef .claude/rules
+
       - name: "Each copy in .claude/rules/ matches its source outside Project details"
         run: |
           strip() { awk '/^## Project details/{s=1; next} s && /^## /{s=0} !s' "$1"; }

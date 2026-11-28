@@ -26,14 +26,11 @@ Codex.
   Claude Code loads them on its own.
 - **`.agents/` holds Doctrina's Codex imports.** `.agents/rules/` links to `.claude/rules/`.
   If you use Codex or another coding agent, read every Markdown file in `.agents/rules/` before
-  starting work. Follow each rule within its stated scope. Codex discovers `build-course` and
-  `set-up-github` in `.agents/skills/` and makes them available for explicit invocation.
-- Not every portable rule has a copy. `web-front-end.md`, `typescript.md`, `rust.md`, `kotlin.md`,
-  `java.md`, `android.md`, `kotlin-multiplatform.md`, `swift.md`, `flutter.md`, `lua.md`, and
-  `roadmap-and-docs.md` have none, because Doctrina has no web pages, TypeScript, JavaScript, Rust,
-  Kotlin, Java, Android, iOS, Swift, Flutter, or Lua code, and no roadmap or design documents, for
-  them to apply to. `dependencies.md`, `testing.md`, `pair-programming.md`, and `python.md` have
-  none either, because Doctrina hasn't adopted them.
+  starting work. Apply `writing.md` and `commits.md` throughout the repository. Apply
+  `teaching-materials.md` to the files its `paths` front matter matches, including both courses.
+  Codex discovers `build-course` and `set-up-github` in `.agents/skills/` for explicit invocation.
+- Doctrina has adopted the three rules shown in the table. Other files in `rules/`, including
+  the Lua and Python rules, remain available for repositories that choose to adopt them.
 
 ## Keep each copy in sync with its source
 

@@ -31,7 +31,7 @@ yet. Work out that value from the repository itself, and tell the user which val
 so they can fill them in.
 
 - **Materials:** courses in `courses/<code>/`, workbooks in `workbooks/<name>/`, and articles in
-  `articles/<slug>/`. None exists yet; the first course, workbook, or article creates its folder.
+  `articles/<slug>/`. Each course includes its syllabus and setup guide.
 - **Audience:** set by each piece of material: a course in its syllabus
   (`courses/<code>/README.md`, under "Prerequisites"), and a workbook or article in its
   introduction.
@@ -40,13 +40,12 @@ so they can fill them in.
   "Modules" in this rule.
 - **Learning objectives:** listed in each course's syllabus, with IDs of the form
   `LO-<module>.<n>`, such as `LO-3.2`.
-- **Build tool:** Jupyter Book, the user's choice on 2026-11-22, for the Markdown and notebooks,
-  and `latexmk` for standalone LaTeX documents. The first course adds the book's configuration,
-  and its build command to this value.
-- **Notebook environment:** Python 3.12, with packages pinned in `requirements.txt` at the
-  repository root, which the first notebook adds. Notebooks are paired with `py:percent` files
-  through Jupytext, and outputs are cleared unless they are part of the lesson. Graded work uses
-  nbgrader.
+- **Build tool:** Jupyter Book 2 for Markdown and notebooks. With the repository's virtual
+  environment active, run `jupyter book build --html` in the course folder containing `myst.yml`.
+  Use `latexmk` for standalone LaTeX documents.
+- **Notebook environment:** Python 3.12 with packages listed in the root `requirements.txt`.
+  Labs and graded source notebooks have Jupytext `py:percent` pairs. Clear outputs unless they
+  are part of the lesson. Graded work uses nbgrader.
 - **LaTeX setup:** LuaLaTeX, built with `latexmk -lualatex`, and biblatex with biber. Each course
   keeps its shared preamble in `courses/<code>/latex/preamble.sty`, which its first LaTeX
   document adds.
@@ -66,8 +65,10 @@ so they can fill them in.
   third-party material with its own license and credit.
 - **Accessibility standard:** WCAG 2.1 Level AA, the user's choice on 2026-11-22. Check PDFs with
   a PDF accessibility checker, such as veraPDF.
-- **Check commands:** `pytest --nbmake` on changed notebooks, `latexmk -lualatex` on changed
-  LaTeX documents, and the Jupyter Book build once the first course adds it.
+- **Check commands:** each course's `tools/check_lab.py` on labs and their keys, `pytest --nbmake`
+  on graded source notebooks, and the Jupyter Book build above. The course workflows in
+  `.github/workflows/` give the commands for checking generated handouts and graders.
+  Run `latexmk -lualatex` on changed standalone LaTeX documents.
 - **Errata:** each course's `ERRATA.md`, with editions named by term, such as "Spring 2027", or,
   for a self-paced course, by release date, such as "the 2026-11-25 edition".
 
