@@ -50,8 +50,8 @@ SCHEMA = {
 # ## Problem 1: Validate and retry once (LO-8.1, LO-2.4, 5 points)
 #
 # Return a valid dispatch record on end_turn. On refusal or any incomplete stop return None.
-#   On JSON parse, schema, or blank-summary failure, retry once with a user message asking for
-#   a valid record. Preserve the original ticket in the retry transcript.
+# On JSON parse, schema, or blank-summary failure, retry once with a user message asking for
+# a valid record. Send the ticket, unchanged, as the first user message of every request.
 
 # %% nbgrader={"grade": false, "solution": true, "locked": false, "grade_id": "pa4-1", "schema_version": 3, "task": false}
 def validated(model, ticket):
@@ -76,12 +76,30 @@ def validated(model, ticket):
 
 # %% nbgrader={"grade": true, "solution": false, "locked": true, "grade_id": "pa4-1-tests", "schema_version": 3, "task": false, "points": 5}
 m = ScriptedModel(["broken", '{"queue":"repair","summary":"Flat"}'])
-assert validated(m, "Flat tire")["queue"] == "repair" and m.calls == 2
-assert m.requests[1]["messages"][0]["content"] == "Flat tire"
+assert validated(m, "Flat tire") == {"queue": "repair", "summary": "Flat"}, \
+    "After a reply that isn't JSON, retry and return the valid record."
+assert m.calls == 2, f"Retry exactly once; the model was called {m.calls} times."
+assert m.requests[1]["messages"][0]["content"] == "Flat tire", \
+    "Keep the original ticket as the first message of the retry."
 ### BEGIN HIDDEN TESTS
+assert [x["role"] for x in m.requests[1]["messages"]] == ["user", "assistant", "user"], \
+    "The retry sends the ticket, the failed reply, and your request for a valid record."
 m = ScriptedModel([make_response([], stop_reason="refusal")])
-assert validated(m, "Flat") is None and m.calls == 1
-assert validated(ScriptedModel(["bad", "{}"]), "Flat") is None
+assert validated(m, "Flat") is None and m.calls == 1, "Return None on a refusal, without a retry."
+assert validated(ScriptedModel(["bad", "{}"]), "Flat") is None, \
+    "Return None when the retry fails too."
+m = ScriptedModel(['{"queue":"other","summary":"Flat"}', '{"queue":"repair","summary":"Flat"}'])
+assert validated(m, "Flat") == {"queue": "repair", "summary": "Flat"} and m.calls == 2, \
+    "Validate against SCHEMA: an unknown queue needs a retry."
+m = ScriptedModel(['{"queue":"repair","summary":"Flat","rush":true}',
+                   '{"queue":"repair","summary":"Flat"}'])
+assert validated(m, "Flat") == {"queue": "repair", "summary": "Flat"} and m.calls == 2, \
+    "Validate against SCHEMA: an extra field needs a retry."
+m = ScriptedModel(['{"queue":"repair","summary":"  "}', '{"queue":"repair","summary":"Flat"}'])
+assert validated(m, "Flat") == {"queue": "repair", "summary": "Flat"} and m.calls == 2, \
+    "A summary of spaces is blank and needs a retry."
+m = ScriptedModel(["broken", make_response('{"queue":', stop_reason="max_tokens")])
+assert validated(m, "Flat") is None, "Return None when the retry stops before end_turn."
 ### END HIDDEN TESTS
 print("passed")
 
@@ -89,8 +107,9 @@ print("passed")
 # ## Problem 2: Use three tools (LO-8.2, LO-8.3, 6 points)
 #
 # Inspect the three definitions in TOOLS. Add a written note for each about when to call it.
-#   Implement the tool loop from Lab 8, including correlated success and error results, returning
-#   a stop reason and completed text or None.
+# Implement the tool loop from Lab 8, including correlated success and error results, returning
+# a stop reason and completed text or None. Send TOOLS with every request. After max_turns
+# model calls without a final answer, return ("turn_limit", None).
 
 # %% nbgrader={"grade": false, "solution": true, "locked": false, "grade_id": "pa4-2", "schema_version": 3, "task": false}
 def tool_loop(model, ticket, max_turns=4):
@@ -115,20 +134,38 @@ reply = tool_turn(("p", "find_service", {"service": "brakes"}),
                     ("t", "estimate_minutes", {"service": "brakes"}),
                     ("h", "shop_hours", {"day": "Monday"}))
 m = ScriptedModel([reply, "Done."])
-assert tool_loop(m, "Plan a repair") == ("end_turn", "Done.")
-assert [b["tool_use_id"] for b in m.requests[1]["messages"][-1]["content"]] == ["p", "t", "h"]
+assert tool_loop(m, "Plan a repair") == ("end_turn", "Done."), \
+    "Return end_turn and the final text."
+results = m.requests[1]["messages"][-1]["content"]
+assert [b["tool_use_id"] for b in results] == ["p", "t", "h"], \
+    "Send one result for each proposal, in order, with its ID."
 ### BEGIN HIDDEN TESTS
+assert all(request["tools"] == TOOLS for request in m.requests), \
+    "Send the tool definitions with every request."
+assert [x["role"] for x in m.requests[1]["messages"]] == ["user", "assistant", "user"], \
+    "The second request holds the task, the assistant's turn, and the results."
+assert m.requests[1]["messages"][1]["content"] == reply["content"], \
+    "Keep the assistant's whole content, tool proposals included, in the history."
+assert json.loads(results[0]["content"]) == {"value": 35}, "Run each tool with run_tool."
 m = ScriptedModel([tool_turn(("q", "find_service", {"service": "unknown"})),
                      make_response("cut off", stop_reason="max_tokens")])
-assert tool_loop(m, "Plan") == ("max_tokens", None)
-assert m.requests[1]["messages"][-1]["content"][0]["is_error"]
+assert tool_loop(m, "Plan") == ("max_tokens", None), \
+    "Return a cut-off reply's stop reason and None."
+assert m.requests[1]["messages"][-1]["content"][0]["is_error"], \
+    "Return a failed call as an error result."
+m = ScriptedModel([tool_turn(("a", "shop_hours", {"day": "Monday"})),
+                   tool_turn(("b", "shop_hours", {"day": "Friday"}))])
+assert tool_loop(m, "Hours", max_turns=2) == ("turn_limit", None) and m.calls == 2, \
+    "After max_turns calls without a final answer, return turn_limit."
 ### END HIDDEN TESTS
 print("passed")
 
 # %% [markdown]
 # ## Problem 3: Route by result (LO-9.1, LO-6.3, 4 points)
 #
-# Ask the router for a known queue. Raise ValueError for an unknown route. Pass the original ticket to the selected worker and return its completed text. Explain what happens when a valid route is semantically wrong.
+# Ask the router for a known queue. Raise ValueError for an unknown route. Pass the original
+# ticket to the selected worker and return its completed text. Explain what happens when a valid
+# route is semantically wrong.
 
 # %% nbgrader={"grade": false, "solution": true, "locked": false, "grade_id": "pa4-3", "schema_version": 3, "task": false}
 def routed(router, workers, ticket):
@@ -140,8 +177,14 @@ def routed(router, workers, ticket):
     ### END SOLUTION
 
 # %% nbgrader={"grade": true, "solution": false, "locked": true, "grade_id": "pa4-3-tests", "schema_version": 3, "task": false, "points": 4}
-assert routed(ScriptedModel(["repair"]), {"repair": ScriptedModel(["Ready"])}, "Flat") == "Ready"
+assert routed(ScriptedModel(["repair"]), {"repair": ScriptedModel(["Ready"])}, "Flat") == "Ready", \
+    "Return the selected worker's text."
 ### BEGIN HIDDEN TESTS
+router, worker = ScriptedModel(["billing"]), ScriptedModel(["Sent"])
+assert routed(router, {"repair": ScriptedModel([]), "billing": worker}, "Need a receipt") == "Sent"
+assert "Need a receipt" in str(router.requests[0]["messages"]), "Send the ticket to the router."
+assert "Need a receipt" in str(worker.requests[0]["messages"]), \
+    "Send the original ticket, not the route, to the worker."
 worker = ScriptedModel([])
 try:
     routed(ScriptedModel(["unlisted"]), {"repair": worker}, "Flat")
@@ -156,8 +199,10 @@ print("passed")
 # ## Problem 4: Apply both limits (LO-9.2, LO-9.3, 5 points)
 #
 # Implement the bounded agent from Lab 9. Reserve output tokens before each step and return
-#   a status, text or None, and a trace with turn, used, spent, stop, and tools. Charge actual
-#   output_tokens, and raise ValueError for usage outside the reservation or an empty tool turn.
+# a status, text or None, and a trace with turn, used, spent, stop, and tools. Charge actual
+# output_tokens, and raise ValueError for usage outside the reservation or an empty tool turn.
+# Stop with cost_limit before a call whose reservation would take spending past the budget,
+# and with turn_limit after max_turns calls.
 
 # %% nbgrader={"grade": false, "solution": true, "locked": false, "grade_id": "pa4-4", "schema_version": 3, "task": false}
 def agent(model, task, max_turns, budget, reserve):
@@ -190,11 +235,32 @@ def agent(model, task, max_turns, budget, reserve):
 # %% nbgrader={"grade": true, "solution": false, "locked": true, "grade_id": "pa4-4-tests", "schema_version": 3, "task": false, "points": 5}
 m = ScriptedModel([tool_turn(("p", "find_service", {"service": "flat"}), credits=2)])
 status, text, log = agent(m, "Price", 3, 3, 2)
-assert (status, text) == ("cost_limit", None) and log[0]["spent"] == 2
+assert (status, text) == ("cost_limit", None), \
+    "With 2 of 3 credits spent, a second reservation of 2 would pass the budget."
+assert log[0]["spent"] == 2, "Record the running total in spent."
 ### BEGIN HIDDEN TESTS
-assert agent(ScriptedModel([]), "Flat", 0, 9, 3) == ("turn_limit", None, [])
+assert log == [{"turn": 1, "used": 2, "spent": 2, "stop": "tool_use", "tools": ["find_service"]}], \
+    f"Each trace entry has turn, used, spent, stop, and tools; got {log}."
+assert agent(ScriptedModel([]), "Flat", 0, 9, 3) == ("turn_limit", None, []), \
+    "With max_turns 0, make no call."
 m = ScriptedModel([tool_turn(("p", "find_service", {"service": "flat"}), credits=2)])
-assert agent(m, "Flat", 1, 3, 2)[0] == "turn_limit"
+assert agent(m, "Flat", 1, 3, 2)[0] == "turn_limit", "Stop with turn_limit after max_turns calls."
+m = ScriptedModel([tool_turn(("p", "find_service", {"service": "flat"}), credits=1)] * 3)
+status, text, log = agent(m, "Flat", 5, 4, 2)
+assert [row["used"] for row in log] == [1, 1, 1] and log[-1]["spent"] == 3, \
+    "Charge the output tokens each call used, not the reservation."
+assert status == "cost_limit" and m.calls == 3, \
+    "A reservation that reaches the budget exactly is allowed; one that passes it is not."
+m = ScriptedModel([make_response("Ready", output_tokens=1)])
+assert agent(m, "Flat", 2, 9, 3)[:2] == ("end_turn", "Ready"), "Return end_turn and the text."
+for script in ([tool_turn(("p", "find_service", {"service": "flat"}), credits=4)],
+               [make_response([], stop_reason="tool_use", output_tokens=1)]):
+    try:
+        agent(ScriptedModel(script), "Flat", 2, 9, 3)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Raise ValueError for usage over the reserve or an empty tool turn.")
 ### END HIDDEN TESTS
 print("passed")
 

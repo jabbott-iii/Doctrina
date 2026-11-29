@@ -42,15 +42,18 @@ from xml.etree import ElementTree
 from xml.sax.saxutils import escape
 from promptlab import data_path, load_json
 
+MODELS = load_json("prices.json")["models"]
 v1 = data_path("prompts/route-v1.txt").read_text(encoding="utf-8")
 v2 = data_path("prompts/route-v2.xml").read_text(encoding="utf-8")
 
 # %% [markdown]
 # ## Problem 1: Assemble a request (LO-3.1, LO-3.2, LO-2.1, 5 points)
 #
-# Write a system prompt suitable for all dispatch tickets, naming the three queues and
-#  exact label contract. Return a dictionary with model, system, max_tokens, and the single
-#  user message containing ticket verbatim.
+# Write one system prompt for every dispatch ticket. It names the three queues, repair, billing,
+# and account, and the exact label contract, `Label: <queue>`. Return a request dictionary with
+# exactly the keys model, system, max_tokens, and messages. Use a model ID from `MODELS`, a
+# max_tokens of at least 10 so the label fits, and one user message whose content is the ticket,
+# unchanged.
 
 # %% nbgrader={"grade": false, "solution": true, "locked": false, "grade_id": "pa2-1", "schema_version": 3, "task": false}
 def request(ticket):
@@ -64,13 +67,19 @@ def request(ticket):
 
 # %% nbgrader={"grade": true, "solution": false, "locked": true, "grade_id": "pa2-1-tests", "schema_version": 3, "task": false, "points": 5}
 r = request("Need a receipt")
-assert set(r) == {"model", "system", "max_tokens", "messages"}
-assert r["messages"] == [{"role": "user", "content": "Need a receipt"}]
-assert all(x in r["system"] for x in ("repair", "billing", "account", "Label:"))
+assert set(r) == {"model", "system", "max_tokens", "messages"}, \
+    f"Use exactly the keys model, system, max_tokens, and messages; got {sorted(r)}."
+assert r["messages"] == [{"role": "user", "content": "Need a receipt"}], \
+    "Send one user message whose content is the ticket, unchanged."
+missing = [x for x in ("repair", "billing", "account", "Label:") if x not in r["system"]]
+assert not missing, f"The system prompt should name {missing}."
 ### BEGIN HIDDEN TESTS
+assert r["model"] in MODELS, f"Use a model ID from MODELS; got {r['model']!r}."
+assert r["max_tokens"] >= 10, "Leave room for the label: max_tokens of at least 10."
 other = request("profile update")
-assert other["system"] == r["system"] and other["max_tokens"] > 0
-assert len(other["messages"]) == 1
+assert other["system"] == r["system"], "Use the same system prompt for every ticket."
+assert other["messages"] == [{"role": "user", "content": "profile update"}], \
+    "Send each ticket as the only user message."
 ### END HIDDEN TESTS
 print("passed")
 
@@ -78,8 +87,8 @@ print("passed")
 # ## Problem 2: Check a receipt reply (LO-3.1, LO-3.3, 4 points)
 #
 # Write a separate prompt for a clerk who acknowledges the receipt request and may ask for
-#  an invoice reference. Your checker returns True for exactly one nonempty line with at most
-#  limit whitespace-separated words. Line breaks and leading or trailing spaces are disallowed.
+# an invoice reference. Your checker returns True for exactly one nonempty line with at most
+# limit whitespace-separated words. Line breaks and leading or trailing spaces are disallowed.
 
 # %% nbgrader={"grade": false, "solution": true, "locked": false, "grade_id": "pa2-2", "schema_version": 3, "task": false}
 def reply_format(text, limit=20):
@@ -89,13 +98,14 @@ def reply_format(text, limit=20):
     ### END SOLUTION
 
 # %% nbgrader={"grade": true, "solution": false, "locked": true, "grade_id": "pa2-2-tests", "schema_version": 3, "task": false, "points": 4}
-assert reply_format("Could you share the invoice number?", 8)
-assert not reply_format("One\nTwo", 5)
-assert not reply_format("", 5)
+assert reply_format("Could you share the invoice number?", 8), "One line of six words fits 8."
+assert not reply_format("One\nTwo", 5), "Reject a reply with a line break."
+assert not reply_format("", 5), "Reject an empty reply."
 ### BEGIN HIDDEN TESTS
-assert not reply_format("Lead space ", 5)
-assert not reply_format("Too many words", 2)
-assert not reply_format("line\rbreak", 5)
+assert not reply_format("Lead space ", 5), "Reject leading or trailing spaces."
+assert not reply_format("Too many words", 2), "Reject a reply over the word limit."
+assert reply_format("Exactly three words", 3), "A reply of exactly limit words fits."
+assert not reply_format("line\rbreak", 5), "A carriage return is a line break too."
 ### END HIDDEN TESTS
 print("passed")
 
@@ -103,8 +113,8 @@ print("passed")
 # ## Problem 3: Render a versioned prompt (LO-4.1, LO-4.2, LO-4.3, 6 points)
 #
 # Render an XML template with string.Template. Only text nodes have fields. Require all and
-#  only the declared keys. Raise ValueError for invalid templates or key mismatches. Escape each
-#  value once and compare your versioned drafts to see which instructions changed.
+# only the declared keys. Raise ValueError for invalid templates or key mismatches. Escape each
+# value once and compare your versioned drafts to see which instructions changed.
 
 # %% nbgrader={"grade": false, "solution": true, "locked": false, "grade_id": "pa2-3", "schema_version": 3, "task": false}
 def render_prompt(text, values):
@@ -118,17 +128,26 @@ def render_prompt(text, values):
 
 # %% nbgrader={"grade": true, "solution": false, "locked": true, "grade_id": "pa2-3-tests", "schema_version": 3, "task": false, "points": 6}
 result = ElementTree.fromstring(render_prompt(v2, {"ticket": "A & B", "rules": "Route"}))
-assert [child.tag for child in result] == ["ticket", "instructions", "question"]
-assert result.findtext("ticket") == "A & B"
+assert [child.tag for child in result] == ["ticket", "instructions", "question"], \
+    "The rendered route-v2 prompt has ticket, instructions, and question elements."
+assert result.findtext("ticket") == "A & B", "Escape the value so the parser recovers it exactly."
 ### BEGIN HIDDEN TESTS
-assert render_prompt("<r>$value</r>", {"value": "</r> $9"}) == "<r>&lt;/r&gt; $9</r>"
+assert render_prompt("<r>$value</r>", {"value": "</r> $9"}) == "<r>&lt;/r&gt; $9</r>", \
+    "Escape each value once, and leave a $ inside a value alone."
 for bad_values in ({}, {"x": "ok", "other": "extra"}):
     try:
         render_prompt("<t>$x</t>", bad_values)
     except ValueError:
         pass
     else:
-        raise AssertionError("Key mismatch should fail.")
+        raise AssertionError(f"Fields {sorted(bad_values)} don't match the template's; "
+                             "raise ValueError.")
+try:
+    render_prompt("<t>$x costs $</t>", {"x": "ok"})
+except ValueError:
+    pass
+else:
+    raise AssertionError("A lone $ makes the template invalid; raise ValueError.")
 ### END HIDDEN TESTS
 print("passed")
 
@@ -136,8 +155,8 @@ print("passed")
 # ## Problem 4: Extract and version profile changes (LO-3.1, LO-3.3, LO-4.3, 4 points)
 #
 # Draft a profile-field extraction prompt. Its versioned files should show an explicit
-#  fallback for ambiguity. Implement a classifier for the exact answer forms `Field: email`,
-#  `Field: address`, and `Field: unknown`. Return the field or None for invalid output.
+# fallback for ambiguity. Implement a classifier for the exact answer forms `Field: email`,
+# `Field: address`, and `Field: unknown`. Return the field or None for invalid output.
 
 # %% nbgrader={"grade": false, "solution": true, "locked": false, "grade_id": "pa2-4", "schema_version": 3, "task": false}
 def parse_field(text):
@@ -147,11 +166,13 @@ def parse_field(text):
     ### END SOLUTION
 
 # %% nbgrader={"grade": true, "solution": false, "locked": true, "grade_id": "pa2-4-tests", "schema_version": 3, "task": false, "points": 4}
-assert parse_field("Field: unknown") == "unknown"
-assert parse_field("Field: street") is None
+assert parse_field("Field: unknown") == "unknown", "Field: unknown is a valid answer."
+assert parse_field("Field: street") is None, "Return None for a field outside the three."
 ### BEGIN HIDDEN TESTS
-assert parse_field("Field: address") == "address"
-assert parse_field("Field: email\n") is None
+assert parse_field("Field: email") == "email", "Field: email is a valid answer."
+assert parse_field("Field: address") == "address", "Field: address is a valid answer."
+assert parse_field("Field: email\n") is None, "Match the whole answer: no trailing line break."
+assert parse_field("field: email") is None, "Match the answer's capitalization exactly."
 ### END HIDDEN TESTS
 print("passed")
 
