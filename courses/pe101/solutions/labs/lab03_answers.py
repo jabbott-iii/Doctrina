@@ -16,7 +16,9 @@ def revisions():
 def route_request(ticket):
     return {
         "model": "claude-opus-5-5",
-        "max_tokens": 60,
+        # Opus 5.5 thinks before it answers, and thinking counts toward max_tokens (Module 2),
+        # so leave far more room than the one-line label needs.
+        "max_tokens": 2000,
         "system": ("Route for the dispatcher. Use repair for service, billing for payments "
                    "and receipts, and account for profile requests. Return exactly Label: <queue>."),
         "messages": [{"role": "user", "content": ticket}],

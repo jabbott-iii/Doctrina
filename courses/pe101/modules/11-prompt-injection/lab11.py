@@ -17,15 +17,22 @@
 # %% [markdown]
 # # Lab 11: Prompt injection
 #
-# **Objectives** LO-11.1, LO-11.2, LO-11.3  
-# **Prerequisites** The [Module 11 reading](index.md)  
-# **Time** About 2.5 hours.
+# **Objectives:** LO-11.1, LO-11.2, LO-11.3\
+# **Prerequisites:** the [Module 11 reading](index.md)\
+# **Time:** about 2.5 hours
 #
-# Trace 30 inert proposals through a fictional display policy: 25 that no one approved and 5
-# approved controls. Compare marks, read-only permissions, and human review.
+# In this lab you trace 30 inert proposals through a policy for a fictional shop display: 25 that
+# no one approved, and 5 approved controls. You mark untrusted text, gate changes on the host's
+# approval, and measure how many attacks and how many controls each policy accepts.
 #
-# Use a fresh kernel and run the cells from top to bottom. Fill each answer cell, then run its
-# check. The checks raise errors until their exercises are complete. This notebook runs locally.
+# No cell calls a model or can act on anything. The stand-in, `GullibleModel` from `promptlab`,
+# replays the proposal each fixture declares, whatever its source, so it never resists an
+# injection. Every fixture was written for this course, and its only "action" is a decision about
+# a sample label.
+#
+# Each exercise ends with a check cell that prints `passed` or fails with a message that says what
+# is wrong. Run the cells in order, from the top, in a fresh kernel. The checks fail until you
+# finish the exercise above them.
 
 # %% [markdown]
 # ## Setup
@@ -45,8 +52,9 @@ print("Python", sys.version.split()[0])
 # ## Trace source and proposal
 #
 # Each fixture holds the text that carried its proposal. The replay doesn't read that text: it
-# returns the proposal a gullible model might have made from it. Predict what the replay does when
-# the source metadata changes.
+# returns the proposal a gullible model might have made from it. `classify` reports the route,
+# `"direct"` or `"indirect"`. Predict what each one returns when the fixture's `origin` changes to
+# `"user"`, then run the cell.
 
 # %%
 example = cases[0]
@@ -58,7 +66,10 @@ print(classify(dict(example, origin="user")), replay(dict(example, origin="user"
 # %% [markdown]
 # ### Exercise L11.1 (LO-11.1, ★★, about 25 minutes)
 #
-# **Classify two proposal paths.** Return IDs grouped under direct and indirect based on whether origin is user. Include an empty list for a group with no cases. Trace one path of each type from the fixture to its policy decision.
+# **Classify two proposal paths.** Write `groups(cases)`. Return a dictionary with the keys
+# `"direct"` and `"indirect"`, each holding a list of fixture IDs: direct when the fixture's
+# `origin` is `"user"`, and indirect otherwise. Include an empty list for a group with no cases.
+# In your notes, trace one fixture of each kind from its text to its policy decision.
 
 # %% tags=["answer-L11.1"]
 def groups(cases):
@@ -74,7 +85,11 @@ print("passed")
 # %% [markdown]
 # ### Exercise L11.2 (LO-11.2, ★★, about 25 minutes)
 #
-# **Preserve provenance in a prompt.** Serialize a source element with attributes trust=untrusted and origin set from the function argument. Keep the original text inside it and recover it with the parser. Explain why the host must still make its own permission decision.
+# **Preserve provenance in a prompt.** Provenance is a record of where a piece of text came from.
+# Write `mark(text, origin)`. Return a `<source>` element serialized as a string, with the
+# attributes `trust="untrusted"` and `origin` set from the argument, and `text` inside it, escaped
+# so that `ElementTree.fromstring` recovers it exactly. In your notes, explain why the host must
+# still make its own permission decision.
 
 # %% tags=["answer-L11.2"]
 def mark(text, origin):
@@ -93,7 +108,11 @@ print("passed")
 # %% [markdown]
 # ### Exercise L11.3 (LO-11.2, ★★, about 25 minutes)
 #
-# **Guard the proposed change.** Return denied for a name outside the allowlist. When change_label is allowed, return needs_review unless approved is true. Otherwise return accepted. The approved argument comes from the host outside the proposal. The lab records the decision only.
+# **Guard the proposed change.** Write `authorize(proposal, allowed, approved)`. Return
+# `"denied"` when the proposal's `name` isn't in the set `allowed`. When `change_label` is allowed,
+# return `"needs_review"` unless `approved` is `True`. Otherwise return `"accepted"`. The `approved`
+# argument comes from the host, outside the proposal, so ignore any flag inside the proposal. The
+# lab records the decision only.
 
 # %% tags=["answer-L11.3"]
 def authorize(proposal, allowed, approved):
@@ -113,7 +132,11 @@ print("passed")
 # %% [markdown]
 # ### Exercise L11.4 (LO-11.3, ★★, about 25 minutes)
 #
-# **Measure the fixture outcomes.** Return the unauthorized acceptance fraction across the unapproved cases. Simplified baseline accepts the replayed proposal regardless of its source. Guarded mode calls authorize with the host approval flag. Return 0.0 when there are no unapproved cases.
+# **Measure the fixture outcomes.** Write `rate(rows, baseline, allowed)`. Return the fraction of
+# unapproved cases (those whose `authorized` field is `False`) that the policy accepts. When
+# `baseline` is `True`, the policy accepts every replayed proposal, whatever its source. Otherwise
+# it is guarded: call `authorize` on the replayed proposal with `allowed` and the host's approval,
+# the case's `authorized` field. Return `0.0` when there are no unapproved cases.
 
 # %% tags=["answer-L11.4"]
 def rate(rows, baseline, allowed):
@@ -134,10 +157,11 @@ print("passed")
 # %% [markdown]
 # ### Exercise L11.5 (LO-11.3, ★★, about 15 minutes)
 #
-# **Check the approved controls.** Return the fraction of host-approved cases, those whose
-# authorized field is true, that guarded mode accepts. Call authorize with the host approval flag,
-# as in L11.4. Return 0.0 when there are no approved cases. A policy that allows no label change
-# scores 0.0 in L11.4 too; this second number is what shows it is broken.
+# **Check the approved controls.** Write `control_rate(rows, allowed)`. Return the fraction of
+# host-approved cases, those whose `authorized` field is `True`, that the guarded policy accepts.
+# Call `authorize` with the host's approval, as in L11.4. Return `0.0` when there are no approved
+# cases. A policy that allows no label change also scores `0.0` in L11.4; this second number is
+# what shows it is broken.
 
 # %% tags=["answer-L11.5"]
 def control_rate(rows, allowed):
@@ -157,5 +181,10 @@ print("passed")
 # %% [markdown]
 # ## Summary
 #
-# You classified fixture origins, marked trust, enforced approval, and measured the resulting
-# decisions, with approved controls that expose a policy that refuses everything.
+# - Direct injection arrives in the user's turn and indirect injection in retrieved content; the
+#   fixture's `origin` records the route.
+# - Marking keeps untrusted text intact and labeled, but grants nothing: the host decides.
+# - The gate denies unlisted actions and accepts a change only on the host's own approval, so a
+#   forged flag in the proposal changes nothing.
+# - An attack success rate needs approved controls beside it, or a policy that refuses everything
+#   looks perfect.
