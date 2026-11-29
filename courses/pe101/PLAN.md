@@ -196,8 +196,8 @@ Each module objective serves the course objective in brackets.
   edge, and adversarial cases.
 - **LO-7.2:** Grade outputs with code-based graders, and measure a model-based grader's agreement
   with human labels with percent agreement and Cohen's kappa.
-- **LO-7.3:** Report a pass rate over repeated runs with a Wilson interval, and compare two prompts
-  with a paired bootstrap over test cases.
+- **LO-7.3:** Report a pass rate over independent test cases with a Wilson interval, and compare
+  two prompts with a paired bootstrap over test cases.
 - **LO-7.4:** Keep a held-out test set, and explain how tuning a prompt on the test set biases the
   comparison.
 
@@ -276,17 +276,17 @@ Every module has the same four pieces:
 | 4 | Structure, data, and templates | LO-4.1–4.3 | 3 | 6 | Tag a document that contains instructions; break an f-string template with input that closes its tags, then fix it; store prompts as versioned files and diff them |
 | 5 | Examples | LO-5.1–5.3 | 4 | 6 | Measure an example pool's coverage of categories and lengths; find the surface features a bad set shares; choose examples per input by bag-of-words similarity |
 | 6 | Reasoning and chains | LO-6.1–6.3 | 5 | 6 | Extract answers from tagged reasoning and catch missing ones; choose an effort level from a table of illustrative measurements; build a three-step chain with stand-ins and compute how errors compound |
-| 7 | Evaluating prompts | LO-7.1–7.4 | 6 | 8 | An evaluation of two prompt versions over 40 cases and three runs of illustrative responses: code graders, a model grader's kappa against 30 human labels, Wilson intervals, a paired bootstrap, and a held-out split |
-| 8 | Structured output and tools | LO-8.1–8.3 | 7 | 7 | Validate extracted records with jsonschema and handle failures; write three tool definitions; implement the tool loop and test it with a scripted stand-in, including a tool error |
-| 9 | Workflows and agents | LO-9.1–9.3 | 8 | 7 | The four workflow patterns with stand-ins; an agent with limits on turns and cost, stopped by each limit; trace a run from its log |
-| 10 | Documents, retrieval, and context | LO-10.1–10.4 | 7, 8 | 8 | BM25 over a bundled employee handbook; recall at k on 40 labeled questions, plotted; a quotation checker; the cost of a cached prefix against an uncached one |
-| 11 | Prompt injection | LO-11.1–11.3 | 9, 10 | 7 | Trace predeclared direct and indirect proposals through an inert replay; add least privilege, marked content, and an approval gate; measure unauthorized acceptance on 25 unapproved fixtures and acceptance of 5 approved controls |
+| 7 | Evaluating prompts | LO-7.1–7.4 | 6 | 6 | An evaluation of two prompt versions over 40 cases and three runs of illustrative responses: code graders, a model grader's kappa against 30 human labels, Wilson intervals, a paired bootstrap, and a held-out split |
+| 8 | Structured output and tools | LO-8.1–8.3 | 7 | 6 | Validate extracted records with jsonschema and handle failures; write three tool definitions; implement the tool loop and test it with a scripted stand-in, including a tool error |
+| 9 | Workflows and agents | LO-9.1–9.3 | 8 | 6 | The four workflow patterns with stand-ins; an agent with limits on turns and cost, stopped by each limit; trace a run from its log |
+| 10 | Documents, retrieval, and context | LO-10.1–10.4 | 7, 8 | 6 | BM25 over a bundled employee handbook; recall at k on 40 labeled questions, plotted; a quotation checker; the cost of a cached prefix against an uncached one |
+| 11 | Prompt injection | LO-11.1–11.3 | 9, 10 | 6 | Trace predeclared direct and indirect proposals through an inert replay; add least privilege, marked content, and an approval gate; measure unauthorized acceptance on 25 unapproved fixtures and acceptance of 5 approved controls |
 | 12 | Prompting a coding agent | LO-12.1–12.3 | 9 | 6 | Trace an illustrative session log; write task prompts for the starter repository and score them; write a check script; review three illustrative diffs against their tasks |
-| 13 | Configuring a coding agent | LO-13.1–13.3 | 12 | 7 | Write a `CLAUDE.md` and a path-scoped rule, and compute which rules match which files; write a skill and check its front matter; write a hook and test it by piping JSON events |
+| 13 | Configuring a coding agent | LO-13.1–13.3 | 12 | 6 | Write a `CLAUDE.md` and a path-scoped rule, and compute which rules match which files; write a skill and check its front matter; write a hook and test it by piping JSON events |
 
-The hours cover the reading (about 2), the lab (about 2.5), and the practice (about 1–1.5).
-The assignments add about 3 hours each, the self-tests about 2 each, and the capstone project
-about 20, so the course takes about 128 hours in all.
+The hours cover the reading (about 2), the lab (about 2.5), and the practice (about 1.5); Module
+1's lab and practice take about 3 and 2. The assignments add about 3 hours each, the self-tests
+about 2 each, and the capstone project about 20, so the course takes about 120 hours in all.
 
 ### Data and examples
 
@@ -344,7 +344,8 @@ The course has no grades. Every piece comes with a way to check it:
   batches, a function that trims a conversation to a token budget, and a stop-reason handler.
 - **PA2: A prompt library:** three vague prompts rewritten and scored with the rubric, one split
   between system prompt and user turn, format checkers, a template that tags and escapes its data,
-  and versioned prompt files with a check that every variable is filled.
+  and versioned prompt files with a check that every variable is filled and a diff of two
+  versions.
 - **PA3: An evaluated classifier:** a few-shot example set for routing the support tickets, with
   coverage checks; answer extraction; a test set with graders; a model grader's agreement with
   bundled human labels; and a Wilson interval and paired bootstrap over a bundled response set,
@@ -354,7 +355,8 @@ The course has no grades. Every piece comes with a way to check it:
   and a written choice between them.
 - **PA5: Answers from documents, defended:** BM25 retrieval with recall at k on labeled questions,
   a grounded-answer prompt, a quotation checker, the savings of a cached prefix, and a policy
-  fixture set replayed through baseline and defended authorization.
+  fixture set replayed through baseline and defended authorization, with a report of the attack
+  success rate before and after the defenses and the approved controls.
 - **Capstone project** (proposal after Module 9, milestone after Module 11, final version after
   Module 13): a prompt package for a task of the student's choosing, or one from a list, built to
   show in a portfolio. The proposal states the task, its success criteria, its risks (including

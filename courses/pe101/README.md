@@ -114,8 +114,8 @@ self-test question names the objectives it tests.
   edge, and adversarial cases.
 - **LO-7.2:** Grade outputs with code-based graders, and measure a model-based grader's agreement
   with human labels with percent agreement and Cohen's kappa.
-- **LO-7.3:** Report a pass rate over repeated runs with a Wilson interval, and compare two prompts
-  with a paired bootstrap over test cases.
+- **LO-7.3:** Report a pass rate over independent test cases with a Wilson interval, and compare
+  two prompts with a paired bootstrap over test cases.
 - **LO-7.4:** Keep a held-out test set, and explain how tuning a prompt on the test set biases the
   comparison.
 
@@ -223,9 +223,10 @@ report that says what you measured and what still needs a model.
 ## Suggested pace
 
 The course is self-paced, so it has no deadlines: take as long as you need. This pace takes 16
-weeks at about 8 hours a week. A module takes 6–8 hours: about 2 for the reading, 2.5 for the lab,
-and 1–1.5 for the practice, as each module's reading says. An assignment adds about 3 hours, a
-self-test about 2, and the capstone project about 20.
+weeks at about 7.5 hours a week, about 120 hours in all. A module takes about 6 hours, as each
+module's reading says: about 2 for the reading, 2.5 for the lab, and 1.5 for the practice.
+Module 1 takes about 7, because its lab and practice run longer. An assignment adds about 3 hours,
+a self-test about 2, and the capstone project about 20.
 
 | Week | Topic | Reading | Then |
 | :- | :- | :- | :- |
@@ -255,8 +256,8 @@ you have learned and what to review:
 | PA1: Requests and costs (notebook) | Its visible tests | LO-2.1–2.4, LO-1.3 |
 | PA2: A prompt library (notebook) | Its visible tests, and the prompt rubric for its prompts | LO-3.1–3.3, LO-4.1–4.3, LO-2.1 |
 | PA3: An evaluated classifier (notebook) | Its visible tests | LO-5.1–5.3, LO-6.2, LO-7.1–7.4, LO-3.3 |
-| PA4: A tool-using assistant (notebook) | Its visible tests, which drive your code with scripted stand-ins | LO-8.1–8.3, LO-9.1–9.3, LO-2.4, LO-6.3 |
-| PA5: Answers from documents, defended (notebook) | Its visible tests | LO-10.1–10.4, LO-11.1–11.3, LO-4.2, LO-7.3, LO-8.1 |
+| PA4: A tool-using assistant (notebook) | Its visible tests, which drive your code with scripted stand-ins, and the scoring notes for Problem 5's written answer | LO-8.1–8.3, LO-9.1–9.3, LO-2.4, LO-6.3 |
+| PA5: Answers from documents, defended (notebook) | Its visible tests, and the scoring notes for Problem 7's report | LO-10.1–10.4, LO-11.1–11.3, LO-4.2, LO-7.3, LO-8.1 |
 | Self-test 1, after Module 4 | The answers and scoring notes in the page | Modules 1–4 |
 | Self-test 2, after Module 8 | The answers and scoring notes in the page | Modules 1–8, weighted toward 5–8 |
 | Self-test 3, after Module 13 | The answers and scoring notes in the page | All modules, weighted toward 9–13 |

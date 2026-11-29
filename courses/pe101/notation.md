@@ -35,11 +35,17 @@ has no LaTeX documents, so its symbols have no LaTeX macros: every page writes t
 | $T$ | Temperature: how much sampling flattens ($T > 1$) or sharpens ($T < 1$) the probabilities | Module 1 |
 | $p$ | In top-p sampling, the share of probability that the kept tokens must reach | Module 1 |
 | $C$ | The cost of a request or a batch, in US dollars | Module 2 |
-| $n$ | The number of test cases, or of runs, behind a measurement | Module 7 |
+| $J(A, B)$ | Jaccard similarity of two word sets: the words they share over the words in either | Module 5 |
+| $n$ | The number of independent test cases behind a measurement; repeated runs of one case don't add to it | Module 7 |
 | $\hat{p}$ | A measured pass rate: the share of $n$ graded outputs that passed | Module 7 |
 | $z$ | The number of standard errors that sets an interval's confidence: 1.96 for 95% | Module 7 |
+| $\hat{p}_\text{human}$, $\hat{p}_\text{grader}$ | The shares of outputs that a person and a model-based grader pass, used for chance agreement | Module 7 |
 | $\kappa$ | Cohen's kappa: agreement between two graders, corrected for chance | Module 7 |
-| $k$ | In retrieval, how many passages are kept for each question | Module 10 |
+| $k$ | How many items are kept: examples chosen for a prompt (Module 5), or passages retrieved for each question (Module 10) | Module 5 |
+| $N$ | In BM25, the number of documents in the collection | Module 10 |
+| $df$ | Document frequency: how many documents contain a query term | Module 10 |
+| $tf$ | Term frequency: how many times a query term occurs in the document being scored | Module 10 |
+| $L$, $\bar{L}$ | A document's length in terms, and the average length over the collection | Module 10 |
 | $k_1$, $b$ | BM25's two settings: how fast repeated terms stop adding score, and how much document length counts | Module 10 |
 
 The letter $p$ means two things, in two modules: the top-p threshold in Module 1, and a pass rate
