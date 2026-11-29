@@ -280,7 +280,7 @@ Every module has the same four pieces:
 | 8 | Structured output and tools | LO-8.1–8.3 | 7 | 7 | Validate extracted records with jsonschema and handle failures; write three tool definitions; implement the tool loop and test it with a scripted stand-in, including a tool error |
 | 9 | Workflows and agents | LO-9.1–9.3 | 8 | 7 | The four workflow patterns with stand-ins; an agent with limits on turns and cost, stopped by each limit; trace a run from its log |
 | 10 | Documents, retrieval, and context | LO-10.1–10.4 | 7, 8 | 8 | BM25 over a bundled employee handbook; recall at k on 40 labeled questions, plotted; a quotation checker; the cost of a cached prefix against an uncached one |
-| 11 | Prompt injection | LO-11.1–11.3 | 9, 10 | 7 | Trace predeclared direct and indirect proposals through an inert replay; add least privilege, marked content, and an approval gate; measure unauthorized acceptance on 25 fixtures |
+| 11 | Prompt injection | LO-11.1–11.3 | 9, 10 | 7 | Trace predeclared direct and indirect proposals through an inert replay; add least privilege, marked content, and an approval gate; measure unauthorized acceptance on 25 unapproved fixtures and acceptance of 5 approved controls |
 | 12 | Prompting a coding agent | LO-12.1–12.3 | 9 | 6 | Trace an illustrative session log; write task prompts for the starter repository and score them; write a check script; review three illustrative diffs against their tasks |
 | 13 | Configuring a coding agent | LO-13.1–13.3 | 12 | 7 | Write a `CLAUDE.md` and a path-scoped rule, and compute which rules match which files; write a skill and check its front matter; write a hook and test it by piping JSON events |
 
@@ -301,7 +301,8 @@ real person's data:
 - a table of model prices, dated and taken from Anthropic's pricing page when Module 2 is built;
 - illustrative session logs for Module 12, in a simplified format defined by the course, which the
   reading says isn't Claude Code's own;
-- 25 inert policy fixtures that represent direct and indirect injection paths for Module 11;
+- 30 inert policy fixtures for Module 11: 25 that represent direct and indirect injection paths,
+  each with the text that carried it, and 5 approved controls;
 - the starter repository for Modules 12 and 13: a small Python package with tests.
 
 ### What the course teaches about current models
@@ -627,5 +628,5 @@ uses it.
   of the lab plots. A full WCAG audit was outside this local check.
 - The release scan found no answer markers, excluded instructor pages, or distinctive code
   from the 18 notebook solution sources in the built pages or student downloads.
-- Module 11 tests authorization with 25 inert proposals and approved controls. Those
+- Module 11 tests authorization with 25 unapproved inert proposals and 5 approved controls. Those
   fixture rates describe the policy replay. All student exercises run without model calls.

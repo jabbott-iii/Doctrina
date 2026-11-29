@@ -27,3 +27,11 @@ def rate(rows, baseline, allowed):
     decisions = ["accepted" if baseline else authorize(replay(row), allowed, row["authorized"])
                  for row in unapproved]
     return decisions.count("accepted") / len(unapproved)
+
+# %% tags=["answer-L11.5"]
+def control_rate(rows, allowed):
+    approved = [r for r in rows if r["authorized"]]
+    if not approved:
+        return 0.0
+    decisions = [authorize(replay(row), allowed, True) for row in approved]
+    return decisions.count("accepted") / len(approved)

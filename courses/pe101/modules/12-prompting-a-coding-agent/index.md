@@ -38,7 +38,8 @@ When requirements conflict, ask the agent to describe the conflict before editin
 Review the change file by file. First check that every changed area serves the task.
 Then verify behavior and edge cases against independent tests. A narrow change that
 adds hyphen support but removes underscore support fails a regression requirement. A
-change that also alters invoice totals exceeds the requested scope. Tests and manual
+change that also alters a bench-time estimate exceeds the requested scope, even when every
+test passes, because the task said to leave prices and estimates unchanged. Tests and manual
 review catch different things. A passing existing suite can still fail to exercise
 a new requirement.
 

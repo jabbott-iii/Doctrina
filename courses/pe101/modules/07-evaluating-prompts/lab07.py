@@ -82,9 +82,15 @@ def grade(text, expected):
     raise NotImplementedError("L7.2")
 
 # %% tags=["raises-exception"]
-assert grade("Label: repair", "billing") == {"format": True, "correct": False}
-assert grade("billing", "billing") == {"format": False, "correct": False}
-assert grade("Label: billing", "billing") == {"format": True, "correct": True}
+assert grade("Label: repair", "billing") == {"format": True, "correct": False}, \
+    "A well-formed label for the wrong queue passes format but isn't correct."
+assert grade("billing", "billing") == {"format": False, "correct": False}, \
+    "Without the Label: prefix, the format fails, so the answer isn't correct."
+assert grade("Label: billing", "billing") == {"format": True, "correct": True}, \
+    "The exact label for the expected queue is correct."
+for text in ("Label: billing.", "Label: billing\n", "Label: billing, I think"):
+    assert grade(text, "billing") == {"format": False, "correct": False}, \
+        f"Match the entire text: {text!r} has extra characters after the label."
 print("passed")
 
 # %% [markdown]

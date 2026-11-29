@@ -18,4 +18,13 @@ def check_package(path):
 
 # %% tags=["answer-L12.4"]
 def reviews():
-    return {"A": "accept", "B": "regression", "C": "out_of_scope"}
+    # A replaces both separators and adds a test for the hyphen case: the whole suite passes and
+    # nothing outside the task changes. B replaces underscores with hyphens instead of adding
+    # them, so test_label fails on "brake_adjustment". C makes the label change correctly, and
+    # every test passes, but it also raises the brakes estimate, which the task said to leave
+    # unchanged. Passing tests don't make C acceptable; only reading the diff catches it.
+    return {
+        "A": ("accept", 'return name.replace("_", " ").replace("-", " ").title()'),
+        "B": ("regression", 'return name.replace("-", " ").title()'),
+        "C": ("out_of_scope", 'rates = {"flat": 25, "brakes": 45, "inspection": 15}'),
+    }

@@ -17,14 +17,22 @@ the schema can still name the wrong queue or say something unsupported. Check bu
 separately. For example, validate that a summary includes real text after trimming.
 
 Anthropic documents schema-constrained output using `output_config.format` and strict
-validation of tool arguments on supported models. The labs validate scripted responses
-locally. Handle stop reasons before parsing. A refusal or length cutoff may leave no usable
-record. Set a retry budget and preserve the final failure for inspection.
+validation of tool arguments on supported models. Its
+[structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+feature supports only part of JSON Schema. String-length limits such as `minLength` and
+`maxLength` aren't supported in an output schema; Anthropic's SDK helpers remove them before
+sending the request and check them on the response instead. The labs validate scripted responses
+locally with the `jsonschema` package, which checks every keyword in the lab's schema, length
+limits included. Handle stop reasons before parsing. A refusal or length cutoff may leave no
+usable record. Set a retry budget and preserve the final failure for inspection.
 
 ## Design a tool interface
 
 A tool definition supplies a name, description, and input schema. The description tells
-the model when to propose the tool. The schema specifies data types and required fields.
+the model when to propose the tool. Anthropic's
+[guide to defining tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools)
+recommends at least three to four sentences for each description: what the tool returns, when to
+use it, and what it doesn't cover. The schema specifies data types and required fields.
 `find_service` reads a menu price by service name. `estimate_minutes` reads the workload
 for that service. `shop_hours` reads opening hours for a weekday. These tools only read
 a local fixture.

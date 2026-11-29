@@ -18,7 +18,8 @@ def extract(text):
 def chain(model, ticket):
     def ask(text):
         response = model({"messages": [{"role": "user", "content": text}]})
-        return extract(response["content"][0]["text"])
+        text = "".join(b["text"] for b in response["content"] if b["type"] == "text")
+        return extract(text)
 
     label = ask(f"classify\n{ticket}")
     reply = ask(f"draft\n{ticket}\n{label}")

@@ -32,6 +32,7 @@
 # %%
 import sys
 import json
+import re
 from jsonschema import validate, ValidationError
 from promptlab import ScriptedModel, make_response
 from promptlab.shop_tools import MENU, TOOLS, tool_turn, run_tool, text_of, ask
@@ -82,7 +83,13 @@ print("passed")
 # %% [markdown]
 # ### Exercise L8.2 (LO-8.2, ★★, about 25 minutes)
 #
-# **Write tool specifications.** Return a list of three tool definitions with name, description, and input_schema. Use the names, fields, and constraints shown in the reading and in the setup's TOOLS. Write descriptions that distinguish price from time. The local runner already maps these names to fictional data.
+# **Write tool specifications.** Return a list of three tool definitions with name, description,
+# and input_schema. Use the names, fields, and constraints in the setup's TOOLS, but write your own
+# descriptions. Those in TOOLS are one sentence long, and Anthropic's
+# [guide to defining tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools)
+# recommends at least three to four sentences for each. Say what each tool returns, when to use it,
+# and what it doesn't cover, so the descriptions distinguish price from time. The local runner
+# already maps these names to fictional data.
 
 # %% tags=["answer-L8.2"]
 def specs():
@@ -90,9 +97,16 @@ def specs():
 
 # %% tags=["raises-exception"]
 defs = specs()
-assert [x["name"] for x in defs] == [x["name"] for x in TOOLS]
-assert [x["input_schema"] for x in defs] == [x["input_schema"] for x in TOOLS]
-assert len({x["description"] for x in defs}) == 3
+assert [x["name"] for x in defs] == [x["name"] for x in TOOLS], "Use the names in TOOLS, in order."
+assert [x["input_schema"] for x in defs] == [x["input_schema"] for x in TOOLS], \
+    "Use the input schemas in TOOLS unchanged."
+descriptions = [x["description"] for x in defs]
+assert not set(descriptions) & {x["description"] for x in TOOLS}, \
+    "Write your own descriptions instead of the one-sentence ones in TOOLS."
+short = [x["name"] for x in defs if len(re.findall(r"[.!?](?:\s|$)", x["description"])) < 3]
+assert not short, f"Give each description at least three sentences; these have fewer: {short}"
+assert "price" in descriptions[0].lower() and "minute" in descriptions[1].lower(), \
+    "Say that find_service returns a price and estimate_minutes returns minutes."
 print("passed")
 
 # %% [markdown]

@@ -52,7 +52,7 @@ print([(row["text"], row["label"]) for row in pool if "brake" in row["text"].low
 # %% [markdown]
 # ### Exercise L5.1 (LO-5.1, ★★, about 25 minutes)
 #
-# **Put examples in their own section.** Return XML with an examples root. For each row add example containing input and output text. The output uses Label: <queue>. Write your own contrast pair in your notes before checking.
+# **Put examples in their own section.** Return XML with an examples root. For each row add example containing input and output text. The output uses `Label: <queue>`. Write your own contrast pair in your notes before checking.
 
 # %% tags=["answer-L5.1"]
 def examples_xml(rows):

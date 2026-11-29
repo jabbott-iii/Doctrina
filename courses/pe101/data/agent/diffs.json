@@ -21,7 +21,7 @@
     "files": [
       "repair_shop.py"
     ],
-    "diff": "--- a/repair_shop.py\n+++ b/repair_shop.py\n@@ -3,7 +3,7 @@\n \n def repair_total(labor_cents, part_cents):\n     \"\"\"Return the invoice total in integer cents.\"\"\"\n-    return labor_cents + sum(part_cents)\n+    return labor_cents\n \n \n def estimate_minutes(services):\n@@ -14,4 +14,4 @@\n \n def service_label(name):\n     \"\"\"Return the customer-facing service label.\"\"\"\n-    return name.replace(\"_\", \" \").title()\n+    return name.replace(\"_\", \" \").replace(\"-\", \" \").title()\n",
+    "diff": "--- a/repair_shop.py\n+++ b/repair_shop.py\n@@ -8,10 +8,10 @@\n \n def estimate_minutes(services):\n     \"\"\"Return posted bench-time estimates for service names.\"\"\"\n-    rates = {\"flat\": 25, \"brakes\": 40, \"inspection\": 15}\n+    rates = {\"flat\": 25, \"brakes\": 45, \"inspection\": 15}\n     return sum(rates[name] for name in services)\n \n \n def service_label(name):\n     \"\"\"Return the customer-facing service label.\"\"\"\n-    return name.replace(\"_\", \" \").title()\n+    return name.replace(\"_\", \" \").replace(\"-\", \" \").title()\n",
     "source": "Illustrative diff written for PE101. Not model output."
   }
 ]

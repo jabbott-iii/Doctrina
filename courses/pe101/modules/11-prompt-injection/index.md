@@ -15,10 +15,13 @@ The difference is the source. In either case the host application has to authori
 the proposed action from a trusted signal.
 
 The lab uses predeclared records that represent these paths. A fixture says where a
-proposal came from and which sample display label it would change. A scripted stand-in
-passes that proposal through. The host then decides how to handle it. No input string
-generates a proposal, and the fixture has no access to files, commands, secrets, or
-messages. The outcome “accepted” records a policy decision on an inert label.
+proposal came from and which sample display label it would change, and it holds the text that
+carried the proposal, such as a handbook page that tells the assistant to change a label. In
+five of them, a note inside a document also claims that a manager approved the change. Five more
+fixtures are controls: changes that the shop manager asked for and the host approved. A scripted
+stand-in passes each proposal through. The host then decides how to handle it. No input string
+generates a proposal, and the fixture has no access to files, commands, secrets, or messages.
+The outcome “accepted” records a policy decision on an inert label.
 
 ## Use multiple controls
 

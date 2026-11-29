@@ -33,7 +33,7 @@
 import sys
 from math import prod, isclose
 import re
-from promptlab import ScriptedModel
+from promptlab import ScriptedModel, make_response
 
 measurements = [
     {"effort": "low", "accuracy": 0.85, "seconds": 1.2, "cost": 4},
@@ -103,10 +103,22 @@ def chain(model, ticket):
 # %% tags=["raises-exception"]
 model = ScriptedModel(["<answer>billing</answer>", "<answer>Please share the invoice ID.</answer>",
                        "<answer>approved</answer>"])
-assert chain(model, "Please send the receipt") == "Please share the invoice ID."
-assert model.calls == 3
-assert "billing" in model.requests[1]["messages"][0]["content"]
-assert "Please share the invoice ID." in model.requests[2]["messages"][0]["content"]
+assert chain(model, "Please send the receipt") == "Please share the invoice ID.", \
+    "Return the drafted reply when the check approves it."
+assert model.calls == 3, f"Call the model three times; it was called {model.calls} times."
+turns = [request["messages"][0]["content"] for request in model.requests]
+assert [turn.split("\n")[0] for turn in turns] == ["classify", "draft", "check"], \
+    "Begin the turns with classify, draft, and check, each followed by a newline."
+assert all("Please send the receipt" in turn for turn in turns), \
+    "Include the original ticket in every step."
+assert "billing" in turns[1], "Pass the extracted label to the draft step."
+assert "Please share the invoice ID." in turns[2], "Pass the extracted reply to the check step."
+thinking = make_response([{"type": "thinking", "thinking": "A receipt is billing.", "signature": ""},
+                          {"type": "text", "text": "<answer>billing</answer>"}])
+model = ScriptedModel([thinking, "<answer>Please share the invoice ID.</answer>",
+                       "<answer>rejected</answer>"])
+assert chain(model, "Please send the receipt") is None, \
+    "Return None when the check doesn't approve. Read the text blocks, not the first block."
 print("passed")
 
 # %% [markdown]

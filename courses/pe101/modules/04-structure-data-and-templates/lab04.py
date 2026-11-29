@@ -74,22 +74,27 @@ print("passed")
 # %% [markdown]
 # ### Exercise L4.2 (LO-4.2, ★★, about 25 minutes)
 #
-# **Recover literal closing tags.** Return a two-tuple containing the naive interpolation and a safe version. Both use a single outer ticket tag. Use a local XML parser to see what happens when the input contains the literal text </ticket>. Explain what the parse result says about this representation.
+# **Recover literal closing tags.** Return a two-tuple containing the naive interpolation and a safe version. Both use a single outer ticket tag. Use a local XML parser to see what happens when the input contains the literal text `</ticket>`. Explain what the parse result says about this representation.
 
 # %% tags=["answer-L4.2"]
 def serialize_ticket(value):
     raise NotImplementedError("L4.2")
 
 # %% tags=["raises-exception"]
-value = "The label on the sample says </ticket> & is damp."
+value = "The label on the sample says </ticket> and is damp."
 bad, good = serialize_ticket(value)
 try:
     ElementTree.fromstring(bad)
 except ElementTree.ParseError:
     pass
 else:
-    raise AssertionError("The naive representation should fail the local parser.")
-assert ElementTree.fromstring(good).text == value
+    raise AssertionError("The naive version should fail to parse: the literal </ticket> ends the "
+                         "element early.")
+assert ElementTree.fromstring(good).text == value, \
+    "The safe version should parse back to the exact text."
+tricky = "Parts & labor: <b>$40</b> </ticket>"
+assert ElementTree.fromstring(serialize_ticket(tricky)[1]).text == tricky, \
+    "Escape &, <, and > in the safe version, so any text parses back unchanged."
 print("passed")
 
 # %% [markdown]

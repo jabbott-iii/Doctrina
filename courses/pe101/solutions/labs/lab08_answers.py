@@ -12,13 +12,24 @@ def parse_record(text):
 # %% tags=["answer-L8.2"]
 def specs():
     return [
-        {"name": "find_service", "description": "Read the menu price for a service.",
+        {"name": "find_service",
+         "description": ("Return the shop's menu price for one service, such as flat or "
+                         "brakes. Use it when the customer asks what a repair costs. "
+                         "It doesn't say how long the work takes; use estimate_minutes for that. "
+                         "An unknown service returns an error result."),
          "input_schema": {"type": "object", "properties": {"service": {"type": "string"}},
                           "required": ["service"], "additionalProperties": False}},
-        {"name": "estimate_minutes", "description": "Read the bench-time estimate for a service.",
+        {"name": "estimate_minutes",
+         "description": ("Return the bench-time estimate, in minutes, for one service, such as "
+                         "flat or brakes. Use it when the customer asks how long a repair takes. "
+                         "It doesn't give a price; use find_service for that. An unknown service "
+                         "returns an error result."),
          "input_schema": {"type": "object", "properties": {"service": {"type": "string"}},
                           "required": ["service"], "additionalProperties": False}},
-        {"name": "shop_hours", "description": "Read the opening hours for Monday or Friday.",
+        {"name": "shop_hours",
+         "description": ("Return the shop's opening hours for Monday or Friday. Use it when the "
+                         "customer asks when the shop is open. It covers only those two days. "
+                         "It says nothing about prices or repair times."),
          "input_schema": {"type": "object", "properties": {"day": {"enum": ["Monday", "Friday"]}},
                           "required": ["day"], "additionalProperties": False}},
     ]
