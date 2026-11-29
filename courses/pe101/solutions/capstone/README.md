@@ -27,6 +27,15 @@ those rows. A policy trace includes one closed gate and one approved action with
 matching fixture identity. The hook tests exercise malformed input, a known test proposal,
 and an unknown proposal without executing either proposed command.
 
+For configuration and review, full credit also needs three short notes. The session trace marks
+each decision with the tool result or file it came from, as Lab 12's Exercise L12.1 does: for
+example, "the agent learned that underscores already worked from reading `test_repair_shop.py`."
+The delegation note gives a bounded task to a subagent, such as checking whether a diff's tests
+cover hyphens, and keeps the accept-or-revise decision in the main session. The limits note says
+that a permission rule matches only the commands it names, and that a hook fails open when it
+crashes or times out. It also says that neither stops a permitted command from doing harm, and
+that the hook never sees a tool its matcher doesn't name.
+
 A package that has the three prompt files but provides no explanation tied to test cases
 earns one point for versioned prompts. A package that compares both prompts but reuses
 the holdout for tuning can earn at most one point for cases and graders.

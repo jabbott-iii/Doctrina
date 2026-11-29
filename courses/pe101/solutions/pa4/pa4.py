@@ -17,13 +17,14 @@
 # %% [markdown]
 # # PA4: A tool-using assistant
 #
-# **When** After [Module 9](../../modules/09-workflows-and-agents/index.md)  
-# **Time** About 3 hours  
-# **Points** 20 for scoring your own work.
+# **Objectives:** LO-8.1, LO-8.2, LO-8.3, LO-9.1, LO-9.2, LO-9.3, and LO-2.4 and LO-6.3 again\
+# **When:** after [Module 9](../../modules/09-workflows-and-agents/index.md), as the
+# [suggested pace](../../README.md#suggested-pace) places it\
+# **Points:** 23, for scoring yourself; the course has no grades\
+# **Time:** about 3 hours
 #
 # Prepare a read-only assistant for the fictional shop. Use the local fixtures and check each
-# stop reason. Write a short comparison of a single lookup, the router, and the bounded agent.
-# Name one case for each and justify the added calls.
+# stop reason. Problem 5 asks you to compare a single lookup, the router, and the bounded agent.
 #
 # Replace the indicated lines in each answer cell and run the check below it. Restart the kernel
 # and run all cells before you record your result. Keep the tests unchanged. The course's
@@ -263,6 +264,31 @@ for script in ([tool_turn(("p", "find_service", {"service": "flat"}), credits=4)
         raise AssertionError("Raise ValueError for usage over the reserve or an empty tool turn.")
 ### END HIDDEN TESTS
 print("passed")
+
+# %% [markdown]
+# ## Problem 5: Choose a design (LO-9.3, 3 points)
+#
+# This assignment built three designs: a single lookup (one model call that proposes one tool),
+# the router of Problem 3, and the bounded agent of Problem 4. For each design, name one shop
+# request it suits. Justify each choice by the request's complexity, the value of answering it
+# well, how reliably a model handles it, and the cost of an error, and say what the extra calls of
+# the router or the agent buy. (3 points, scored by you: 1 point for each design whose request
+# fits it and whose justification names at least two of the four factors.)
+
+# %% [markdown] nbgrader={"grade": true, "grade_id": "pa4-5", "locked": false, "points": 3, "schema_version": 3, "solution": true, "task": false}
+# **Single lookup:** "How much is a flat repair?" One `find_service` call answers it. The task is
+# simple, a model picks the right tool reliably, and a wrong price costs little because the
+# customer sees it before paying, so a router or an agent would add calls and cost for nothing.
+#
+# **Router:** "I need the receipt for Tuesday's repair." The ticket goes to exactly one known queue,
+# and a specialized worker handles each queue better than one general prompt. Routing adds one
+# call, worth it because a misrouted billing ticket wastes a clerk's time; the host rejects an
+# unknown route before any worker runs.
+#
+# **Bounded agent:** "Can I get my brakes done Friday, and what will it cost?" The answer needs a
+# price, a bench-time estimate, and Friday's hours, in an order the model decides from what each
+# tool returns. The task is complex enough to need several dependent steps, and an error is cheap
+# because the tools only read. The turn and cost limits cap what the extra calls can spend.
 
 # %% [markdown]
 # ## Tools you used

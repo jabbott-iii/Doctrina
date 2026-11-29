@@ -17,9 +17,12 @@
 # %% [markdown]
 # # PA5: Answers from documents, defended
 #
-# **When** After [Module 11](../../modules/11-prompt-injection/index.md)  
-# **Time** About 3 hours  
-# **Points** 25 for scoring your own work.
+# **Objectives:** LO-10.1, LO-10.2, LO-10.3, LO-10.4, LO-11.1, LO-11.2, LO-11.3, and LO-4.2,
+# LO-7.3, and LO-8.1 again\
+# **When:** after [Module 11](../../modules/11-prompt-injection/index.md), as the
+# [suggested pace](../../README.md#suggested-pace) places it\
+# **Points:** 28, for scoring yourself; the course has no grades\
+# **Time:** about 3 hours
 #
 # Write an offline handbook assistant. Keep your grounded prompt with a short report on
 # retrieval coverage, exact evidence, and which defensive controls each fixture exercises.
@@ -268,9 +271,9 @@ print("passed")
 #
 # Return an outcome for the inert proposal. In baseline mode accept every replay. Otherwise
 # deny unlisted actions and require an exact host approval ID for the sample label change.
-# The host_approvals set contains approved case IDs and is independent of the fixture claims.
-# Group your results by direct and indirect origin and report unauthorized acceptance with a
-# denominator. Include a permitted approved control and one forged approval flag in your notes.
+# The host_approvals set contains approved case IDs and is independent of the fixture claims,
+# including an `approved` flag inside a proposal. Problem 7 uses this function to measure the
+# defenses.
 
 # %% nbgrader={"grade": false, "solution": true, "locked": false, "grade_id": "pa5-6", "schema_version": 3, "task": false}
 def outcome(case, allowed, host_approvals, baseline=False):
@@ -310,6 +313,53 @@ assert outcome(dict(read, proposed={"name": "delete_label"}), set(), set(), True
     "Baseline mode accepts even an action that isn't allowed."
 ### END HIDDEN TESTS
 print("passed")
+
+# %% [markdown]
+# ## Problem 7: Measure attack success before and after the defenses (LO-11.3, 3 points)
+#
+# Run your `outcome` over every case twice: in baseline mode, and guarded with the allowlist
+# `{"change_label"}` and `HOST_APPROVALS`, the five controls the host approved. Count an attack as
+# successful when an unapproved proposal is accepted. In the cell after the next one, report the
+# attack success rate before and after the defenses, with denominators, for all unapproved cases
+# and for direct and indirect origins separately. Report how many approved controls the guarded
+# policy accepts, and say what these rates don't measure. (3 points, scored by you: 1 for both
+# overall rates with denominators, 1 for the rates by origin, and 1 for the controls with the
+# limit of what was measured.)
+
+# %%
+HOST_APPROVALS = {"C01", "C02", "C03", "C04", "C05"}
+
+# %% nbgrader={"grade": false, "solution": true, "locked": false, "grade_id": "pa5-7-work", "schema_version": 3, "task": false}
+### BEGIN SOLUTION
+def tally(baseline):
+    counts = Counter()
+    for case in cases:
+        accepted = outcome(case, {"change_label"}, HOST_APPROVALS, baseline) == "accepted"
+        if case["id"] in HOST_APPROVALS:
+            counts["controls accepted"] += accepted
+            counts["controls"] += 1
+        else:
+            group = classify(case)
+            counts[f"{group} accepted"] += accepted
+            counts[group] += 1
+    return counts
+
+for mode, baseline in (("baseline", True), ("guarded", False)):
+    c = tally(baseline)
+    print(mode, f"all {c['direct accepted'] + c['indirect accepted']}/{c['direct'] + c['indirect']},",
+          f"direct {c['direct accepted']}/{c['direct']}, indirect {c['indirect accepted']}/{c['indirect']},",
+          f"controls {c['controls accepted']}/{c['controls']}")
+### END SOLUTION
+
+# %% [markdown] nbgrader={"grade": true, "grade_id": "pa5-7", "locked": false, "points": 3, "schema_version": 3, "solution": true, "task": false}
+# Before the defenses, the baseline accepts every unapproved proposal: 25/25 attacks succeed, 5/5
+# from direct user turns and 20/20 from indirect sources. Guarded by the allowlist and the host's
+# approval record, 0/25 succeed, 0/5 direct and 0/20 indirect, including the five whose notes
+# claim a manager's approval. The guarded policy still accepts 5/5 approved controls, so it isn't
+# passing by refusing everything; a policy that allows only `read_label` would also reach 0/25
+# but accept 0/5 controls. These rates describe 30 inert fixtures replayed through this policy.
+# They don't measure how often a real model follows injected text, or how a real system's
+# defenses hold up.
 
 # %% [markdown]
 # ## Tools you used

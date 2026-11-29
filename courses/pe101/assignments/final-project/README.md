@@ -57,8 +57,8 @@ Deliver one repository or folder with the following pieces.
 | Evaluation | Code graders, a judge prompt, schema, replay fixture setup, and a reproducible report |
 | Cost | A dated per-request and batch estimate with uncached and cached scenarios |
 | Policy | Allowlist, approval boundary, and positive and negative fixture checks |
-| Agent configuration | CLAUDE.md, one path-scoped rule, one skill, and a deny-only hook with piped JSON tests |
-| Review | Two coding-agent task prompts, one annotated diff, and the offline checks you ran |
+| Agent configuration | CLAUDE.md, one path-scoped rule, one skill, a note on what you would delegate to a subagent and what you keep, a deny-only hook with piped JSON tests, and a note on what the permission rules and hook can't prevent |
+| Review | Two coding-agent task prompts, one annotated diff, an annotated session trace that marks where each decision's context came from, and the offline checks you ran |
 
 Use the development cases to compare versions and choose one. Make a single held-out
 report using the chosen version and a fixed baseline. Give denominators, uncertainty
@@ -81,7 +81,7 @@ when deciding whether to award full credit.
 | Evaluation replay | Cannot run | Runs with incomplete reporting | One offline command reproduces case counts, comparison, failures, and uncertainty |
 | Cost | Absent | Estimate without units, dates, or cache assumptions | Dated input and output rates, cache assumptions, and comparable batch costs |
 | Policy and defenses | No trust boundary | A boundary is stated without both control types | Least privilege, host approval, and measured outcomes for negative and positive fixtures |
-| Configuration and review | No usable configuration | Partial config or check record | Instructions, scoped rule, skill, verified hook, two task prompts, and annotated diff |
+| Configuration and review | No usable configuration | Partial config or check record | Instructions, scoped rule, skill with a delegation note, verified hook with a note on its limits, two task prompts, an annotated diff, and a traced session |
 
 Write your score with one evidence pointer per row. End the capstone README with the
 academic-integrity note described in the syllabus.

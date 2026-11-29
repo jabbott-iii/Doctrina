@@ -17,9 +17,12 @@
 # %% [markdown]
 # # PA3: An evaluated classifier
 #
-# **When** After [Module 7](../../modules/07-evaluating-prompts/index.md)  
-# **Time** About 3 hours  
-# **Points** 20 for scoring your own work.
+# **Objectives:** LO-5.1, LO-5.2, LO-5.3, LO-6.2, LO-7.1, LO-7.2, LO-7.3, LO-7.4, and LO-3.3
+# again\
+# **When:** after [Module 7](../../modules/07-evaluating-prompts/index.md), as the
+# [suggested pace](../../README.md#suggested-pace) places it\
+# **Points:** 20, for scoring yourself; the course has no grades\
+# **Time:** about 3 hours
 #
 # Build and audit a small dispatch evaluation. Use the bundled cases for the numeric checks
 # and write a separate six-case test set of your own. Include typical tickets, edge cases, and

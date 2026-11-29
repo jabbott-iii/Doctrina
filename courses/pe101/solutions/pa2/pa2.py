@@ -17,9 +17,11 @@
 # %% [markdown]
 # # PA2: A prompt library
 #
-# **When** After [Module 4](../../modules/04-structure-data-and-templates/index.md)  
-# **Time** About 3 hours  
-# **Points** 19 for scoring your own work.
+# **Objectives:** LO-3.1, LO-3.2, LO-3.3, LO-4.1, LO-4.2, LO-4.3, and LO-2.1 again\
+# **When:** after [Module 4](../../modules/04-structure-data-and-templates/index.md), as the
+# [suggested pace](../../README.md#suggested-pace) places it\
+# **Points:** 22, for scoring yourself; the course has no grades\
+# **Time:** about 3 hours
 #
 # You are preparing a versioned set of dispatch prompts for a bicycle repair shop. Write and
 # score a routing prompt, a receipt-reply prompt, and a profile-change extraction prompt.
@@ -52,8 +54,9 @@ v2 = data_path("prompts/route-v2.xml").read_text(encoding="utf-8")
 # Write one system prompt for every dispatch ticket. It names the three queues, repair, billing,
 # and account, and the exact label contract, `Label: <queue>`. Return a request dictionary with
 # exactly the keys model, system, max_tokens, and messages. Use a model ID from `MODELS`, a
-# max_tokens of at least 10 so the label fits, and one user message whose content is the ticket,
-# unchanged.
+# max_tokens of at least 1,000, and one user message whose content is the ticket, unchanged. The
+# label is a few tokens, but on a model that thinks before it answers, such as Opus 5.5, the
+# thinking counts toward max_tokens too (Module 2).
 
 # %% nbgrader={"grade": false, "solution": true, "locked": false, "grade_id": "pa2-1", "schema_version": 3, "task": false}
 def request(ticket):
@@ -61,7 +64,7 @@ def request(ticket):
     system = ("Route for the dispatcher. Use repair for service, billing for receipts and "
               "charges, and account for profiles. Prefer the current request. Return exactly "
               "Label: <queue>.")
-    return {"model": "claude-opus-5-5", "system": system, "max_tokens": 60,
+    return {"model": "claude-opus-5-5", "system": system, "max_tokens": 2000,
             "messages": [{"role": "user", "content": ticket}]}
     ### END SOLUTION
 
@@ -75,7 +78,8 @@ missing = [x for x in ("repair", "billing", "account", "Label:") if x not in r["
 assert not missing, f"The system prompt should name {missing}."
 ### BEGIN HIDDEN TESTS
 assert r["model"] in MODELS, f"Use a model ID from MODELS; got {r['model']!r}."
-assert r["max_tokens"] >= 10, "Leave room for the label: max_tokens of at least 10."
+assert r["max_tokens"] >= 1000, \
+    "Leave room for thinking as well as the label: a max_tokens of at least 1,000."
 other = request("profile update")
 assert other["system"] == r["system"], "Use the same system prompt for every ticket."
 assert other["messages"] == [{"role": "user", "content": "profile update"}], \
@@ -173,6 +177,50 @@ assert parse_field("Field: email") == "email", "Field: email is a valid answer."
 assert parse_field("Field: address") == "address", "Field: address is a valid answer."
 assert parse_field("Field: email\n") is None, "Match the whole answer: no trailing line break."
 assert parse_field("field: email") is None, "Match the answer's capitalization exactly."
+### END HIDDEN TESTS
+print("passed")
+
+# %% [markdown]
+# ## Problem 5: List what changed between versions (LO-4.3, 3 points)
+#
+# Return a dictionary with two lists of lines: `"removed"`, the lines of `old` that a unified
+# diff marks with `-`, and `"added"`, the lines of `new` it marks with `+`, each without its
+# marker and in diff order. Leave out the two file header lines (`---` and `+++`), the hunk
+# headers (`@@`), and unchanged context lines. Use `unified_diff` with `lineterm=""`. Two
+# identical texts give two empty lists. Compare your route prompts' versions with it and say in
+# your notes which change addresses which failure.
+
+# %% nbgrader={"grade": false, "solution": true, "locked": false, "grade_id": "pa2-5", "schema_version": 3, "task": false}
+def changes(old, new):
+    ### BEGIN SOLUTION
+    lines = list(unified_diff(old.splitlines(), new.splitlines(), lineterm=""))[2:]
+    return {"removed": [line[1:] for line in lines if line.startswith("-")],
+            "added": [line[1:] for line in lines if line.startswith("+")]}
+    ### END SOLUTION
+
+# %% nbgrader={"grade": true, "solution": false, "locked": true, "grade_id": "pa2-5-tests", "schema_version": 3, "task": false, "points": 3}
+delta = changes(v1, v2)
+assert delta["removed"] == ["Sort this ticket.", "$ticket"], \
+    f"route-v2 replaces both lines of route-v1; got {delta['removed']}."
+assert delta["added"][:2] == ["<dispatch>", "  <ticket>$ticket</ticket>"], \
+    "List the added lines without their + marker, keeping their indentation."
+assert changes(v1, v1) == {"removed": [], "added": []}, "Identical texts have no changes."
+### BEGIN HIDDEN TESTS
+assert len(delta["added"]) == 5, "route-v2 adds five lines."
+before = "Route the ticket.\nUse repair for service.\nUse billing for receipts.\nReturn a label."
+after = "Route the ticket.\nUse repair for service.\nUse billing for charges.\nReturn a label."
+assert changes(before, after) == {"removed": ["Use billing for receipts."],
+                                  "added": ["Use billing for charges."]}, \
+    "Leave out the unchanged context lines."
+assert changes("a\n-- note\nb", "a\n-- new note\nb") == {"removed": ["-- note"],
+                                                         "added": ["-- new note"]}, \
+    "A removed line that starts with -- appears as --- in the diff; skip only the two headers."
+assert changes("a\n++ x", "a\n++ y") == {"removed": ["++ x"], "added": ["++ y"]}, \
+    "An added line that starts with ++ appears as +++ in the diff; skip only the two headers."
+repeat = "Route.\nCheck the stop reason.\nReturn a label.\nCheck the stop reason."
+assert changes(repeat, "Route.\nCheck the stop reason.\nReturn a label.") == {
+    "removed": ["Check the stop reason."], "added": []}, \
+    "Removing one copy of a repeated line is a change, even though the line still appears."
 ### END HIDDEN TESTS
 print("passed")
 
