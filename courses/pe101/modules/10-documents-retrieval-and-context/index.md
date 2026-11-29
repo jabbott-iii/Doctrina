@@ -22,8 +22,9 @@ match verifies provenance. A separate judgment checks whether the quote supports
 ## Retrieve with BM25
 
 BM25 is a formula for ranking documents by how well they match a search query. A word such
-as “bicycle” adds little if it appears in almost every handbook section. A rarer word such
-as “loan” can move a relevant section up the list. Repeating a word helps progressively less.
+as “the” adds little: it appears in all 10 handbook sections, so it can't tell them apart. A
+rarer word such as “loan,” which appears in only one section, can move that section up the
+list. Repeating a word helps progressively less.
 
 Here $N$ is the total number of documents. Document frequency ($df$) counts the documents
 containing a query term. Term frequency ($tf$) counts its occurrences in the document being

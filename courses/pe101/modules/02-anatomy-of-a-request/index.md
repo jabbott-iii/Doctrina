@@ -144,9 +144,10 @@ boundary, the stop reason is `model_context_window_exceeded`. The output limit s
 
 To check before you have a real count, estimate. Module 1's rule of thumb, 2.5 characters per
 token, gives a 2-million-character manual about 800,000 tokens, which fits with room for a
-4,000-token answer. Anthropic's free token-counting endpoint gives a model-specific input
-estimate for supported request content. For a completed request, use the token counts in
-`usage`. [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting)
+4,000-token answer. Anthropic's free
+[token-counting endpoint](https://platform.claude.com/docs/en/build-with-claude/token-counting)
+gives a model-specific input estimate for supported request content. For a completed request,
+use the token counts in `usage`.
 
 ## Conversations
 
@@ -196,8 +197,8 @@ Every response gives a `stop_reason`. Anthropic's documentation lists seven:
 
 A refusal or a cut-off answer can arrive with HTTP 200. Read `stop_reason` before displaying
 the text. If the request fails, check the HTTP status instead. For example, HTTP 429 means the
-client reached a rate limit, and HTTP 529 means the service is overloaded.
-[API errors](https://platform.claude.com/docs/en/api/errors)
+client reached a rate limit, and HTTP 529 means the service is overloaded. Anthropic's
+[API errors reference](https://platform.claude.com/docs/en/api/errors) lists the other statuses.
 
 ## Common misconceptions
 

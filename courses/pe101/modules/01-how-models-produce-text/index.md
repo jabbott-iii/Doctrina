@@ -27,8 +27,8 @@ into tokens and back.
 
 One way to learn a token vocabulary is **byte-pair encoding (BPE)**. Sennrich, Haddow, and Birch
 adapted it from data compression to split rare words into pieces. The lab starts with single
-characters. A byte-level tokenizer starts with bytes. In either case, BPE finds a frequent pair
-of adjacent symbols and merges it into one symbol, then counts pairs again.
+characters. A byte-level tokenizer starts with bytes. In either case, BPE counts every pair of
+adjacent symbols, merges the most frequent pair into one symbol, and then counts pairs again.
 
 ### Worked example: three merges
 

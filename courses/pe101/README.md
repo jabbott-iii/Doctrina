@@ -1,13 +1,15 @@
 # PE101: Prompt Engineering from First Prompt to Coding Agents
 
 In this course you write instructions for a large language model (LLM) and build checks for its
-answers. A bicycle shop gives you a running example. Can a dispatcher tell a brake repair request
+answers. It is for programmers who have finished one programming course and haven't built with an
+LLM before. A bicycle shop gives you a running example. Can a dispatcher tell a brake repair request
 from a request for the repair receipt, and how would you measure that?
 
 You start by building a small language model. Then you write prompts, evaluate their outputs, and
 build programs that retrieve documents or call tools. In the last two modules you give a coding
 agent a task, review its changes, and configure its project instructions and permissions. The
-course is self-paced, with 13 modules, five assignments, three self-tests, and a capstone project.
+course is self-paced, with no deadlines and no grades: 13 modules, five assignments, three
+self-tests, and a capstone project.
 
 **The course calls no model.** It needs no account, no API key, and no payment. Its labs build
 requests, read responses, and test the code around a model with stand-ins, programs that answer

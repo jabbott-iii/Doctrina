@@ -48,12 +48,12 @@ Keep the revised policy in the system field and put the ticket in the user turn.
 
 ### Exercise P3.3 (LO-3.3, ★★, about 15 minutes)
 
-Construct a valid but wrong output and an invalid but semantically right one for T10, a request about a charge for a returned part.
+Construct a valid but wrong output and an invalid but semantically right one for T11, a request about a charge for a returned part.
 
 <details>
 <summary>Hint</summary>
 
-T10 belongs to billing.
+T11 belongs to billing.
 
 </details>
 
