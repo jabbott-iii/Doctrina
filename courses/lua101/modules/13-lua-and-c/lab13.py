@@ -227,8 +227,10 @@ print("passed")
 #   `-7 / 2` is -3 in C. For `b == 0`, raise `bad argument #2 to 'divmod' (division by zero)`.
 #
 # Check both arguments with `luaL_checkinteger`, so that `gcd(1.5, 2)` raises `number has no
-# integer representation`. If the mathematical GCD is too large for a Lua integer, report a
-# range error. Unsigned magnitudes let the smallest integer take part in the calculation.
+# integer representation`. The GCD of `math.mininteger` and 0, or of `math.mininteger` and
+# itself, is $2^{63}$, one more than the largest Lua integer: raise the error `gcd out of range`
+# for it. Work with unsigned magnitudes, so the smallest integer can take part in the
+# calculation.
 # Handle division by -1 before using C's signed division on the smallest integer.
 #
 # <details>
@@ -274,14 +276,15 @@ assert status == 0, "intmath.c didn't compile:\n" + warnings
 status, output = lua("""
 local intmath = require("intmath")
 for _, case in ipairs({ { 12, 18, 6 }, { -12, 18, 6 }, { 12, -18, 6 }, { 7, 0, 7 }, { 0, 7, 7 },
-                        { 0, 0, 0 }, { 17, 5, 1 }, { math.maxinteger, 1, 1 } }) do
+                        { 0, 0, 0 }, { 17, 5, 1 }, { math.maxinteger, 1, 1 },
+                        { math.mininteger, 6, 2 }, { math.mininteger, math.maxinteger, 1 } }) do
   local a, b, want = table.unpack(case)
   local got = intmath.gcd(a, b)
   assert(got == want and math.type(got) == "integer",
     ("gcd(%d, %d) should be the integer %d; got %s"):format(a, b, want, tostring(got)))
 end
-for _, a in ipairs({ 7, -7, 6, -6, 0, 1, -1, math.maxinteger }) do
-  for _, b in ipairs({ 2, -2, 3, -3, 7, 1, -1, math.maxinteger }) do
+for _, a in ipairs({ 7, -7, 6, -6, 0, 1, -1, math.maxinteger, math.mininteger }) do
+  for _, b in ipairs({ 2, -2, 3, -3, 7, 1, -1, math.maxinteger, math.mininteger }) do
     local q, r = intmath.divmod(a, b)
     assert(q == a // b and r == a % b and math.type(q) == "integer" and math.type(r) == "integer",
       ("divmod(%d, %d) gave %s, %s; Lua gives %d, %d"):format(a, b, tostring(q), tostring(r),
@@ -290,6 +293,8 @@ for _, a in ipairs({ 7, -7, 6, -6, 0, 1, -1, math.maxinteger }) do
 end
 fails(function() return intmath.divmod(7, 0) end, "bad argument #2 to 'divmod' (division by zero)")
 fails(function() return intmath.gcd(1.5, 2) end, "bad argument #1 to 'gcd' (number has no integer")
+fails(function() return intmath.gcd(math.mininteger, 0) end, "gcd out of range")
+fails(function() return intmath.gcd(math.mininteger, math.mininteger) end, "gcd out of range")
 fails(function() return intmath.divmod(7, "x") end, "bad argument #2 to 'divmod' (number expected")
 print("passed")
 """)

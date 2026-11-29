@@ -6,6 +6,13 @@ whether the version you used had the error.
 
 ## The 2026-11-25 edition
 
+- **November 29, 2026.** Module 10's `first_line` example again marks where the file closes
+  when the read fails. Lab 13's check now tests the `gcd` range error and the smallest integer,
+  and the exercise names the error message, `gcd out of range`. Module 14's summary again lists
+  the sandbox's allowlist, hook, error at every instruction, and `pcall` wrapper, which the reading
+  still teaches. [Module 10](modules/10-files-os-and-data/index.md),
+  [Lab 13](modules/13-lua-and-c/lab13.ipynb), and
+  [Module 14](modules/14-versions-sandboxes-and-hosts/index.md)
 - **November 27, 2026.** The setup guide now identifies the two notebook cells to run and the
   hererocks installation that supplies Lab 13 with its Lua interpreter, headers, and library.
   [Setup](setup.md)

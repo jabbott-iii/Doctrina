@@ -376,12 +376,16 @@ show that you understood the API correctly, so try the plugin in the real host t
 - LuaJIT's FFI calls C functions and allocates C data without the C API. Its arrays start at 0
   and have no bounds checks, so keep them behind a function, and keep a plain-Lua path for the
   other Luas.
-- In Lua 5.4, global names resolve through `_ENV`. A host can pass a table of permitted names
-  to `load` and select text mode when compiling a plugin.
-- The lab's instruction hook illustrates a limit inside the interpreter. It observes memory
-  periodically and cannot set a hard allocation or elapsed-time limit. A host that runs
-  untrusted code needs limits it can enforce outside the plugin, such as a memory quota and
-  a deadline on an isolated process.
+- In Lua 5.4, every global name resolves through `_ENV`. `local _ENV` gives a block its own
+  globals, and `load`'s environment argument gives a chunk its own, which a sandbox builds from an
+  allowlist. Loading in text mode refuses precompiled bytecode.
+- A sandbox's hook runs in the plugin's own coroutine, counts instructions, and checks memory.
+  Once a limit is reached, it raises an error at every instruction. A `pcall` that passes the
+  sandbox's errors and stack overflows on to its caller closes the two escapes through `pcall`.
+- The hook runs only between Lua instructions, so it can't see work done inside one C call or in
+  compiled LuaJIT code, and it can't enforce a hard memory or time limit. A host that runs
+  untrusted code adds limits outside the plugin: an allocator that refuses to allocate past a
+  quota, and a separate process it can stop.
 - A host chooses the Lua, the globals, and when your code runs. Keep its API in a thin layer, and
   test the logic with the host replaced by a stand-in.
 

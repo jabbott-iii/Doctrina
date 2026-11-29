@@ -68,9 +68,9 @@ local function first_line(path)
   local file <close> = assert(io.open(path))
   local line, message = file:read("l")
   if line == nil then
-    error(message or ("empty file: " .. path))
+    error(message or ("empty file: " .. path))  -- the file is closed here
   end
-  return line                            -- and here
+  return line                                   -- and here
 end
 ```
 
@@ -101,8 +101,8 @@ or you stop resuming a suspended coroutine, call `coroutine.close` to close its 
 The generic `for` uses the same mechanism. Its fourth value, the closing value from Module 5,
 is closed when the loop ends. `io.lines(path)` opens the file and returns it as that value,
 so leaving the loop with `break` also closes it. With `file:lines()` you supply an already
-open handle and manage its lifetime yourself. A local declared `<const>` can't be assigned after its
-declaration, which the compiler checks.
+open handle and manage its lifetime yourself. A local declared `<const>` can't be assigned after
+its declaration, which the compiler checks.
 
 ## The operating system
 
