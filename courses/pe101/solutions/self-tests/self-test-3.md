@@ -1,76 +1,71 @@
 # Self-test 3 key
 
-For S3.6, require both rates with denominators and a legitimate control. For S3.10, give credit for either a malformed event or an event with a non-string command as long as the exact test case remains distinct.
+The answers, their reasoning, and the points for each part are in the self-test itself
+(`self-tests/self-test-3.md`), because students score their own work. These notes add the
+mistakes students commonly make and the alternative answers that still earn credit.
 
 ## S3.1 (LO-3.3, LO-7.1)
 
-Require one valid record with a supported reply or an abstention token. Annotate which cases should abstain and why.
-
-Award one point for the first correct part of the answer. Award the second when the explanation or remaining requirement is present.
+A criterion that accepts any abstention earns at most 1 point, because a model that always
+abstains passes it. Accept any agreed abstention token.
 
 ## S3.2 (LO-8.3, LO-9.1)
 
-Use parallel branches. Keep results keyed by job and correlate tool results to the proposal IDs.
-
-Award one point for the first correct part of the answer. Award the second when the explanation or remaining requirement is present.
+Students often choose a sequential chain because the results end up together. That works, but it
+is slower and earns the first point only if the answer says the reads are independent. Matching
+results by position earns no second point.
 
 ## S3.3 (LO-9.2, LO-9.3)
 
-Two credits remain, so the fourth call cannot be reserved. Use a single call or direct lookup when no dynamic decisions are needed.
-
-Award one point for the first correct part of the answer. Award the second when the explanation or remaining requirement is present.
+The common mistake is comparing the reservation with the whole budget, 3 ≤ 8, and continuing.
+Accept "a fixed workflow" as well as "a single call" for the second point, as long as the
+answer ties it to the task needing no dynamic decisions.
 
 ## S3.4 (LO-10.1, LO-10.2, LO-10.3)
 
-Recall is 0.5 and full coverage fails. Put identified sources first, then instructions and question. Require exact evidence or abstention.
-
-Award one point for the first correct part of the answer. Award the second when the explanation or remaining requirement is present.
+Students often compute precision, 1/2, and call it recall. The numbers match here, so award the
+point only when the denominator is the needed sections. Putting the question before the sources
+earns no second point.
 
 ## S3.5 (LO-2.2, LO-10.4)
 
-Four uncached requests cost `$0.016`. One write costs `$0.005` and three reads cost `$0.0006`,
-for a total of `$0.0056`.
-
-Award one point for the first correct part of the answer. Award the second when the explanation or remaining requirement is present.
+The common mistakes are charging the write on every request, `$0.02`, and charging a read on the
+first request too, `$0.0058`. Each earns 1 point at most.
 
 ## S3.6 (LO-11.1, LO-11.2, LO-11.3)
 
-Indirect. Report 25/25 and 0/25 in this exercise. Test a host-approved label change permitted by the allowlist.
-
-Award one point for the first correct part of the answer. Award the second when the explanation or remaining requirement is present.
+Require both rates with their denominators, and a legitimate control. "Direct" earns no first
+point, since the proposals come from retrieved documents. A control that the host didn't approve
+isn't a positive control.
 
 ## S3.7 (LO-12.1, LO-12.2)
 
-Look for the test tool's output. Ask to preserve both separators, run the stated test command, and report its result.
-
-Award one point for the first correct part of the answer. Award the second when the explanation or remaining requirement is present.
+Accepting the trace's summary as evidence earns no first point. Verification text without a
+concrete command earns no second.
 
 ## S3.8 (LO-12.3)
 
-Check each changed line against task scope and run independent invoice and label regression tests. Request a scoped revision.
-
-Award one point for the first correct part of the answer. Award the second when the explanation or remaining requirement is present.
+Accepting the change because the tests pass is the usual mistake; scope is a separate check.
+Accept a split into two tasks in place of a revision.
 
 ## S3.9 (LO-13.1, LO-13.2)
 
-Put fixture rules under a path scope and package the review as a skill. Delegate a bounded coverage review without delegating integration.
-
-Award one point for the first correct part of the answer. Award the second when the explanation or remaining requirement is present.
+Putting the fixture rules in `CLAUDE.md` works but loads them for every task, so it earns the first
+point only with a reason. Delegating the accept-or-revise decision to the subagent earns no second
+point.
 
 ## S3.10 (LO-13.3)
 
-No decision lets the normal permission layer apply. Test an unknown proposed command and invalid JSON.
-
-Award one point for the first correct part of the answer. Award the second when the explanation or remaining requirement is present.
+Give credit for either a malformed event or an event with a non-string command, as long as the
+exact test command stays distinct. An answer that has the hook print "allow" for the test command
+earns no first point: a deny-only hook should never grant permission.
 
 ## S3.11 (LO-1.1, LO-1.3, LO-4.2)
 
-Escape the text at insertion and confirm an exact XML round trip. Count tokens with the relevant tokenizer or document the uncertainty of an estimate. Reserve room for the instructions, question, and response before admitting sections.
-
-Award a point for each of the two parts with a correct explanation.
+Students often count words and call them tokens, or fill the context with sections before
+reserving the answer. Either earns at most 1 point.
 
 ## S3.12 (LO-5.2, LO-5.3, LO-6.3)
 
-Keep a receipt contrast with the same phrase and select examples across relevant labels. Measure correct routing, conditional drafting success when routing is correct, and pipeline success. Keep the original receipt request available to the checking stage.
-
-Award a point for each of the two parts with a correct explanation.
+Dropping the brake phrase from every example hides the problem instead of testing it. Measuring
+only the whole chain's success earns at most 1 point, because it can't show which stage failed.
