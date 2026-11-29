@@ -6,6 +6,34 @@ tell whether the version you used had the error.
 
 ## The 2026-11-26 edition
 
+- **November 29, 2026, later the same day.** The readings and practice pages for Modules 3–13
+  now follow the course's module shape: a worked example for each idea, common misconceptions, a
+  summary, self-check answers that explain their reasoning, and sources cited in the text. Each
+  module's time is now about 6 hours, as the syllabus's pace now says. Module 12's scope example
+  is a new chain-service diff instead of the bench-time change, so it no longer gives away
+  Exercise L12.4's answer. Module 9 links to "Building effective agents" at its current address.
+  [Module 3](modules/03-clear-instructions/index.md) through
+  [Module 13](modules/13-configuring-a-coding-agent/index.md), and the
+  [suggested pace](README.md#suggested-pace)
+- **November 29, 2026, later the same day.** Lab checks that accepted wrong answers now reject
+  them, and every check says what went wrong: L3.2, L4.1, L4.3, L5.1, L5.2, L5.4, L6.1, L6.2,
+  L7.1, L7.3–L7.5, L8.1, L8.3, L8.4, L9.1–L9.5, L10.1–L10.3, L10.5, L12.1, and L13.3. L5.2 also
+  accepts a count that lists labels with no examples, and L13.3 accepts "diff," with a comma. The Lab 3 key
+  sets `max_tokens` to 2,000, because Opus 5.5's thinking counts toward it.
+  [Lab 3](modules/03-clear-instructions/lab03.ipynb) through
+  [Lab 13](modules/13-configuring-a-coding-agent/lab13.ipynb)
+- **November 29, 2026, later the same day.** LO-7.3 now reads "over independent test cases"
+  instead of "over repeated runs": repeated runs of one case aren't independent trials, which
+  Wilson's interval assumes. PA2 adds Problem 5, a tested version diff, for LO-4.3. PA4 adds
+  Problem 5, a scored choice of design, for LO-9.3, and PA5 adds Problem 7, a scored report of
+  attack success before and after the defenses, for LO-11.3. PA2 Problem 1 now asks for a
+  `max_tokens` of at least 1,000, which leaves room for thinking. The capstone's configuration and
+  review row now asks for a traced session, a delegation note, and a note on what the permission
+  rules and hook can't prevent. Each self-test answer explains its reasoning and says what earns
+  each point. [Syllabus](README.md#learning-objectives), [PA2](assignments/pa2/pa2.ipynb),
+  [PA4](assignments/pa4/pa4.ipynb), [PA5](assignments/pa5/pa5.ipynb),
+  [capstone](assignments/final-project/README.md), [Self-test 1](self-tests/self-test-1.md),
+  [Self-test 2](self-tests/self-test-2.md), and [Self-test 3](self-tests/self-test-3.md)
 - **November 29, 2026.** `promptlab` no longer includes the `evaluation` and `retrieval`
   modules, which held answers to graded exercises. PA3 and PA5 now define the one helper each
   uses, the paired bootstrap and Wilson's interval, in a cell named "Provided code." The PA2–PA5
