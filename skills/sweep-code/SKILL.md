@@ -20,12 +20,13 @@ rules:
 
 - **Git access**, **Done checks**, **Never commit**, and **Breaking changes** from `commits.md`;
 - **Check commands**, **Test layout**, **Dependency policy**, **Public API**, and
-  **Published crates**, **Published modules**, **Published rocks**, **Published packages**, or
-  **Published libraries** from the language rules (`rust.md`, `kotlin.md`, `java.md`,
-  `android.md`, `kotlin-multiplatform.md`, `swift.md`, `flutter.md`, `lua.md`, `python.md`,
-  `typescript.md`, `c.md`, `cpp.md`, `php.md`, `go.md`, and `csharp.md`), **Sanitizer builds**
-  from `c.md` and `cpp.md`, **Static analysis** from `php.md`, **Exported components** from
-  `android.md`, and **Test tools** from `web-front-end.md`;
+  **Published crates**, **Published modules**, **Published rocks**, **Published packages**,
+  **Published libraries**, or **Published gems** from the language rules (`rust.md`, `kotlin.md`,
+  `java.md`, `android.md`, `kotlin-multiplatform.md`, `swift.md`, `flutter.md`, `lua.md`,
+  `python.md`, `typescript.md`, `c.md`, `cpp.md`, `php.md`, `go.md`, `csharp.md`, and `ruby.md`),
+  **Sanitizer builds** from `c.md` and `cpp.md`, **Static analysis** from `php.md`,
+  **Type checking** from `ruby.md`, **Exported components** from `android.md`, and **Test tools**
+  from `web-front-end.md`;
 - the **Docs folder** and the **Decision log** from `roadmap-and-docs.md`, where it is adopted.
 
 Where a value doesn't exist because a rule isn't adopted, work from what the repository has, and
@@ -73,10 +74,11 @@ symptom until a sanitizer reports it. Don't install a tool, or run a command tha
 `#pragma clang diagnostic ignored`, MSVC's `#pragma warning(disable: …)`, `// NOLINT`,
 `// NOLINTNEXTLINE`, `// cppcheck-suppress`, `@phpstan-ignore`, `@psalm-suppress`,
 `// phpcs:ignore`, PHP's `@` operator, `//nolint`, `//lint:ignore`, `//lint:file-ignore`, C#'s
-`#pragma warning disable`, `[SuppressMessage]`, `GlobalSuppressions.cs`, and `<NoWarn>` in a
-project file. Check that its reason still holds. In Rust,
-`#[expect(…)]` in place of `#[allow(…)]` makes the compiler warn (`unfulfilled_lint_expectations`)
-when the lint no longer fires, so it shows which suppressions hide nothing. In Python, mypy's
+`#pragma warning disable`, `[SuppressMessage]`, `GlobalSuppressions.cs`, `<NoWarn>` in a project
+file, and RuboCop's `# rubocop:disable` and `# rubocop:todo` comments and `.rubocop_todo.yml`.
+Check that its reason still holds. In Rust, `#[expect(…)]` in place of `#[allow(…)]` makes the
+compiler warn (`unfulfilled_lint_expectations`) when the lint no longer fires, so it shows which
+suppressions hide nothing. In Python, mypy's
 `warn_unused_ignores` and Ruff's `RUF100` do the same for `# type: ignore` and `# noqa` comments. In
 TypeScript, `tsc` reports an `@ts-expect-error` with no error left to expect, and ESLint's
 `reportUnusedDisableDirectives` reports an `eslint-disable` comment that suppresses nothing. In
@@ -93,21 +95,24 @@ hides nothing. In Go, golangci-lint's `nolintlint`, once it is turned on, report
 that suppresses nothing, unless its `allow-unused` option is set; staticcheck reports a
 `//lint:ignore` line that matches nothing, but never a `//lint:file-ignore`. In C#, nothing in a
 command-line build reports a suppression that hides nothing: the compiler doesn't, and IDE0079,
-"Remove unnecessary suppression", runs only in the editor.
+"Remove unnecessary suppression", runs only in the editor. In Ruby, RuboCop's
+`Lint/RedundantCopDisableDirective`, on by default, reports a disable comment that hides nothing,
+and `rubocop --report-unused-todo-entries` reports entries in `.rubocop_todo.yml` that nothing
+needs.
 
 **Read the code.** Look for what tools miss, hardest where input enters, where errors are
 handled, and where work runs at the same time:
 
 | Kind | What to look for |
 | --- | --- |
-| Errors | Errors caught and dropped (an empty `catch`, `let _ =`, `try?`, `.ok()`, `runCatching` with its result ignored); errors logged and then ignored; an error code that C code never checks, as from `fclose` or `write`; a `false` that a PHP built-in function, such as `file_get_contents` or `preg_match`, returns on failure and nothing checks; an error assigned to `_` in Go; a crash on bad input (`unwrap`, `!!`, a force unwrap, an unchecked index) |
+| Errors | Errors caught and dropped (an empty `catch`, `let _ =`, `try?`, `.ok()`, `runCatching` with its result ignored); errors logged and then ignored; an error code that C code never checks, as from `fclose` or `write`; a `false` that a PHP built-in function, such as `file_get_contents` or `preg_match`, returns on failure and nothing checks; an error assigned to `_` in Go; Ruby's `rescue nil` and modifier `rescue`, which hide every error in an expression; a crash on bad input (`unwrap`, `!!`, a force unwrap, an unchecked index) |
 | Edges | Off-by-one errors; empty and one-item input; integer overflow and narrowing casts; division by zero; NaN (not a number); `==` on floating-point numbers |
 | Untrusted input | Sizes and counts used without a limit; path traversal (`../` in a file name); input pasted into SQL, a shell command, or HTML |
-| Concurrency | Data races; check-then-act on shared state (acting on a value another thread may have changed since it was read); a lock held across an `await`; work that is never canceled; futures, promises, and tasks never awaited; in Go, a goroutine that waits forever on a channel that nothing sends to or closes, and a `context` whose `cancel` function is never called; in C#, an `async void` method, whose exceptions no caller can catch, `.Result` or `.Wait()` on a task, which can deadlock, and a `CancellationToken` that isn't passed on |
+| Concurrency | Data races; check-then-act on shared state (acting on a value another thread may have changed since it was read); a lock held across an `await`; work that is never canceled; futures, promises, and tasks never awaited; in Go, a goroutine that waits forever on a channel that nothing sends to or closes, and a `context` whose `cancel` function is never called; in C#, an `async void` method, whose exceptions no caller can catch, `.Result` or `.Wait()` on a task, which can deadlock, and a `CancellationToken` that isn't passed on; in Ruby, state at the class level, such as `@cache ||= …` in a class method, which every thread of a threaded server such as Puma shares |
 | Resources | Files, connections, listeners, subscriptions, and timers never closed or removed; reference cycles that keep objects alive |
 | Memory | In C and C++: a read or write past a buffer's end; use after free, and a double free; a pointer, reference, `std::string_view`, `std::span`, or iterator that outlives its object, or that a container invalidated when it grew; a read of an uninitialized variable; signed overflow and other undefined behavior, which the optimizer may assume never happens |
 | State | A cache that is never invalidated; state left half-updated after a failure; writes that belong in one transaction but aren't |
-| Logic | Inverted conditions; the wrong operator; a copied branch with one name left unchanged; a shadowed variable; a `switch` case that falls through; identity compared where equality was meant; in Lua, a method called with `.` instead of `:`, and `#` on a table that can have holes; in Python, a mutable default argument that every call shares, and a closure that reads a loop variable after the loop has moved on; in JavaScript and TypeScript, `sort()` on numbers without a compare function, which sorts them as strings, and `||` where `??` was meant, which replaces a valid `0` or `""`; in Java, `BigDecimal.equals` where `compareTo` was meant, since `equals` also compares the scale, so `1.0` doesn't equal `1.00`; in PHP, `==` on strings that look like numbers (`"1e3" == "1000"` is `true`), `in_array` or `array_search` without `true` as the third argument, `array_merge` on arrays keyed by integer IDs, which renumbers them, and a variable left bound by a `foreach` by reference, which a later loop overwrites; in Go, a nil pointer returned as an `error`, which isn't nil; two `append`s to one slice that overwrite each other's elements; a `defer` inside a loop, which runs only when the function returns; an `err` declared again with `:=` in an inner block, which hides the one the function returns; and closures that capture a loop variable in a module whose `go` line is older than 1.22; in C#, lambdas made in a `for` loop, which all share its one variable, a LINQ query enumerated twice, which runs twice, `==` on two class instances, which compares references, and culture-sensitive `StartsWith`, `IndexOf`, or `ToUpper` used on identifiers or keys |
+| Logic | Inverted conditions; the wrong operator; a copied branch with one name left unchanged; a shadowed variable; a `switch` case that falls through; identity compared where equality was meant; in Lua, a method called with `.` instead of `:`, and `#` on a table that can have holes; in Python, a mutable default argument that every call shares, and a closure that reads a loop variable after the loop has moved on; in JavaScript and TypeScript, `sort()` on numbers without a compare function, which sorts them as strings, and `||` where `??` was meant, which replaces a valid `0` or `""`; in Java, `BigDecimal.equals` where `compareTo` was meant, since `equals` also compares the scale, so `1.0` doesn't equal `1.00`; in PHP, `==` on strings that look like numbers (`"1e3" == "1000"` is `true`), `in_array` or `array_search` without `true` as the third argument, `array_merge` on arrays keyed by integer IDs, which renumbers them, and a variable left bound by a `foreach` by reference, which a later loop overwrites; in Go, a nil pointer returned as an `error`, which isn't nil; two `append`s to one slice that overwrite each other's elements; a `defer` inside a loop, which runs only when the function returns; an `err` declared again with `:=` in an inner block, which hides the one the function returns; and closures that capture a loop variable in a module whose `go` line is older than 1.22; in C#, lambdas made in a `for` loop, which all share its one variable, a LINQ query enumerated twice, which runs twice, `==` on two class instances, which compares references, and culture-sensitive `StartsWith`, `IndexOf`, or `ToUpper` used on identifiers or keys; in Ruby, `Hash.new([])` or `Array.new(3, [])`, which share one object among every slot, a test of `0` or `""`, which are true, `and` or `or` in an assignment, which bind more loosely than `=`, a misspelled instance variable, which reads as `nil`, and `^` or `$` in a validation pattern, which match at each line break |
 | Time and place | Time zones and daylight saving time; clocks that can go backward; parsing and formatting that depend on the device's locale |
 | Contracts | Code that disagrees with its doc comment, its spec, its test's name, or the decision record that set it; a `TODO` or `FIXME` that describes a known bug |
 
@@ -158,7 +163,11 @@ rule out every way code is reached without a direct call:
   `MethodByName`, and exported methods that a `text/template` or `html/template` template calls by
   name, as `{{.FullName}}` calls `FullName`. In C#, they include types that `Type.GetType` or
   `Activator.CreateInstance` loads by a name in configuration, services registered by scanning
-  assemblies, and properties that only a serializer sets or reads.
+  assemblies, and properties that only a serializer sets or reads. In Ruby, they include methods
+  called through `send` or `public_send`, constants found with `const_get` or `constantize`,
+  methods that `method_missing` or `define_method` provides, Rails callbacks named as symbols
+  (`before_action :authenticate_user!`), and views, partials, and helpers that Rails finds by
+  name.
 - Entry points the platform calls: the components in the Android manifest (the
   **Exported components**), `Info.plist` entries on Apple platforms, `main` functions, scheduled
   jobs, command-line subcommands, the callbacks a Lua host calls by name, and in Python, the entry
@@ -183,7 +192,9 @@ rule out every way code is reached without a direct call:
   C#, they include ASP.NET Core controllers and actions, which the framework finds by convention;
   minimal API handlers; test methods marked `[Fact]` or `[Test]`; `[ModuleInitializer]` methods,
   which run when their assembly loads; event handlers that XAML names; and partial methods whose
-  bodies a source generator writes.
+  bodies a source generator writes. In Ruby, they include controller actions that Rails routes
+  reach, jobs, Rake tasks, the executables a gemspec lists, and hook methods that Ruby calls
+  itself, such as `included`, `inherited`, and `method_missing`.
 - Symbols exported to another language: `#[no_mangle]` and `extern "C"`, Java Native Interface
   (JNI) functions, `@objc`, `@JvmStatic`, the framework API that Kotlin Multiplatform exports to
   Swift, Dart's `@pragma('vm:entry-point')`, C functions registered with Lua (a `luaL_Reg`
@@ -203,7 +214,9 @@ rule out every way code is reached without a direct call:
   `integration`, and file names that end in an OS or an architecture, such as `_windows.go` or
   `_arm64.go`; and in C#, `#if` on symbols such as `DEBUG` or `NET10_0_OR_GREATER`, methods marked
   `[Conditional("DEBUG")]`, whose calls the compiler leaves out of other builds, and each target
-  framework of a project that builds for several).
+  framework of a project that builds for several; and in Ruby, checks of `RUBY_VERSION`,
+  `RUBY_PLATFORM`, or `Rails.env`, and the gems in a Bundler group that only some environments
+  install).
 - Code generators, build scripts, macros, templates, and other repositories that call or copy
   this code.
 - Work the roadmap plans: code written ahead for a planned task isn't dead. Check the roadmap in
@@ -211,9 +224,9 @@ rule out every way code is reached without a direct call:
 
 **Libraries.** Code you can't see uses a library's public items, so never call one dead because this
 repository doesn't use it. The **Public API** and the **Published crates**, **Published modules**,
-**Published rocks**, **Published packages**, or **Published libraries** say what is published.
-Removing a published item falls under **Breaking changes** and is the user's decision; suggest
-deprecating it first.
+**Published rocks**, **Published packages**, **Published libraries**, or **Published gems** say
+what is published. Removing a published item falls under **Breaking changes** and is the user's
+decision; suggest deprecating it first.
 
 **Classify each finding:**
 
@@ -324,8 +337,8 @@ End with a summary that contains:
 Use the tools the project already has first. This table says what each compiler reports on its
 own, what it misses, and the tools that cover the rest. The compiler columns held for rustc 1.99,
 Kotlin 2.4.21, javac 25.0.5, Swift 6.4.3, Dart 3.14.1, TypeScript 7.0.2, Lua 5.1.5, 5.4.9, and
-5.5.1, LuaJIT 2.1, GCC 13.3, and Go 1.26.9. The PHP and C# rows, and the tools in the Go row,
-come from each tool's documentation.
+5.5.1, LuaJIT 2.1, GCC 13.3, Go 1.26.9, and Ruby 3.2.3. The PHP and C# rows, and the tools in
+the Go and Ruby rows, come from each tool's documentation.
 
 | Language | What the compiler reports | What it misses, and the tools that find it |
 | --- | --- | --- |
@@ -341,3 +354,4 @@ come from each tool's documentation.
 | PHP | Nothing: `php -l` checks syntax only, and PHP never reports an unused variable, function, or class | PHPStan, from level 4: unused private properties, methods, and constants, checked one class at a time and not for private members declared in a trait; code after a `return` or `throw`; and conditions that are always true or always false. Psalm's `findUnusedCode`, on by default since Psalm 6, which reports unused classes, public methods, properties, parameters, and variables across the project, and code that only other unused code uses. The PHPStan extension shipmonk/dead-code-detector, for unused methods, constants, and properties of any visibility, which knows the entry points of Symfony, Laravel, PHPUnit, Doctrine, and Twig, but not unused classes. composer-unused for packages in `require` that no code uses, and composer-require-checker for packages and extensions that the code uses without requiring them. For bugs: the **Static analysis** at its highest level, with phpstan-strict-rules for loose comparisons; `composer audit` for dependencies with known vulnerabilities |
 | Go | Unused imports and unused local variables, as compile errors, but nothing about unused functions, parameters, package-level variables, or struct fields. `go vet`'s `unreachable` check reports code after a `return` | staticcheck's U1000, which golangci-lint runs as `unused`, for unused unexported functions, types, methods, fields, and constants; it treats every exported name as used, even in a `main` package. `deadcode` (`golang.org/x/tools/cmd/deadcode`), which finds functions that no `main` package can reach, for one OS, architecture, and set of build tags at a time; run `deadcode -test ./...` on a library, so its tests count as the starting points. `unparam` for unused parameters and results, and `ineffassign` for values assigned and never read. `go mod tidy` removes requirements that no package imports. For bugs: `go vet ./...`, of which `go test` runs only part; staticcheck's `SA` checks; `errcheck` for errors that nothing checks; the race detector (`go test -race ./...`); fuzz tests (`go test -fuzz`); and `govulncheck ./...` for dependencies with known vulnerabilities |
 | C# | Warnings for unused code that no other assembly can see: CS0168 (a variable declared and never used), CS0219 (a variable given a constant that is never read), CS0169, CS0414, and CS0649 (a private or internal field never used, never read, or never assigned), CS0067 (an event never used), CS8321 (a local function never called), and CS0162 (unreachable code). Nothing about unused private methods, unused parameters, or anything another assembly can see | IDE0051 (unused private members), IDE0052 (private members written but never read), IDE0060 (unused parameters), and IDE0005 (unneeded `using` directives), which run in a command-line build only with `EnforceCodeStyleInBuild` and a severity set in `.editorconfig`; IDE0005 also needs `GenerateDocumentationFile`. JetBrains InspectCode (`jb inspectcode`, free), whose solution-wide analysis (`--swea`) finds public members that nothing in the solution uses. NuGet's NU1510 warning for package references that the target framework already provides. For bugs: nullable warnings as errors, the .NET SDK's analyzers at a stricter `AnalysisMode`, and `dotnet list package --vulnerable --include-transitive` |
+| Ruby | Nothing by default. With `-w`, as in `ruby -wc <file>`, which checks a file without running it: unused local variables ("assigned but unused variable") and code after a `return` ("statement not reached"). Nothing about unused methods, constants, classes, or arguments | RuboCop's `Lint/UselessAssignment`, `Lint/UnreachableCode`, `Lint/UnusedMethodArgument`, and `Lint/UnusedBlockArgument`. debride for methods that nothing calls, which its README says can't be complete for a dynamic language, with `--rails` for Rails' conventions. For bugs: RuboCop's `Lint` cops, the **Type checking**, Brakeman for Rails apps, and `bundle-audit check --update` for gems with known vulnerabilities |

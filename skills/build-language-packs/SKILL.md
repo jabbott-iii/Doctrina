@@ -25,14 +25,14 @@ Bold names are values from the "Project details" of the adopted rules:
 - **Where text lives**, **Project name**, and **Names to spell exactly** from `writing.md`;
 - **Git access**, **Done checks**, **Never commit**, and **Scopes** from `commits.md`;
 - **Languages** from `android.md`, `swift.md`, `web-front-end.md`, `kotlin.md`, `java.md`,
-  `rust.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, `cpp.md`, `php.md`, `go.md`, and
-  `csharp.md`, **Localization** from `flutter.md`, and **Resources** from
+  `rust.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, `cpp.md`, `php.md`, `go.md`,
+  `csharp.md`, and `ruby.md`, **Localization** from `flutter.md`, and **Resources** from
   `kotlin-multiplatform.md`, which say which languages the app ships, where its strings live, and
   who reviews translations;
 - **Check commands**, **Dependency policy**, **Design system**, and **Test layout** from the
   language rules (`android.md`, `kotlin-multiplatform.md`, `swift.md`, `flutter.md`, `kotlin.md`,
   `java.md`, `rust.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, `cpp.md`, `php.md`,
-  `go.md`, and `csharp.md`), and **Build and dependencies**, **Design tokens**, and
+  `go.md`, `csharp.md`, and `ruby.md`), and **Build and dependencies**, **Design tokens**, and
   **Test tools** from `web-front-end.md`;
 - the **Docs folder** from `roadmap-and-docs.md`, where it is adopted.
 
@@ -177,6 +177,7 @@ you will translate, in what order, and make a task list whose last item is "Veri
    | Go, with go-i18n | message files in TOML, JSON, or YAML, such as `active.es.toml`, which `goi18n extract` and `goi18n merge` write; TOML and YAML need an unmarshal function registered with `RegisterUnmarshalFunc` | keys named for CLDR's plural categories in each message: `zero`, `one`, `two`, `few`, `many`, and `other` | the app's tests |
    | Go, with `golang.org/x/text` | `locales/<tag>/messages.gotext.json`, which `gotext update` reads, writing `out.gotext.json` and, with `-out catalog.go`, the Go catalog; its `message/pipeline` package is marked as under development | `plural.Selectf` from `feature/plural`, on CLDR's categories | `gotext update`, and the app's tests |
    | .NET (C#) | `.resx` files, such as `Resources/Messages.es.resx`, built into one satellite assembly for each culture; a lookup falls back from `es-MX` to `es` to the main assembly's resources | none in `.resx`, `ResourceManager`, or `IStringLocalizer`: use a library that follows CLDR's plural rules, such as MessageFormat.NET (the `MessageFormat` package) or SmartFormat, or a resource for each form, picked by those rules | the build, and the app's tests |
+   | Ruby, with the i18n gem | YAML files with the locale as the top key, such as `config/locales/es.yml` | `one`, `other`, and CLDR's other categories as keys under a message, picked by a pluralization backend, such as rails-i18n's; without one, the gem uses English's two forms for every language | i18n-tasks (`i18n-tasks missing` and `i18n-tasks unused`), where the **Dependency policy** allows it, and the app's tests |
    | WordPress (PHP) | gettext `.po` and `.mo` files, and from WordPress 6.5 `.l10n.php` files, which it loads in place of a matching `.mo` | `_n()`, with gettext's `Plural-Forms` | `msgfmt --check`, and WP-CLI's `wp i18n make-pot` to extract the strings and `wp i18n make-php` to build the `.l10n.php` files |
    | Mozilla's Fluent | `.ftl` files | selectors on CLDR's plural categories | the Fluent parser |
    | Lua, and apps with a system of their own | a table or file for each language | often nothing yet: add plural selection from CLDR's rules | the app's tests |
@@ -317,9 +318,10 @@ string:
    the `I18N_TRANSLATED_LANGUAGES` that a Qt app passes to `qt_standard_project_setup` (Qt 6.7
    and later), from which `qt_add_translations` finds the `.ts` files, Symfony's
    `framework.enabled_locales`, where an empty list, the default, enables every locale, the
-   message files that a Go app loads with go-i18n's `LoadMessageFile`, or the cultures that an
+   message files that a Go app loads with go-i18n's `LoadMessageFile`, the cultures that an
    ASP.NET Core app lists with `AddSupportedCultures` and `AddSupportedUICultures` in its
-   `RequestLocalizationOptions`. Add each pack and its registration in the same change.
+   `RequestLocalizationOptions`, or a Rails app's `config.i18n.available_locales`. Add each pack
+   and its registration in the same change.
 2. **Check the fallback:** which pack a user in each nearby locale gets, such as a user in `es-MX`
    with an `es` pack, or in `pt-PT` with only a `pt-BR` pack, and whether a string missing from a
    pack shows in the source language in the middle of a translated screen.
