@@ -121,6 +121,17 @@ has no details of its own: it uses the values of the rules it relies on.
   tests, linting with type information, and dependencies and install scripts. It relies on
   `writing.md` for doc comments and error messages, so adopt both. Code that runs in web pages also
   follows `web-front-end.md`.
+- [`rules/php.md`](rules/php.md): how to write PHP as a senior engineer, covering what each version
+  from 8.0 to 8.6 adds, strict types and type design, traps such as loose comparison and array
+  keys that change type, exceptions and the built-in functions that return `false`, files,
+  processes, and timeouts, logging through PSR-3 (the PHP Standards Recommendation for loggers),
+  time and money, text for users and its translations, and untrusted input, from escaping in
+  templates and SQL parameters to `unserialize`, uploads, and sessions. It also covers state that
+  outlives a request in worker runtimes, database migrations, extensions and the foreign function
+  interface (FFI), public APIs and named arguments, docblocks, READMEs and Composer metadata for
+  Packagist, PHPUnit tests, static analysis and its baseline, and Composer dependencies. It relies
+  on `writing.md` for docblocks and error messages, so adopt both. The HTML that templates write
+  also follows `web-front-end.md`.
 - [`rules/roadmap-and-docs.md`](rules/roadmap-and-docs.md): how to plan and document a project
   in the style of Nadir's `docs/` folder, covering the numbered core documents, a roadmap of
   milestones and checkable tasks with a backlog of triggers, append-only decision records,
