@@ -54,6 +54,16 @@ has no details of its own: it uses the values of the rules it relies on.
   compatibility, header comments and library READMEs, tests under the sanitizers, warnings and
   hardening flags, and builds. It relies on `writing.md` for comments and error messages, so adopt
   both.
+- [`rules/cpp.md`](rules/cpp.md): how to write C++ as a senior engineer, covering what each
+  standard from C++11 to C++26 adds and how to check that every compiler and standard library has
+  it, type design and the rule of zero, ownership through destructors and smart pointers, the
+  lifetimes of references, views, and iterators, undefined behavior and integer traps, exceptions
+  and `std::expected`, files and processes, threads and coroutines, text for users and its
+  translations, locales, hostile input and fuzzing, portability and freestanding code, headers,
+  modules, and ABI compatibility, header comments and library READMEs, tests under the sanitizers
+  and the standard library's checked modes, warnings and hardening flags, performance, and builds.
+  It relies on `writing.md` for comments and error messages, so adopt both. C code in the same
+  repository follows `c.md`.
 - [`rules/kotlin.md`](rules/kotlin.md): how to write Kotlin as a senior engineer, covering type
   design, null safety, errors, coroutines and Flow, text for users and its translations, hostile
   input, Java and platform interop, binary compatibility, KDoc and Dokka docs, module READMEs,
