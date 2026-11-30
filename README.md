@@ -141,6 +141,16 @@ has no details of its own: it uses the values of the rules it relies on.
   module versions, doc comments, examples, and READMEs for pkg.go.dev, table-driven and fuzz
   tests, lints and their suppressions, modules and `govulncheck`, and release builds. It relies on
   `writing.md` for doc comments and error messages, so adopt both.
+- [`rules/csharp.md`](rules/csharp.md): how to write C# on .NET as a senior engineer, covering what
+  each C# version from 8 to 15 adds and which .NET releases are supported, nullable reference
+  types and type design, traps such as LINQ's deferred execution and record equality with
+  collections, exceptions, `async` code and cancellation, locks and dependency injection
+  lifetimes, disposal and `HttpClient`, logging with message templates, time and money, culture
+  and text for users, and untrusted input. It also covers P/Invoke, `unsafe` code, and Native AOT,
+  performance, public APIs and binary compatibility, XML doc comments, READMEs and metadata for
+  NuGet packages, tests, analyzers and their suppressions, and central package management, lock
+  files, and NuGet's audit. It relies on `writing.md` for doc comments and error messages, so
+  adopt both. The HTML that Razor and Blazor write also follows `web-front-end.md`.
 - [`rules/roadmap-and-docs.md`](rules/roadmap-and-docs.md): how to plan and document a project
   in the style of Nadir's `docs/` folder, covering the numbered core documents, a roadmap of
   milestones and checkable tasks with a backlog of triggers, append-only decision records,
