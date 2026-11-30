@@ -16,16 +16,22 @@ so they can fill them in. Until **Git access** is filled in, treat it as "read-o
   `teaching-materials.md`. When a rule in `rules/` changed, its copy in `.claude/rules/` (if it has
   one) matches it everywhere outside **Project details**, and when a skill in `skills/` changed, its
   copy in `.claude/skills/` (if it has one) matches it exactly. The README's placeholder check, run
-  on `.claude/rules/*.md`, prints nothing.
+  on `.claude/rules/*.md`, prints nothing. When `site/`, the README's "Rules" or "Skills" list, or a
+  course's `myst.yml` changed, `.venv/bin/python site/build.py` finishes with a line that starts
+  with `Built`.
 - **Never commit:** build output, which `.gitignore` excludes: LaTeX's build files (`*.aux`,
-  `*.log`, `*.bbl`, and the rest), `.ipynb_checkpoints/`, and the built book in `_build/`.
-- **Push effect:** "none". Pushing to `main` updates GitHub only; nothing deploys.
+  `*.log`, `*.bbl`, and the rest), `.ipynb_checkpoints/`, and the built books and website in
+  `_build/` folders, such as `site/_build/`.
+- **Push effect:** pushing to `main` runs the Website workflow, which rebuilds the website (the
+  home, skills, and rules pages and both courses' books) and deploys it to GitHub Pages at
+  https://jabbott.dev/Doctrina/, replacing what is live there.
 - **Scopes:** a rule's file name without `.md` (such as `writing` or `teaching-materials`),
   including its copy in `.claude/rules/`; a skill's folder name (such as `build-course`), including
   its copy in `.claude/skills/`; a course's code (such as `cs201`), `workbooks`, or `articles` for
-  course materials; `readme`; `agents` for `AGENTS.md`; and `claude` for changes to `.claude/`
-  alone. Here the rules, skills, and course materials are the product, so a new rule, skill, module,
-  or exercise is `feat`, a correction to one is `fix`, and a change to prose alone is `docs`.
+  course materials; `site` for the website in `site/`; `readme`; `agents` for `AGENTS.md`; and
+  `claude` for changes to `.claude/` alone. Here the rules, skills, and course materials are the
+  product, so a new rule, skill, module, or exercise is `feat`, a correction to one is `fix`, and a
+  change to prose alone is `docs`.
 - **Changes that travel together:** a change to a rule in `rules/` or a skill in `skills/`, and the
   same change to its copy in `.claude/rules/` or `.claude/skills/`; a new rule or skill and its
   entry in `README.md`; a new or renumbered module and the syllabus entries that name it.

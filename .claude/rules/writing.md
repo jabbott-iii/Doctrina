@@ -19,9 +19,10 @@ so they can fill them in.
 
 - **Where text lives:** `README.md`, `AGENTS.md`, the portable rules in `rules/`, the copies in
   `.claude/rules/`, the course materials in `courses/`, `workbooks/`, and `articles/` (notebook
-  text and LaTeX documents included), commit messages, and pull request descriptions. The rules
-  have two audiences: Claude, which follows them, and the people who adopt them in their own
-  repositories. The course materials have a third: the students and readers they teach.
+  text and LaTeX documents included), the website's page text in `site/`, commit messages, and
+  pull request descriptions. The rules have two audiences: Claude, which follows them, and the
+  people who adopt them in their own repositories. The course materials have a third: the students
+  and readers they teach.
 - **Project name:** Doctrina, with a capital "D".
 - **Names to spell exactly:** Claude, Claude Code, Conventional Commits, Markdown, Jekyll, GitHub
   Pages, PyYAML, YAML, JSON, TOML, WCAG, Core Web Vitals, Jupyter, Jupyter Book, Jupytext,
@@ -33,7 +34,10 @@ so they can fill them in.
   Commits specification, WCAG 2.2, Google's Core Web Vitals thresholds, and the real output of
   every command a rule or the README shows. For course materials, also the sources each one
   cites and the documentation of the tools it uses.
-- **Preview command:** "none".
+- **Preview command:** for the website, which shows the README's lists of rules and skills and
+  the courses, `.venv/bin/python site/build.py --site-url http://localhost:8000/`, then
+  `python3 -m http.server 8000 --directory site/_build`, and open `http://localhost:8000/`. Other
+  Markdown has none.
 - **Commit rule:** `commits.md` in this folder.
 - **Existing British spellings:** "fix".
 - **Formal documents:** the articles in `articles/`, and exams.

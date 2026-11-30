@@ -5,6 +5,9 @@ particular project. The details that differ between repositories go in a **Proje
 section at the top of each rule, which each repository fills in when it adopts the rule. A skill
 has no details of its own: it uses the values of the rules it relies on.
 
+[Doctrina's website](https://jabbott.dev/Doctrina/) describes every rule and skill and hosts
+Doctrina's courses. "Website," at the end of this README, explains how it is built.
+
 ## Rules
 
 - [`rules/writing.md`](rules/writing.md): spelling, grammar, numbers and units, technical writing
@@ -328,3 +331,31 @@ skill relies on first.
 
 Start the skill by typing `/next-task`, with a task ID if you want a particular task. Its front
 matter sets `disable-model-invocation: true`, so Claude never starts it on its own.
+
+## Website
+
+[Doctrina's website](https://jabbott.dev/Doctrina/) has a home page, a page that describes each
+skill, a page that describes each rule, and each course's Jupyter Book, in the style of
+[jabbott.dev](https://jabbott.dev/). `site/build.py` builds it into `site/_build/`, and the
+[Website workflow](.github/workflows/website.yml) deploys it to GitHub Pages on every push to
+`main`.
+
+The skills and rules pages come from the "Rules" and "Skills" lists in this README and from each
+file's front matter, so a rule or skill appears on the website once it is listed here. Keep each
+entry in its current form, a bullet that starts with the linked path and a colon, because the
+build reads it. The build stops if a rule or skill is missing from the lists, or if a link on the
+three pages leads nowhere.
+
+To preview the website, build it for a local address with the notebook environment's Python, then
+serve the folder:
+
+```bash
+.venv/bin/python site/build.py --site-url http://localhost:8000/
+```
+
+```bash
+python3 -m http.server 8000 --directory site/_build
+```
+
+Then open `http://localhost:8000/`. Add `--skip-courses` to the build command to build only the
+home, skills, and rules pages, without the courses' books.

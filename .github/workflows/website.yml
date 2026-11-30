@@ -1,0 +1,73 @@
+# Doctrina's website: the home, skills, and rules pages and both courses' Jupyter Books, built by
+# site/build.py. Every pull request to main builds it, which also checks that README.md lists every
+# rule and skill and that the pages' links resolve. Every push to main builds it and deploys it to
+# GitHub Pages at https://jabbott.dev/Doctrina/. Deploying needs Pages switched on in the
+# repository's settings, with GitHub Actions as its source.
+name: "Website"
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions: {}
+
+# Let a deployment that has started finish, and queue the next one behind it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: "Build the website"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # check out the code
+    steps:
+      - name: "Check out the repository"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Set up Python 3.12"
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # Only Jupyter Book and PyYAML, at the versions requirements.txt pins. The pages need nothing
+      # else from the notebook environment, because the books are built without running notebooks.
+      - name: "Install Jupyter Book and PyYAML"
+        env:
+          WEBSITE_REQUIREMENTS: "${{ runner.temp }}/website-requirements.txt"
+        run: |
+          grep -E '^(jupyter-book|pyyaml)==' requirements.txt > "$WEBSITE_REQUIREMENTS"
+          python -m pip install -r "$WEBSITE_REQUIREMENTS"
+
+      - name: "Build the pages and both courses"
+        run: python site/build.py
+
+      - name: "Upload the website"
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/_build
+
+  deploy:
+    name: "Deploy to GitHub Pages"
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write # publish the site
+      id-token: write # prove to Pages that this workflow made the deployment
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: "Deploy the website"
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

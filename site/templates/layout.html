@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0c0d">
+  <script>document.documentElement.classList.add('js')</script>
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Doctrina">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <link rel="icon" href="{{ root }}assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Saira:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ root }}assets/css/style.css?v={{ css }}">
+  <script src="{{ root }}assets/js/site.js?v={{ js }}" defer></script>
+</head>
+<body class="page--{{ page }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+{{ backdrop }}
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="{{ root }}">
+        {{ mark }}
+        <span class="brand__text">
+          <span class="brand__name">Doctrina</span>
+          <span class="brand__sub">Rules · Skills · Courses</span>
+        </span>
+        <span class="sr-only">, home</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"
+              data-nav-toggle>
+        <span class="sr-only">Menu</span>
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        {{ nav }}
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="site-main">
+{{ content }}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="{{ root }}">
+            {{ mark }}
+            <span class="brand__text">
+              <span class="brand__name">Doctrina</span>
+              <span class="brand__sub">Rules · Skills · Courses</span>
+            </span>
+            <span class="sr-only">, home</span>
+          </a>
+          <p>Portable rules and skills for AI coding agents, and the courses built with them.
+            Copy what you need into your own repository.</p>
+        </div>
+        <div>
+          <p class="footer-title">Library</p>
+          <ul class="footer-links">
+            <li><a href="{{ root }}">Home</a></li>
+            <li><a href="{{ root }}skills/">Skills</a></li>
+            <li><a href="{{ root }}rules/">Rules</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-title">Courses</p>
+          <ul class="footer-links">
+            {{ course_links }}
+          </ul>
+        </div>
+        <div>
+          <p class="footer-title">Elsewhere</p>
+          <ul class="footer-links">
+            <li><a href="{{ repo_url }}" rel="noopener">Source on GitHub</a></li>
+            <li><a href="https://jabbott.dev/">jabbott.dev</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-base">
+        <span>&copy; {{ year }} Joseph Abbott III · MIT License</span>
+        <span>Built with Python and Jupyter Book on GitHub Pages</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

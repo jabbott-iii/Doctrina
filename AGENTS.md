@@ -31,6 +31,11 @@ Codex.
   Codex discovers `build-course` and `set-up-github` in `.agents/skills/` for explicit invocation.
 - Doctrina has adopted the three rules shown in the table. Other files in `rules/`, including
   the Lua and Python rules, remain available for repositories that choose to adopt them.
+- **`site/` builds Doctrina's website** at https://jabbott.dev/Doctrina/: a home page, a skills
+  page, a rules page, and each course's Jupyter Book. `site/build.py` writes the skills and rules
+  pages from the "Rules" and "Skills" lists in `README.md`, so never describe a rule or skill in
+  `site/` itself, and keep each README entry a bullet that starts with its linked path and a
+  colon. The build writes to `site/_build/`, which `.gitignore` excludes.
 
 ## Keep each copy in sync with its source
 

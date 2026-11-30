@@ -18,6 +18,8 @@ In short:
 - `courses/`, `workbooks/`, and `articles/` hold the course materials, which follow
   [`.claude/rules/teaching-materials.md`](.claude/rules/teaching-materials.md). Answer keys live in
   each course's `solutions/` folder, and the coursework never links to them.
+- `site/` builds [Doctrina's website](https://jabbott.dev/Doctrina/). Its skills and rules pages
+  come from the lists in [`README.md`](README.md), and its courses from each course's `myst.yml`.
 
 ## Set up
 
@@ -59,9 +61,21 @@ Before you open a pull request, run the checks for what you changed:
   ../../.venv/bin/jupyter book build --html
   ```
 
+- **The website, or a rule's or skill's entry in `README.md`:** build the home, skills, and rules
+  pages from the repository's root, and check that the last line starts with `Built`. The build
+  stops with a message if `README.md` is missing a rule or skill, or if a link leads nowhere.
+  "Website" in [`README.md`](README.md) shows how to build the courses too and preview the result:
+
+  ```bash
+  .venv/bin/python site/build.py --skip-courses
+  ```
+
 GitHub Actions runs checks on every pull request to `main`:
 
 - **Copies** runs the copy checks and the placeholder check, on every change.
+- **Website** builds the website with both courses' books, on every change. On a push to `main`,
+  it also deploys the website to GitHub Pages. The [workflow](.github/workflows/website.yml) shows
+  each command.
 - **LUA101** runs when a change touches `courses/lua101/` or `requirements.txt`. It checks each lab
   as students get it and with its answer key (`courses/lua101/tools/check_lab.py`), runs the
   graded notebooks' sources, has nbgrader pass each source and fail each student version, checks
