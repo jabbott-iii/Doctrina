@@ -132,6 +132,15 @@ has no details of its own: it uses the values of the rules it relies on.
   Packagist, PHPUnit tests, static analysis and its baseline, and Composer dependencies. It relies
   on `writing.md` for docblocks and error messages, so adopt both. The HTML that templates write
   also follows `web-front-end.md`.
+- [`rules/go.md`](rules/go.md): how to write Go as a senior engineer, covering what each release
+  from 1.18 to 1.27 adds and how the `go` line in `go.mod` changes the language, package and type
+  design, traps such as typed nil errors, shared slice arrays, and silent integer wraparound,
+  errors and wrapping, contexts and timeouts, goroutines with owners, channels, and the race
+  detector, files, processes, and HTTP, `log/slog`, time and money, text for users and its
+  translations, and untrusted input. It also covers cgo and `unsafe`, profiling, public APIs and
+  module versions, doc comments, examples, and READMEs for pkg.go.dev, table-driven and fuzz
+  tests, lints and their suppressions, modules and `govulncheck`, and release builds. It relies on
+  `writing.md` for doc comments and error messages, so adopt both.
 - [`rules/roadmap-and-docs.md`](rules/roadmap-and-docs.md): how to plan and document a project
   in the style of Nadir's `docs/` folder, covering the numbered core documents, a roadmap of
   milestones and checkable tasks with a backlog of triggers, append-only decision records,
