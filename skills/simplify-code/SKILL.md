@@ -20,10 +20,11 @@ Bold names are values from the "Project details" of the adopted rules:
 
 - **Git access**, **Done checks**, **Never commit**, and **Breaking changes** from `commits.md`;
 - **Check commands**, **Test layout**, **Public API**, and **Published crates**,
-  **Published modules**, **Published rocks**, or **Published packages** from the language rules
-  (`rust.md`, `kotlin.md`, `java.md`, `android.md`, `kotlin-multiplatform.md`, `swift.md`,
-  `flutter.md`, `lua.md`, `python.md`, and `typescript.md`), with their **Lint configuration** or
-  **Style and lint configuration**, and their **Design docs**;
+  **Published modules**, **Published rocks**, **Published packages**, or **Published libraries**
+  from the language rules (`rust.md`, `kotlin.md`, `java.md`, `android.md`,
+  `kotlin-multiplatform.md`, `swift.md`, `flutter.md`, `lua.md`, `python.md`, `typescript.md`,
+  `c.md`, and `cpp.md`), with their **Lint configuration**, **Style and lint configuration**, or,
+  in `c.md` and `cpp.md`, **Build flags**, and their **Design docs**;
   **Performance budgets** from `lua.md`; and **Test tools** and **Browser support** from
   `web-front-end.md`;
 - the **Docs folder** and the **Decision log** from `roadmap-and-docs.md`, where it is adopted.
@@ -54,7 +55,8 @@ These hold for the whole run, and override anything a later step seems to allow:
   and the same tests must pass after. Where they don't cover it, first write tests that pin down
   what it does now.
 - **Keep the public API.** The **Public API** and the **Published crates**, **Published modules**,
-  **Published rocks**, or **Published packages** say what other code depends on. Never change a
+  **Published rocks**, **Published packages**, or **Published libraries** say what other code
+  depends on. Never change a
   public signature, a file format, a protocol, or a name that other code calls, unless the user
   approves it under **Breaking changes**.
 - **Don't fix while you simplify.** If the code looks wrong, report it and keep its current
@@ -81,7 +83,8 @@ Before you change anything, record what you will compare against later:
 
 - the result of each of the **Check commands** (or the **Test tools**) and the **Done checks**;
 - the findings of the length and complexity lints at the project's own thresholds, from the
-  **Lint configuration** or **Style and lint configuration**, for each function in scope;
+  **Lint configuration**, the **Style and lint configuration**, or the **Build flags**, for each
+  function in scope;
 - test coverage of the code in scope, where the project measures it;
 - and, for code under a performance budget, a benchmark, run several times so you know its noise.
 
@@ -123,6 +126,7 @@ keeping every behavior while you use it:
 | A redundant check or conversion, or `if x then return true else return false` | Remove it, or `return x` | Remove a check only when something else enforces it in every build, release builds included |
 | A flag variable that steers a loop, or a variable set once and used far away | `break` or `return`; the expression where it's used | Keep when each value is computed, if it can change in between |
 | Error handling that only rethrows, or wraps and loses information | Let the error propagate (`?` in Rust) | Keep the error's type, message, and context that callers and logs rely on |
+| The same cleanup copied before each `return` | In C, one cleanup block at the end of the function, reached with `goto`, as `c.md` describes; in C++, a destructor or a smart pointer that releases the resource | Keep the order in which resources are released, and what each failure returns |
 | Comments that restate the code | Delete them, and keep the ones that say why | Keep every comment a tool reads, such as a lint suppression or a doc annotation |
 
 **Find out why it's long before you call it needless.** Read the history of the lines,
@@ -244,4 +248,5 @@ the rest come from each tool's documentation.
 | JavaScript and TypeScript | ESLint's core rules, none of them in its recommended config: `complexity` (default maximum 20), `max-depth` (4), `max-lines-per-function` (50), `max-params` (3), `max-statements` (10), and `max-nested-callbacks` (10), plus the frozen style rules `no-nested-ternary`, `no-else-return`, and `no-lonely-if` |
 | Python | Ruff: `C901` (McCabe complexity over `max-complexity`, default 10), `PLR0911`, `PLR0912`, `PLR0913`, and `PLR0915` (too many returns, branches, arguments, and statements), none of them on by default; of the flake8-simplify `SIM` rules, `SIM102` (collapsible `if`) is on by default |
 | Lua | luacheck's `max_cyclomatic_complexity` option, off by default, reports warning 561 for a function over the limit |
+| C and C++ | No compiler reports length or complexity. clang-tidy, for the checks the **Build flags** turn on: `readability-function-cognitive-complexity` (threshold 25); `readability-function-size`, whose only limit set by default is `StatementThreshold` (800 statements), while `LineThreshold`, `BranchThreshold`, `ParameterThreshold`, `NestingThreshold`, and `VariableThreshold` stay off until set; and checks for simpler forms such as `readability-else-after-return` and `readability-simplify-boolean-expr`. Lizard (`lizard <path>`) reports each function's cyclomatic complexity, length, and parameter count, and warns by default above a complexity of 15 or a length of 1,000 lines |
 | Any language | Duplicated code: jscpd (`npx jscpd <path>`) and PMD's CPD (`pmd cpd --minimum-tokens 100 --dir <path>`), which both cover every language in this table |

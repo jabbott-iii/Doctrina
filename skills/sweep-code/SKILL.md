@@ -20,10 +20,11 @@ rules:
 
 - **Git access**, **Done checks**, **Never commit**, and **Breaking changes** from `commits.md`;
 - **Check commands**, **Test layout**, **Dependency policy**, **Public API**, and
-  **Published crates**, **Published modules**, **Published rocks**, or **Published packages** from
-  the language rules (`rust.md`, `kotlin.md`, `java.md`, `android.md`, `kotlin-multiplatform.md`,
-  `swift.md`, `flutter.md`, `lua.md`, `python.md`, and `typescript.md`), **Exported components**
-  from `android.md`, and **Test tools** from `web-front-end.md`;
+  **Published crates**, **Published modules**, **Published rocks**, **Published packages**, or
+  **Published libraries** from the language rules (`rust.md`, `kotlin.md`, `java.md`,
+  `android.md`, `kotlin-multiplatform.md`, `swift.md`, `flutter.md`, `lua.md`, `python.md`,
+  `typescript.md`, `c.md`, and `cpp.md`), **Sanitizer builds** from `c.md` and `cpp.md`,
+  **Exported components** from `android.md`, and **Test tools** from `web-front-end.md`;
 - the **Docs folder** and the **Decision log** from `roadmap-and-docs.md`, where it is adopted.
 
 Where a value doesn't exist because a rule isn't adopted, work from what the repository has, and
@@ -59,31 +60,40 @@ what to do.
 
 **Run the tools.** Run the project's own checks at the strictest settings it uses, then the tools
 in "Tools by language" that the project already has. Read every warning, including the ones the
-project has learned to ignore. Don't install a tool, or run a command that downloads one (such
-as `npx` or `dart pub global activate`), without asking the user first.
+project has learned to ignore. In C and C++, also run the tests in each of the
+**Sanitizer builds**, because a read past a buffer's end or a use after free often shows no
+symptom until a sanitizer reports it. Don't install a tool, or run a command that downloads one
+(such as `npx` or `dart pub global activate`), without asking the user first.
 
 **Question every suppression.** Each one hides a possible finding: `#[allow(…)]`, `@Suppress`,
 `@SuppressWarnings`, `@SuppressLint`, a lint baseline, `// ignore:`, `// swiftlint:disable`,
 `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `# noqa`, `# type: ignore`,
-`-- luacheck: ignore`, and `---@diagnostic disable`. Check that its reason still holds. In Rust,
+`-- luacheck: ignore`, `---@diagnostic disable`, `#pragma GCC diagnostic ignored`,
+`#pragma clang diagnostic ignored`, MSVC's `#pragma warning(disable: …)`, `// NOLINT`,
+`// NOLINTNEXTLINE`, and `// cppcheck-suppress`. Check that its reason still holds. In Rust,
 `#[expect(…)]` in place of `#[allow(…)]` makes the compiler warn (`unfulfilled_lint_expectations`)
 when the lint no longer fires, so it shows which suppressions hide nothing. In Python, mypy's
 `warn_unused_ignores` and Ruff's `RUF100` do the same for `# type: ignore` and `# noqa` comments. In
 TypeScript, `tsc` reports an `@ts-expect-error` with no error left to expect, and ESLint's
 `reportUnusedDisableDirectives` reports an `eslint-disable` comment that suppresses nothing. In
 Java, `javac` never reports a `@SuppressWarnings` that suppresses nothing, so remove each one and
-compile again to see whether it still hides a warning.
+compile again to see whether it still hides a warning. The same goes for C and C++: GCC never
+reports a `#pragma GCC diagnostic ignored` that hides nothing, and clang-tidy never reports such a
+`NOLINT` comment. cppcheck does report its own suppressions that match nothing, as
+`unmatchedSuppression`, under `--enable=information`; it reads `// cppcheck-suppress` comments
+only with `--inline-suppr`.
 
 **Read the code.** Look for what tools miss, hardest where input enters, where errors are
 handled, and where work runs at the same time:
 
 | Kind | What to look for |
 | --- | --- |
-| Errors | Errors caught and dropped (an empty `catch`, `let _ =`, `try?`, `.ok()`, `runCatching` with its result ignored); errors logged and then ignored; a crash on bad input (`unwrap`, `!!`, a force unwrap, an unchecked index) |
+| Errors | Errors caught and dropped (an empty `catch`, `let _ =`, `try?`, `.ok()`, `runCatching` with its result ignored); errors logged and then ignored; an error code that C code never checks, as from `fclose` or `write`; a crash on bad input (`unwrap`, `!!`, a force unwrap, an unchecked index) |
 | Edges | Off-by-one errors; empty and one-item input; integer overflow and narrowing casts; division by zero; NaN (not a number); `==` on floating-point numbers |
 | Untrusted input | Sizes and counts used without a limit; path traversal (`../` in a file name); input pasted into SQL, a shell command, or HTML |
 | Concurrency | Data races; check-then-act on shared state (acting on a value another thread may have changed since it was read); a lock held across an `await`; work that is never canceled; futures, promises, and tasks never awaited |
 | Resources | Files, connections, listeners, subscriptions, and timers never closed or removed; reference cycles that keep objects alive |
+| Memory | In C and C++: a read or write past a buffer's end; use after free, and a double free; a pointer, reference, `std::string_view`, `std::span`, or iterator that outlives its object, or that a container invalidated when it grew; a read of an uninitialized variable; signed overflow and other undefined behavior, which the optimizer may assume never happens |
 | State | A cache that is never invalidated; state left half-updated after a failure; writes that belong in one transaction but aren't |
 | Logic | Inverted conditions; the wrong operator; a copied branch with one name left unchanged; a shadowed variable; a `switch` case that falls through; identity compared where equality was meant; in Lua, a method called with `.` instead of `:`, and `#` on a table that can have holes; in Python, a mutable default argument that every call shares, and a closure that reads a loop variable after the loop has moved on; in JavaScript and TypeScript, `sort()` on numbers without a compare function, which sorts them as strings, and `||` where `??` was meant, which replaces a valid `0` or `""`; in Java, `BigDecimal.equals` where `compareTo` was meant, since `equals` also compares the scale, so `1.0` doesn't equal `1.00` |
 | Time and place | Time zones and daylight saving time; clocks that can go backward; parsing and formatting that depend on the device's locale |
@@ -126,8 +136,9 @@ rule out every way code is reached without a direct call:
   names built as strings for `require` and functions looked up by name (`M[name]`), in Python,
   names passed to `getattr` or `importlib.import_module` that the code builds at run time, and in
   JavaScript and TypeScript, `import()` of a path built at run time and properties read with a
-  computed name (`handlers[name]`), and in Java, `Class.forName` and method lookups by reflection
-  with names built at run time.
+  computed name (`handlers[name]`), in Java, `Class.forName` and method lookups by reflection
+  with names built at run time, and in C and C++, functions that `dlsym` or `GetProcAddress` looks
+  up by name in a shared library.
 - Entry points the platform calls: the components in the Android manifest (the
   **Exported components**), `Info.plist` entries on Apple platforms, `main` functions, scheduled
   jobs, command-line subcommands, the callbacks a Lua host calls by name, and in Python, the entry
@@ -138,17 +149,22 @@ rule out every way code is reached without a direct call:
   where they sit, such as page and route files. In Java, they include the service providers that
   `ServiceLoader` finds, which `META-INF/services/` or a `provides` clause in `module-info.java`
   names, and the classes a framework finds by their annotations, such as Spring's `@Component` or
-  JUnit's `@Test`.
+  JUnit's `@Test`. In C and C++, they include code that runs before `main`: functions marked
+  `__attribute__((constructor))`, and global or static objects whose initialization registers
+  something, as Google Test's `TEST` macro registers each test. Nothing names such an object
+  again, so it looks unused.
 - Symbols exported to another language: `#[no_mangle]` and `extern "C"`, Java Native Interface
   (JNI) functions, `@objc`, `@JvmStatic`, the framework API that Kotlin Multiplatform exports to
-  Swift, Dart's `@pragma('vm:entry-point')`, and C functions registered with Lua (a `luaL_Reg`
-  array).
+  Swift, Dart's `@pragma('vm:entry-point')`, C functions registered with Lua (a `luaL_Reg`
+  array), and the symbols a C or C++ shared library exports: those with default visibility, marked
+  `__declspec(dllexport)`, or named in a linker version script or a `.def` file.
 - Code that only some builds use: platforms, targets, build variants, and features
   (`#[cfg(…)]`, Cargo features, `expect` and `actual`, `#if os(…)`, Gradle product flavors and
   Maven profiles, `kIsWeb`, Lua's checks of `jit` or `_VERSION`, and Python's checks of
   `sys.version_info` or `sys.platform`, and its `if TYPE_CHECKING:` blocks, which only type
-  checkers read; and in JavaScript, checks of `process.env.NODE_ENV` or `typeof window`, and the
-  conditions in `package.json`'s `exports`).
+  checkers read; in JavaScript, checks of `process.env.NODE_ENV` or `typeof window`, and the
+  conditions in `package.json`'s `exports`; and in C and C++, `#if` and `#ifdef` on macros that
+  the build defines, through `-D` flags and CMake or Meson options, and C++'s `if constexpr`).
 - Code generators, build scripts, macros, templates, and other repositories that call or copy
   this code.
 - Work the roadmap plans: code written ahead for a planned task isn't dead. Check the roadmap in
@@ -156,8 +172,9 @@ rule out every way code is reached without a direct call:
 
 **Libraries.** Code you can't see uses a library's public items, so never call one dead because this
 repository doesn't use it. The **Public API** and the **Published crates**, **Published modules**,
-**Published rocks**, or **Published packages** say what is published. Removing a published item
-falls under **Breaking changes** and is the user's decision; suggest deprecating it first.
+**Published rocks**, **Published packages**, or **Published libraries** say what is published.
+Removing a published item falls under **Breaking changes** and is the user's decision; suggest
+deprecating it first.
 
 **Classify each finding:**
 
@@ -268,7 +285,7 @@ End with a summary that contains:
 Use the tools the project already has first. This table says what each compiler reports on its
 own, what it misses, and the tools that cover the rest. The compiler columns held for rustc 1.99,
 Kotlin 2.4.21, javac 25.0.5, Swift 6.4.3, Dart 3.14.1, TypeScript 7.0.2, Lua 5.1.5, 5.4.9, and
-5.5.1, and LuaJIT 2.1.
+5.5.1, LuaJIT 2.1, and GCC 13.3.
 
 | Language | What the compiler reports | What it misses, and the tools that find it |
 | --- | --- | --- |
@@ -280,3 +297,4 @@ Kotlin 2.4.21, javac 25.0.5, Swift 6.4.3, Dart 3.14.1, TypeScript 7.0.2, Lua 5.1
 | JavaScript and TypeScript | TypeScript with `noUnusedLocals`, `noUnusedParameters`, `allowUnreachableCode: false`, and `noFallthroughCasesInSwitch`; ESLint's `no-unused-vars`, `no-unreachable`, and `no-fallthrough`, which its recommended config turns on | Unused exports, files, and dependencies: knip. Conditions that the types show are always true or always false, and so guard dead branches: typescript-eslint's `no-unnecessary-condition`. CSS and JavaScript a page never runs: the **Coverage** panel in Chrome DevTools. `npm audit` for dependencies with known vulnerabilities |
 | Python | No compile step reports unused code | Ruff's `F401` (unused imports) and `F841` (unused local variables), which it checks by default; Vulture for unused functions, classes, and variables, with `--min-confidence`, and a `--make-whitelist` file for its false positives; mypy's `--warn-unreachable`, which `--strict` doesn't turn on, for code its type analysis shows can never run; deptry for dependencies that `pyproject.toml` declares and no code imports; `pip-audit` for dependencies with known vulnerabilities |
 | Lua | Nothing: `luac -p` and LuaJIT's compiler check syntax only. The exception is Lua 5.5: after a `global` declaration, an undeclared name, such as a misspelled global, is a compile error. | luacheck's warnings 211 (unused local variable), 212 (unused argument), 213 (unused loop variable), 311 (a value assigned to a local is never used), 511 (unreachable code), and 111 and 113 (setting and reading an undefined global). lua-language-server's `unused` diagnostics, such as `unused-local`, `unused-function`, and `unreachable-code`. selene's `unused_variable`. Each checks one file at a time, so finding a module or a public function that no other file uses takes a search |
+| C and C++ | GCC with `-Wall`: unused local variables, variables set but never read, and unused `static` functions and variables, including those in an anonymous namespace; in C, also unused `static const` variables. `-Wextra` adds unused parameters. GCC accepts `-Wunreachable-code` but reports nothing with it. It never reports an unused function or variable that another file could link to, an unused private member, an unused `inline` function or template, or an unused `#include`. A template that nothing instantiates is never checked against a real type, so it can call a member that doesn't exist and still compile. | Unused private fields: Clang's `-Wunused-private-field`, which its `-Wall` turns on. Unreachable code: Clang's `-Wunreachable-code`, which neither `-Wall` nor `-Wextra` turns on. Unused `#include`s: clang-tidy's `misc-include-cleaner`, or include-what-you-use. Functions that nothing calls: cppcheck's `unusedFunction` check (`--enable=unusedFunction`), which needs the whole program in one run, and a `--cppcheck-build-dir` with `-j`; or a link at `-O0` with `-ffunction-sections -Wl,--gc-sections -Wl,--print-gc-sections`, which lists each function the GNU linker drops; at higher levels the list also holds functions that were inlined everywhere they are called. For bugs: the **Sanitizer builds**; clang-tidy's `bugprone-*` checks and the Clang Static Analyzer (`clang-analyzer-*`); GCC's `-fanalyzer`, which GCC 13's manual calls suitable only for C; cppcheck; and Valgrind's Memcheck |

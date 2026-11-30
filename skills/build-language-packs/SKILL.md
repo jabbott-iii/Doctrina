@@ -25,12 +25,12 @@ Bold names are values from the "Project details" of the adopted rules:
 - **Where text lives**, **Project name**, and **Names to spell exactly** from `writing.md`;
 - **Git access**, **Done checks**, **Never commit**, and **Scopes** from `commits.md`;
 - **Languages** from `android.md`, `swift.md`, `web-front-end.md`, `kotlin.md`, `java.md`,
-  `rust.md`, `lua.md`, `python.md`, and `typescript.md`, **Localization** from `flutter.md`, and
-  **Resources** from `kotlin-multiplatform.md`, which say which languages the app ships, where its
-  strings live, and who reviews translations;
+  `rust.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, and `cpp.md`, **Localization** from
+  `flutter.md`, and **Resources** from `kotlin-multiplatform.md`, which say which languages the app
+  ships, where its strings live, and who reviews translations;
 - **Check commands**, **Dependency policy**, **Design system**, and **Test layout** from the
   language rules (`android.md`, `kotlin-multiplatform.md`, `swift.md`, `flutter.md`, `kotlin.md`,
-  `java.md`, `rust.md`, `lua.md`, `python.md`, and `typescript.md`), and
+  `java.md`, `rust.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, and `cpp.md`), and
   **Build and dependencies**, **Design tokens**, and **Test tools** from `web-front-end.md`;
 - the **Docs folder** from `roadmap-and-docs.md`, where it is adopted.
 
@@ -168,7 +168,8 @@ you will translate, in what order, and make a task list whose last item is "Veri
    | Flutter | Application Resource Bundle (ARB) files, in the folder `l10n.yaml` names | ICU `plural` messages | `flutter gen-l10n` |
    | Web and Node.js | JSON files for a library such as i18next or FormatJS, or a translated copy of each page | key suffixes such as `_one` and `_other` in i18next, ICU `plural` messages, or `Intl.PluralRules` | the library's own tools |
    | Java Virtual Machine (JVM): Kotlin and Java | `.properties` resource bundles, such as `messages_es.properties` | ICU4J `plural` messages; the JDK's own classes can't express CLDR's rules | the app's tests |
-   | gettext (C, Python, PHP, and others) | `.po` files, compiled to `.mo` | `msgstr[0]`, `msgstr[1]`, and so on, picked by the `Plural-Forms` header | `msgfmt --check` |
+   | gettext (C, C++, Python, PHP, and others) | `.po` files, compiled to `.mo` | `msgstr[0]`, `msgstr[1]`, and so on, picked by the `Plural-Forms` header | `msgfmt --check` |
+   | Qt (C++) | Qt Linguist's translation (`.ts`) files, compiled to `.qm` by `lrelease` | `tr("%n file(s)", nullptr, n)`, a `numerus` message whose translation holds one `<numerusform>` for each plural form | `lrelease`, and the app's tests |
    | Mozilla's Fluent | `.ftl` files | selectors on CLDR's plural categories | the Fluent parser |
    | Lua, and apps with a system of their own | a table or file for each language | often nothing yet: add plural selection from CLDR's rules | the app's tests |
 
@@ -303,8 +304,11 @@ string:
 
 1. **Register the language** where the platform lists the languages an app supports, as its rule
    describes: Android's locale config (`generateLocaleConfig`), the Xcode project's
-   **Localizations** list, Flutter's `supportedLocales` and the Xcode project for its iOS app, or
-   the web library's list of locales. Add each pack and its registration in the same change.
+   **Localizations** list, Flutter's `supportedLocales` and the Xcode project for its iOS app, the
+   web library's list of locales, gettext's `po/LINGUAS` file, which Meson's `i18n` module reads,
+   or the `I18N_TRANSLATED_LANGUAGES` that a Qt app passes to `qt_standard_project_setup` (Qt 6.7
+   and later), from which `qt_add_translations` finds the `.ts` files. Add each pack and its
+   registration in the same change.
 2. **Check the fallback:** which pack a user in each nearby locale gets, such as a user in `es-MX`
    with an `es` pack, or in `pt-PT` with only a `pt-BR` pack, and whether a string missing from a
    pack shows in the source language in the middle of a translated screen.
@@ -371,8 +375,11 @@ Run these checks on each language, and fix what fails before you start the next:
 
    None of them has a form for `many`, so in Spanish, French, and Portuguese the exact millions
    take the `other` form, and the reviewer checks how they read.
+
+   Qt also has its own scheme: its documentation on plural rules gives a table of the forms each
+   language takes. Give each `numerus` message one `<numerusform>` for each form that table lists.
 5. **The messages compile** with the app's own generator or compiler, where it has one, such as
-   `flutter gen-l10n`. Read every error and warning it prints.
+   `flutter gen-l10n` or Qt's `lrelease`. Read every error and warning it prints.
 6. **Each string is in its script:** Chinese characters, Devanagari, Arabic, or Bengali for those
    languages, checked with a pattern such as `/\p{Script=Arabic}/u` in JavaScript. This catches a
    string left in the source language or pasted in from the wrong one. A translation identical to
