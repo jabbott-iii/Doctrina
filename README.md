@@ -151,6 +151,16 @@ has no details of its own: it uses the values of the rules it relies on.
   NuGet packages, tests, analyzers and their suppressions, and central package management, lock
   files, and NuGet's audit. It relies on `writing.md` for doc comments and error messages, so
   adopt both. The HTML that Razor and Blazor write also follows `web-front-end.md`.
+- [`rules/ruby.md`](rules/ruby.md): how to write Ruby as a senior engineer, covering what each
+  version from 2.7 to 4.0 adds and which are maintained, bundled gems, object design and `Data`,
+  traps such as shared default objects, truthiness, and frozen strings, exceptions and `rescue`,
+  files and commands without a shell, logging, time and money, text for users and its translations
+  through the i18n gem, and untrusted input, from Active Record placeholders and ERB escaping to
+  `Marshal`, YAML, and regular expressions anchored with `\A` and `\z`. It also covers threads,
+  forked processes, and background jobs, migrations, native extensions, YJIT, public APIs and
+  deprecations, YARD docs, gem READMEs and gemspec metadata, tests, RuboCop and its suppressions,
+  and Bundler's lock file, checksums, and audit. It relies on `writing.md` for doc comments and
+  error messages, so adopt both. The HTML that templates write also follows `web-front-end.md`.
 - [`rules/roadmap-and-docs.md`](rules/roadmap-and-docs.md): how to plan and document a project
   in the style of Nadir's `docs/` folder, covering the numbered core documents, a roadmap of
   milestones and checkable tasks with a backlog of triggers, append-only decision records,
