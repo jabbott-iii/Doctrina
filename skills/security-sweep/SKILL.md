@@ -22,11 +22,11 @@ Bold names are values from the "Project details" of the adopted rules:
   from `commits.md`;
 - **Check commands**, **Test layout**, and **Dependency policy** from the language rules;
   **Untrusted input** from `rust.md`, `kotlin.md`, `java.md`, `lua.md`, `python.md`,
-  `typescript.md`, `c.md`, `cpp.md`, and `php.md`; **Sanitizer builds** from `c.md` and `cpp.md`;
-  **Static analysis** and **Runtime** from `php.md`; **Unsafe policy** from `rust.md`; **Sandbox**
-  and **C boundary** from `lua.md`; **Native code** from `java.md`, `python.md`, `typescript.md`,
-  and `php.md`; **Security controls** from
-  `android.md`, `swift.md`, and `flutter.md`; **Exported components** and **Permissions** from
+  `typescript.md`, `c.md`, `cpp.md`, `php.md`, and `go.md`; **Sanitizer builds** from `c.md` and
+  `cpp.md`; **Static analysis** and **Runtime** from `php.md`; **Unsafe policy** from `rust.md`;
+  **Sandbox** and **C boundary** from `lua.md`; **Native code** from `java.md`, `python.md`,
+  `typescript.md`, `php.md`, and `go.md`; **Security controls** from `android.md`, `swift.md`, and
+  `flutter.md`; **Exported components** and **Permissions** from
   `android.md`; **Platform channels** from `flutter.md`; **Networking** from `swift.md`; and
   **Test tools** and **Hosting** from `web-front-end.md`;
 - the **Decision log** from `roadmap-and-docs.md`, where it is adopted.
@@ -50,6 +50,7 @@ The language rules' own security sections are part of this sweep:
 | `c.md` | "Memory and ownership", "Strings and buffers", "Undefined behavior and arithmetic", "Files, processes, and signals", "Untrusted input", "Warnings, style, and the toolchain", and "Builds and dependencies" |
 | `cpp.md` | "Ownership and lifetimes", "Undefined behavior and arithmetic", "Files, processes, and signals", "Untrusted input", "Warnings, style, and the toolchain", and "Builds and dependencies" |
 | `php.md` | "Values, arrays, and common traps", "Files, processes, and the network", "Untrusted input", "Requests, workers, and concurrency", "Native code and extensions", and "Dependencies and Composer" |
+| `go.md` | "Context, cancellation, and timeouts", "Concurrency", "Files, processes, and the network", "Untrusted input", "Native code, unsafe, and cgo", and "Dependencies and modules" |
 | `web-front-end.md` | "Security and privacy" |
 
 ## Ground rules
@@ -147,7 +148,8 @@ something your work broke.
   fixed version the **Dependency policy** allows.
 - **The supply chain:**
   - Lock files are committed, and the builds use them (`cargo build --locked`, `npm ci`,
-    `composer install`).
+    `composer install`). Go has no lock file: commit `go.mod` and `go.sum`, whose checksums the
+    go command checks on every download.
   - Every dependency comes from the registry the project expects, under the name the project
     means. Watch for names one letter off from a popular package's.
   - Know which dependencies run code while the project builds: npm `postinstall` scripts, Cargo
@@ -162,24 +164,24 @@ Trace data from each entry point in the threat model to each place it can do har
 query, a shell, a file path, the page, a deserializer, or an outgoing request. Start with the entry
 points that the most attackers can reach. Check the code against the language rules' security
 sections, then against this list. In Rust, read every `unsafe` block the **Unsafe policy** allows;
-in Lua, everything at the **C boundary**; and in Java, Python, TypeScript, and PHP, everything the
-**Native code** lists, because memory-safety bugs live there. In C and C++, any line can hold one,
-so read every line of the **Untrusted input** modules, and run their tests and fuzz targets in the
-**Sanitizer builds**. In PHP, run the taint analysis of the **Static analysis** where it has one,
-and check what the **Runtime** keeps between requests: in a worker runtime, a user's data left in
-a static property or a service reaches the next user's request. The numbers are IDs in MITRE's
+in Lua, everything at the **C boundary**; and in Java, Python, TypeScript, PHP, and Go, everything
+the **Native code** lists, because memory-safety bugs live there. In C and C++, any line can hold
+one, so read every line of the **Untrusted input** modules, and run their tests and fuzz targets in
+the **Sanitizer builds**. In PHP, run the taint analysis of the **Static analysis** where it has
+one, and check what the **Runtime** keeps between requests: in a worker runtime, a user's data left
+in a static property or a service reaches the next user's request. The numbers are IDs in MITRE's
 Common Weakness Enumeration (CWE), which advisories and scanners use.
 
 | Class | CWE | What to look for |
 | --- | --- | --- |
 | SQL injection | 89 | Queries built by joining or formatting strings with input, instead of passing parameters |
-| Command injection | 78 | A shell running a string built from input: `sh -c`, `os.system`, `subprocess` with `shell=True`, Node's `child_process.exec`, Lua's `os.execute` and `io.popen`, C's `system` and `popen`, and PHP's `exec`, `shell_exec`, `system`, `passthru`, `popen`, backticks, and `proc_open` with a string |
+| Command injection | 78 | A shell running a string built from input: `sh -c`, `os.system`, `subprocess` with `shell=True`, Node's `child_process.exec`, Lua's `os.execute` and `io.popen`, C's `system` and `popen`, PHP's `exec`, `shell_exec`, `system`, `passthru`, `popen`, backticks, and `proc_open` with a string, and Go's `exec.Command("sh", "-c", …)` |
 | Code injection | 94 | `eval`, `new Function`, Python's `exec`, Lua's `load`, `loadstring`, or `dofile`, PHP's functions and classes named by input (`$name()`, `call_user_func`, `new $class`), and scripting engines fed input |
 | File inclusion | 98 | PHP's `include` or `require` of a path built from input, which runs any PHP file the path reaches, or a remote file where `allow_url_include` is on |
 | Template injection | 1336 | Input used as a template, instead of as a value passed to one, including Python's `str.format` called on a template from input, whose fields can read the attributes of the values passed in |
-| Cross-site scripting (XSS) | 79 | Input written into HTML without the framework's escaping, or with it turned off, as by Twig's `\|raw` or Blade's `{!! !!}` |
-| Path traversal | 22 | File paths built from input, including archive entries named `../…` (before Python 3.14, `tarfile`'s `extractall` writes them outside the folder unless you pass `filter="data"`), and an absolute path joined with C++'s `std::filesystem::path` `/` operator, which then replaces the whole path |
-| Unsafe deserialization | 502 | Java serialization, Python's `pickle`, PyYAML's `Loader` or `UnsafeLoader`, and `NSKeyedUnarchiver` without secure coding: each can build objects or run code while it reads. Also Lua bytecode, which `load` accepts unless its mode is `"t"`, and which can crash the interpreter when crafted. Also PHP's `unserialize`, which can create an object of any class the autoloader finds and run its magic methods, and whose manual warns against untrusted input even with `allowed_classes` set |
+| Cross-site scripting (XSS) | 79 | Input written into HTML without the framework's escaping, or with it turned off, as by Twig's `\|raw` or Blade's `{!! !!}`; in Go, HTML written with `text/template`, which escapes nothing, or input converted to `template.HTML` |
+| Path traversal | 22 | File paths built from input, including archive entries named `../…` (before Python 3.14, `tarfile`'s `extractall` writes them outside the folder unless you pass `filter="data"`), and an absolute path joined with C++'s `std::filesystem::path` `/` operator, which then replaces the whole path. Go's `filepath.Join` cleans `..` but doesn't keep the result inside its first argument, and Go's `archive/zip` and `archive/tar` return entry names such as `../…` as they are by default, and `archive/tar` never checks a link's target |
+| Unsafe deserialization | 502 | Java serialization, Python's `pickle`, PyYAML's `Loader` or `UnsafeLoader`, and `NSKeyedUnarchiver` without secure coding: each can build objects or run code while it reads. Also Lua bytecode, which `load` accepts unless its mode is `"t"`, and which can crash the interpreter when crafted. Also PHP's `unserialize`, which can create an object of any class the autoloader finds and run its magic methods, and whose manual warns against untrusted input even with `allowed_classes` set. Also Go's `encoding/gob`, whose documentation says it isn't hardened against hostile input |
 | XML external entities (XXE) | 611 | XML parsers that resolve external entities, which can read local files. Java's `DocumentBuilderFactory` does by default, through JDK 25 at least; setting `disallow-doctype-decl` to `true` stops it. |
 | Server-side request forgery (SSRF) | 918 | The server fetching a URL that input chose, including internal addresses and cloud metadata services, and file functions that also open URLs, such as PHP's `file_get_contents`, given a path from input |
 | Open redirect | 601 | A redirect to a URL taken from input, without an allowlist |
@@ -188,13 +190,13 @@ Common Weakness Enumeration (CWE), which advisories and scanners use.
 | Mass assignment | 915 | Request bodies bound straight onto models, so a caller can set a field such as `isAdmin` |
 | Prototype pollution | 1321 | JavaScript merging input objects into others, so a `__proto__` key changes every object. `Object.assign` with an object from `JSON.parse` sets the target's own prototype from such a key |
 | Hard-coded credentials | 798 | Keys, passwords, and tokens in the code, config, or app bundle (see "Look for secrets") |
-| Weak cryptography | 327, 916, 338, 323 | Homemade cryptography; MD5 or SHA-1 used for security; DES or ECB mode; passwords hashed with anything but a password-hashing function; tokens from a random generator that isn't cryptographically secure, such as C's `rand`, C++'s `std::mt19937`, or PHP's `rand`, `mt_rand`, and `uniqid`; a nonce or initialization vector used twice with one key |
-| Timing leaks | 208 | Secrets and tokens compared with `==` or `memcmp`, which can return at the first difference, instead of in constant time |
+| Weak cryptography | 327, 916, 338, 323 | Homemade cryptography; MD5 or SHA-1 used for security; DES or ECB mode; passwords hashed with anything but a password-hashing function; tokens from a random generator that isn't cryptographically secure, such as C's `rand`, C++'s `std::mt19937`, PHP's `rand`, `mt_rand`, and `uniqid`, or Go's `math/rand` and `math/rand/v2`; a nonce or initialization vector used twice with one key |
+| Timing leaks | 208 | Secrets and tokens compared with `==`, `memcmp`, or Go's `bytes.Equal`, which can return at the first difference, instead of in constant time |
 | Loose comparison | 1024 | PHP's `==`, `in_array` without `true` as its third argument, or `switch`, comparing a token, a hash, or a role from input: `"0e123" == "0e456"` is `true`, because both strings look like the number 0 |
-| Broken Transport Layer Security (TLS) | 295, 319 | Certificate or host-name checks turned off, trust-all certificate managers, and plain HTTP for anything sensitive |
-| Resource exhaustion | 770, 1333, 409 | Sizes, counts, and recursion without limits; regular expressions and Lua patterns that backtrack for exponential or polynomial time on crafted input (regular expression denial of service, ReDoS); decompression without a size limit |
-| Memory safety | 787, 416, 190, 134 | In `unsafe` code, foreign function interface (FFI) calls (LuaJIT's FFI, Python's `ctypes` and `cffi`, and the restricted methods of Java's FFM API included), Java Native Interface (JNI) code, Node-API addons, the Lua C API, and C or C++: out-of-bounds writes, use after free, integer overflow in sizes, and a format string taken from input, as in `printf(input)`, where a `%n` in the input writes to memory |
-| Race conditions | 367 | Checking a file or a permission, then using it, when an attacker can change it in between (time-of-check to time-of-use, TOCTOU); temporary files at predictable paths, such as names from C's `tmpnam` or `mktemp` |
+| Broken Transport Layer Security (TLS) | 295, 319 | Certificate or host-name checks turned off, as by Go's `InsecureSkipVerify`; trust-all certificate managers; and plain HTTP for anything sensitive |
+| Resource exhaustion | 770, 1333, 409 | Sizes, counts, and recursion without limits; regular expressions and Lua patterns that backtrack for exponential or polynomial time on crafted input (regular expression denial of service, ReDoS); decompression without a size limit; in Go, an `http.Server` without a `ReadHeaderTimeout`, which lets slow clients hold connections open, and `io.ReadAll` of a request body that no `http.MaxBytesReader` limits |
+| Memory safety | 787, 416, 190, 134 | In `unsafe` code, foreign function interface (FFI) calls (LuaJIT's FFI, Python's `ctypes` and `cffi`, and the restricted methods of Java's FFM API included), Java Native Interface (JNI) code, Node-API addons, the Lua C API, Go's `unsafe` and cgo, and C or C++: out-of-bounds writes, use after free, integer overflow in sizes, and a format string taken from input, as in `printf(input)`, where a `%n` in the input writes to memory |
+| Race conditions | 367, 362 | Data races, where threads or goroutines touch shared state with no lock, which in Go can corrupt memory; checking a file or a permission, then using it, when an attacker can change it in between (time-of-check to time-of-use, TOCTOU); temporary files at predictable paths, such as names from C's `tmpnam` or `mktemp` |
 | Leaky logs and errors | 532, 209 | Secrets, tokens, and personal data in logs, crash reports, and analytics; stack traces and internal details in error responses |
 | Cookies | 614, 1004 | Session cookies without the `Secure` and `HttpOnly` attributes |
 | Exposed components | 926, 749 | Android components exported without a permission; WebView JavaScript bridges, URL schemes, and other entry points that other apps or pages can call |
@@ -290,22 +292,23 @@ Make each patch a complete change that one commit can describe.
    - parameters for queries, never escaping by hand;
    - an argument list for a process, never a shell (`execFile` in Node, `Command::new` with
      `.arg` in Rust, `subprocess.run` with a list in Python, `posix_spawn` or `execve` with an
-     array of arguments in C and C++, `proc_open` with an array in PHP);
+     array of arguments in C and C++, `proc_open` with an array in PHP, `exec.Command` with each
+     argument separate in Go);
    - the framework's context-aware escaping for HTML, and `textContent` for text;
    - allowlists of what is valid, never denylists of known attacks;
    - paths resolved and checked against their root, or opened with `openat2` and
-     `RESOLVE_BENEATH` on Linux, and archive extraction that refuses entries outside the root
-     (Python's `filter="data"`);
+     `RESOLVE_BENEATH` on Linux or through Go's `os.Root`, and archive extraction that refuses
+     entries outside the root (Python's `filter="data"`);
    - parsers set to refuse what the program doesn't need: document type declarations in XML
      (`disallow-doctype-decl`), and object construction in YAML (`yaml.safe_load`);
    - the platform's cryptography library; Argon2id for passwords, with at least 19 MiB of memory,
      2 iterations, and a parallelism of 1, as the OWASP Password Storage Cheat Sheet recommends;
      and a cryptographically secure random generator (`SecureRandom`, Python's `secrets`,
-     `crypto.getRandomValues`, PHP's `random_bytes` and `random_int`, or, in C and C++,
-     `getrandom`, `arc4random_buf`, or `BCryptGenRandom`);
+     `crypto.getRandomValues`, PHP's `random_bytes` and `random_int`, Go's `crypto/rand`, or, in
+     C and C++, `getrandom`, `arc4random_buf`, or `BCryptGenRandom`);
    - constant-time comparison of secrets (`MessageDigest.isEqual`, `hmac.compare_digest`,
-     `crypto.timingSafeEqual`, PHP's `hash_equals`, or, in C and C++, the cryptography library's
-     own, such as OpenSSL's `CRYPTO_memcmp`);
+     `crypto.timingSafeEqual`, PHP's `hash_equals`, Go's `subtle.ConstantTimeCompare`, or, in C
+     and C++, the cryptography library's own, such as OpenSSL's `CRYPTO_memcmp`);
    - authorization checked on the server, on every request, for the object requested.
 3. Run the test again, and watch it pass.
 4. Search for the same pattern everywhere else, because a mistake made once is often made again
@@ -390,8 +393,8 @@ data when they run, and the ground rules say to ask before a tool sends anything
 | Area | Tools |
 | --- | --- |
 | Secrets | gitleaks: `gitleaks git` scans the history, `gitleaks dir` scans files, and `--redact` hides the values in its output. It only matches patterns, and now receives security fixes only. TruffleHog only with `--no-verification`, because otherwise it checks each secret it finds against the provider |
-| Dependencies | OSV-Scanner (`osv-scanner scan source -r .`) reads Cargo, npm, Dart, and Gradle lock files, Python requirements files, Conan's `conan.lock`, and Composer's `composer.lock`, but not Swift packages or vcpkg's `vcpkg.json`, and has an `--offline` mode with a local database. The ecosystems' own audits: `cargo audit` or `cargo deny check advisories`, `npm audit`, `pip-audit -r requirements.txt`, and `composer audit`. cargo-geiger counts the `unsafe` code in a crate's dependencies |
-| Code, many languages | Semgrep (`semgrep scan --config p/default`) supports Rust, Kotlin, Swift, Java, JavaScript, TypeScript, Python, and PHP, with Dart and Lua experimental, and C and C++ analyzed one function at a time, with community rules; it sends usage metrics whenever it pulls rules from its registry, unless you pass `--metrics=off`. CodeQL, through GitHub code scanning, covers C and C++, Java and Kotlin, JavaScript and TypeScript, Python, Rust, Swift (analyzed on macOS only), and GitHub Actions workflows, but not PHP |
-| Code, one language | Bandit (`bandit -r <path>`) for Python. eslint-plugin-security for JavaScript, whose findings need triage because many are false positives. Android Lint's Security checks, such as `SetJavaScriptEnabled`, `AddJavascriptInterface`, `TrustAllX509TrustManager`, `BadHostnameVerifier`, `ExportedService`, `UnsafeIntentLaunch`, and `InsecureBaseConfiguration`. Miri for undefined behavior in `unsafe` Rust. SpotBugs with its Find Security Bugs plugin for Java. For C and C++: the sanitizers in the **Sanitizer builds**, and a fuzzer such as libFuzzer or AFL++ running under them, which turn memory bugs into reports with a stack trace; clang-tidy's `cert-*` checks and the Clang Static Analyzer's `clang-analyzer-security.*` checkers; and Flawfinder (`flawfinder <path>`), which lists calls to risky functions, such as `strcpy` and `system`, by risk level, and needs triage, because it matches function names without following the data. For PHP: Psalm's taint analysis (`psalm --taint-analysis`, which Psalm 7 runs by default), which follows input to each sink and reports a path as an issue such as `TaintedSql`, `TaintedHtml`, `TaintedShell`, `TaintedInclude`, `TaintedUnserialize`, or `TaintedSSRF` |
+| Dependencies | OSV-Scanner (`osv-scanner scan source -r .`) reads Cargo, npm, Dart, and Gradle lock files, Python requirements files, Conan's `conan.lock`, Composer's `composer.lock`, and Go's `go.mod`, but not Swift packages or vcpkg's `vcpkg.json`, and has an `--offline` mode with a local database. The ecosystems' own audits: `cargo audit` or `cargo deny check advisories`, `npm audit`, `pip-audit -r requirements.txt`, `composer audit`, and `govulncheck ./...`, which reports only the vulnerabilities in code the program can call. cargo-geiger counts the `unsafe` code in a crate's dependencies |
+| Code, many languages | Semgrep (`semgrep scan --config p/default`) supports Rust, Kotlin, Swift, Java, JavaScript, TypeScript, Python, PHP, and Go, with Dart and Lua experimental, and C and C++ analyzed one function at a time, with community rules; it sends usage metrics whenever it pulls rules from its registry, unless you pass `--metrics=off`. CodeQL, through GitHub code scanning, covers C and C++, Go, Java and Kotlin, JavaScript and TypeScript, Python, Rust, Swift (analyzed on macOS only), and GitHub Actions workflows, but not PHP |
+| Code, one language | Bandit (`bandit -r <path>`) for Python. eslint-plugin-security for JavaScript, whose findings need triage because many are false positives. Android Lint's Security checks, such as `SetJavaScriptEnabled`, `AddJavascriptInterface`, `TrustAllX509TrustManager`, `BadHostnameVerifier`, `ExportedService`, `UnsafeIntentLaunch`, and `InsecureBaseConfiguration`. Miri for undefined behavior in `unsafe` Rust. SpotBugs with its Find Security Bugs plugin for Java. For C and C++: the sanitizers in the **Sanitizer builds**, and a fuzzer such as libFuzzer or AFL++ running under them, which turn memory bugs into reports with a stack trace; clang-tidy's `cert-*` checks and the Clang Static Analyzer's `clang-analyzer-security.*` checkers; and Flawfinder (`flawfinder <path>`), which lists calls to risky functions, such as `strcpy` and `system`, by risk level, and needs triage, because it matches function names without following the data. For PHP: Psalm's taint analysis (`psalm --taint-analysis`, which Psalm 7 runs by default), which follows input to each sink and reports a path as an issue such as `TaintedSql`, `TaintedHtml`, `TaintedShell`, `TaintedInclude`, `TaintedUnserialize`, or `TaintedSSRF`. For Go: gosec (`gosec ./...`), whose rules include G101 for hard-coded credentials, G112 for a server without a `ReadHeaderTimeout`, G204 for a command built from a variable, G402 for `InsecureSkipVerify`, and G404 for `math/rand`; and the race detector (`go test -race ./...`), because a data race in Go can corrupt memory |
 | CI workflows | zizmor (`zizmor --offline .`), whose audits include `template-injection`, `dangerous-triggers`, `unpinned-uses`, and `excessive-permissions`. actionlint, whose checks include script injection by untrusted inputs |
 | Mobile builds | MobSF analyzes built APKs and iOS app archives (IPAs), and can run from its Docker image |

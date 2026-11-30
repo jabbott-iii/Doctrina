@@ -23,11 +23,10 @@ Bold names are values from the "Project details" of the adopted rules:
   **Published modules**, **Published rocks**, **Published packages**, or **Published libraries**
   from the language rules (`rust.md`, `kotlin.md`, `java.md`, `android.md`,
   `kotlin-multiplatform.md`, `swift.md`, `flutter.md`, `lua.md`, `python.md`, `typescript.md`,
-  `c.md`, `cpp.md`, and `php.md`), with their **Lint configuration**, **Style and lint
+  `c.md`, `cpp.md`, `php.md`, and `go.md`), with their **Lint configuration**, **Style and lint
   configuration**, or, in `c.md` and `cpp.md`, **Build flags**, and their **Design docs**;
-  **Static analysis** from `php.md`;
-  **Performance budgets** from `lua.md`; and **Test tools** and **Browser support** from
-  `web-front-end.md`;
+  **Static analysis** from `php.md`; **Performance budgets** from `lua.md`; and **Test tools** and
+  **Browser support** from `web-front-end.md`;
 - the **Docs folder** and the **Decision log** from `roadmap-and-docs.md`, where it is adopted.
 
 Where a value doesn't exist because a rule isn't adopted, work from what the repository has, and
@@ -251,4 +250,5 @@ the rest come from each tool's documentation.
 | Lua | luacheck's `max_cyclomatic_complexity` option, off by default, reports warning 561 for a function over the limit |
 | C and C++ | No compiler reports length or complexity. clang-tidy, for the checks the **Build flags** turn on: `readability-function-cognitive-complexity` (threshold 25); `readability-function-size`, whose only limit set by default is `StatementThreshold` (800 statements), while `LineThreshold`, `BranchThreshold`, `ParameterThreshold`, `NestingThreshold`, and `VariableThreshold` stay off until set; and checks for simpler forms such as `readability-else-after-return` and `readability-simplify-boolean-expr`. Lizard (`lizard <path>`) reports each function's cyclomatic complexity, length, and parameter count, and warns by default above a complexity of 15 or a length of 1,000 lines |
 | PHP | PHP itself reports neither. PHP_CodeSniffer's `Generic.Metrics.CyclomaticComplexity` (a warning above 10, an error above 20) and `Generic.Metrics.NestingLevel` (a warning above 5, an error above 10), which a ruleset must add, because the PSR12 standard leaves them out. PHPMD's code size rules, such as `CyclomaticComplexity` (10), `NPathComplexity` (200), `ExcessiveMethodLength` (100 lines), and `ExcessiveParameterList` (10), whose thresholds PHPMD 3 sets with a `maximum` property and reports only when a value exceeds. The PHPStan extension tomasvotruba/cognitive-complexity, with limits of 9 for a function and 40 for a class. Rector's prepared sets for simpler forms, such as `earlyReturn`, `codeQuality`, and `deadCode` in `withPreparedSets()`, whose changes need the same review as a person's |
+| Go | The compiler reports neither. golangci-lint's complexity linters, none of them in its `standard` set, with these default thresholds: `cyclop` (10), `gocyclo` and `gocognit` (30), `funlen` (60 lines or 40 statements), `nestif` (5), and `maintidx` (a maintainability index under 20). `gofmt -s` for simpler composite literals, slice expressions, and `range` clauses. `go fix ./...` (Go 1.26 and later), whose modernizers rewrite code to use newer features, such as `min`, `max`, and `range` over an integer; review its diff as you would a person's |
 | Any language | Duplicated code: jscpd (`npx jscpd <path>`) and PMD's CPD (`pmd cpd --minimum-tokens 100 --dir <path>`), which both cover every language in this table |
