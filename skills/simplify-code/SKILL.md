@@ -23,8 +23,9 @@ Bold names are values from the "Project details" of the adopted rules:
   **Published modules**, **Published rocks**, **Published packages**, or **Published libraries**
   from the language rules (`rust.md`, `kotlin.md`, `java.md`, `android.md`,
   `kotlin-multiplatform.md`, `swift.md`, `flutter.md`, `lua.md`, `python.md`, `typescript.md`,
-  `c.md`, and `cpp.md`), with their **Lint configuration**, **Style and lint configuration**, or,
-  in `c.md` and `cpp.md`, **Build flags**, and their **Design docs**;
+  `c.md`, `cpp.md`, and `php.md`), with their **Lint configuration**, **Style and lint
+  configuration**, or, in `c.md` and `cpp.md`, **Build flags**, and their **Design docs**;
+  **Static analysis** from `php.md`;
   **Performance budgets** from `lua.md`; and **Test tools** and **Browser support** from
   `web-front-end.md`;
 - the **Docs folder** and the **Decision log** from `roadmap-and-docs.md`, where it is adopted.
@@ -83,8 +84,8 @@ Before you change anything, record what you will compare against later:
 
 - the result of each of the **Check commands** (or the **Test tools**) and the **Done checks**;
 - the findings of the length and complexity lints at the project's own thresholds, from the
-  **Lint configuration**, the **Style and lint configuration**, or the **Build flags**, for each
-  function in scope;
+  **Lint configuration**, the **Style and lint configuration**, the **Build flags**, or the
+  **Static analysis**, for each function in scope;
 - test coverage of the code in scope, where the project measures it;
 - and, for code under a performance budget, a benchmark, run several times so you know its noise.
 
@@ -115,7 +116,7 @@ keeping every behavior while you use it:
 | --- | --- | --- |
 | Deep nesting | Guard clauses that return early, so the main path runs at the left margin | Keep each check, its order, and what each early return returns or raises |
 | A long function that does several things | Smaller functions, each named for one step | Move code without reordering it; extract only steps that deserve a name of their own |
-| A long `if`/`else` chain or `switch` that maps data to data | A lookup table or map | Keep the default case, and the same result for every key, including unexpected ones |
+| A long `if`/`else` chain or `switch` that maps data to data | A lookup table or map, or a `match` expression in PHP | Keep the default case, and the same result for every key, including unexpected ones. PHP's `match` compares with `===` where `switch` compares with `==`, and throws `UnhandledMatchError` for a value no arm matches, where a `switch` without a `default` does nothing, so check every value each case can receive |
 | A complicated condition | A variable or function whose name says what the condition means | Keep the order of short-circuit operators where one part guards the next (`user != null && user.isAdmin`) or has a side effect |
 | A Boolean flag parameter | Two functions, or an enumeration | Keep every caller's behavior, and the default |
 | A long parameter list | A parameter object or an options table | Keep every default and every validation |
@@ -249,4 +250,5 @@ the rest come from each tool's documentation.
 | Python | Ruff: `C901` (McCabe complexity over `max-complexity`, default 10), `PLR0911`, `PLR0912`, `PLR0913`, and `PLR0915` (too many returns, branches, arguments, and statements), none of them on by default; of the flake8-simplify `SIM` rules, `SIM102` (collapsible `if`) is on by default |
 | Lua | luacheck's `max_cyclomatic_complexity` option, off by default, reports warning 561 for a function over the limit |
 | C and C++ | No compiler reports length or complexity. clang-tidy, for the checks the **Build flags** turn on: `readability-function-cognitive-complexity` (threshold 25); `readability-function-size`, whose only limit set by default is `StatementThreshold` (800 statements), while `LineThreshold`, `BranchThreshold`, `ParameterThreshold`, `NestingThreshold`, and `VariableThreshold` stay off until set; and checks for simpler forms such as `readability-else-after-return` and `readability-simplify-boolean-expr`. Lizard (`lizard <path>`) reports each function's cyclomatic complexity, length, and parameter count, and warns by default above a complexity of 15 or a length of 1,000 lines |
+| PHP | PHP itself reports neither. PHP_CodeSniffer's `Generic.Metrics.CyclomaticComplexity` (a warning above 10, an error above 20) and `Generic.Metrics.NestingLevel` (a warning above 5, an error above 10), which a ruleset must add, because the PSR12 standard leaves them out. PHPMD's code size rules, such as `CyclomaticComplexity` (10), `NPathComplexity` (200), `ExcessiveMethodLength` (100 lines), and `ExcessiveParameterList` (10), whose thresholds PHPMD 3 sets with a `maximum` property and reports only when a value exceeds. The PHPStan extension tomasvotruba/cognitive-complexity, with limits of 9 for a function and 40 for a class. Rector's prepared sets for simpler forms, such as `earlyReturn`, `codeQuality`, and `deadCode` in `withPreparedSets()`, whose changes need the same review as a person's |
 | Any language | Duplicated code: jscpd (`npx jscpd <path>`) and PMD's CPD (`pmd cpd --minimum-tokens 100 --dir <path>`), which both cover every language in this table |

@@ -25,13 +25,13 @@ Bold names are values from the "Project details" of the adopted rules:
 - **Where text lives**, **Project name**, and **Names to spell exactly** from `writing.md`;
 - **Git access**, **Done checks**, **Never commit**, and **Scopes** from `commits.md`;
 - **Languages** from `android.md`, `swift.md`, `web-front-end.md`, `kotlin.md`, `java.md`,
-  `rust.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, and `cpp.md`, **Localization** from
-  `flutter.md`, and **Resources** from `kotlin-multiplatform.md`, which say which languages the app
-  ships, where its strings live, and who reviews translations;
+  `rust.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, `cpp.md`, and `php.md`,
+  **Localization** from `flutter.md`, and **Resources** from `kotlin-multiplatform.md`, which say
+  which languages the app ships, where its strings live, and who reviews translations;
 - **Check commands**, **Dependency policy**, **Design system**, and **Test layout** from the
   language rules (`android.md`, `kotlin-multiplatform.md`, `swift.md`, `flutter.md`, `kotlin.md`,
-  `java.md`, `rust.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, and `cpp.md`), and
-  **Build and dependencies**, **Design tokens**, and **Test tools** from `web-front-end.md`;
+  `java.md`, `rust.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, `cpp.md`, and `php.md`),
+  and **Build and dependencies**, **Design tokens**, and **Test tools** from `web-front-end.md`;
 - the **Docs folder** from `roadmap-and-docs.md`, where it is adopted.
 
 Where a value doesn't exist, because a rule isn't adopted or its value still reads
@@ -170,6 +170,9 @@ you will translate, in what order, and make a task list whose last item is "Veri
    | Java Virtual Machine (JVM): Kotlin and Java | `.properties` resource bundles, such as `messages_es.properties` | ICU4J `plural` messages; the JDK's own classes can't express CLDR's rules | the app's tests |
    | gettext (C, C++, Python, PHP, and others) | `.po` files, compiled to `.mo` | `msgstr[0]`, `msgstr[1]`, and so on, picked by the `Plural-Forms` header | `msgfmt --check` |
    | Qt (C++) | Qt Linguist's translation (`.ts`) files, compiled to `.qm` by `lrelease` | `tr("%n file(s)", nullptr, n)`, a `numerus` message whose translation holds one `<numerusform>` for each plural form | `lrelease`, and the app's tests |
+   | Symfony (PHP) | XML Localization Interchange File Format (XLIFF) or YAML files in `translations/`, with `+intl-icu` in the name for ICU messages, such as `messages+intl-icu.fr.xlf` | ICU `plural` messages | `bin/console lint:xliff` and `lint:yaml` for the syntax, `lint:translations` for the messages, and `debug:translation`, which lists missing and unused messages |
+   | Laravel (PHP) | `lang/<locale>/*.php` arrays and `lang/<locale>.json` files | `trans_choice()`, with the forms separated by `\|` and optional ranges such as `{0}` and `[2,*]` | the app's tests |
+   | WordPress (PHP) | gettext `.po` and `.mo` files, and from WordPress 6.5 `.l10n.php` files, which it loads in place of a matching `.mo` | `_n()`, with gettext's `Plural-Forms` | `msgfmt --check`, and WP-CLI's `wp i18n make-pot` to extract the strings and `wp i18n make-php` to build the `.l10n.php` files |
    | Mozilla's Fluent | `.ftl` files | selectors on CLDR's plural categories | the Fluent parser |
    | Lua, and apps with a system of their own | a table or file for each language | often nothing yet: add plural selection from CLDR's rules | the app's tests |
 
@@ -306,9 +309,10 @@ string:
    describes: Android's locale config (`generateLocaleConfig`), the Xcode project's
    **Localizations** list, Flutter's `supportedLocales` and the Xcode project for its iOS app, the
    web library's list of locales, gettext's `po/LINGUAS` file, which Meson's `i18n` module reads,
-   or the `I18N_TRANSLATED_LANGUAGES` that a Qt app passes to `qt_standard_project_setup` (Qt 6.7
-   and later), from which `qt_add_translations` finds the `.ts` files. Add each pack and its
-   registration in the same change.
+   the `I18N_TRANSLATED_LANGUAGES` that a Qt app passes to `qt_standard_project_setup` (Qt 6.7
+   and later), from which `qt_add_translations` finds the `.ts` files, or Symfony's
+   `framework.enabled_locales`, where an empty list, the default, enables every locale. Add each
+   pack and its registration in the same change.
 2. **Check the fallback:** which pack a user in each nearby locale gets, such as a user in `es-MX`
    with an `es` pack, or in `pt-PT` with only a `pt-BR` pack, and whether a string missing from a
    pack shows in the source language in the middle of a translated screen.
@@ -378,8 +382,14 @@ Run these checks on each language, and fix what fails before you start the next:
 
    Qt also has its own scheme: its documentation on plural rules gives a table of the forms each
    language takes. Give each `numerus` message one `<numerusform>` for each form that table lists.
+
+   So does Laravel: `trans_choice()` picks a form by the rules in its `MessageSelector` class,
+   matched on the exact locale code, and for a code that class doesn't list, it always picks the
+   first form. Check that each language's code is there, and give each message as many forms as
+   its rule picks from.
 5. **The messages compile** with the app's own generator or compiler, where it has one, such as
-   `flutter gen-l10n` or Qt's `lrelease`. Read every error and warning it prints.
+   `flutter gen-l10n`, Qt's `lrelease`, or Symfony's `lint:translations`. Read every error and
+   warning it prints.
 6. **Each string is in its script:** Chinese characters, Devanagari, Arabic, or Bengali for those
    languages, checked with a pattern such as `/\p{Script=Arabic}/u` in JavaScript. This catches a
    string left in the source language or pasted in from the wrong one. A translation identical to

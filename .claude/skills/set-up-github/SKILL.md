@@ -38,15 +38,16 @@ Bold names are values from the "Project details" of the adopted rules:
   **Changes that travel together**, and **Breaking changes** from `commits.md`;
 - **Toolchain**, **Check commands**, **Dependency policy**, and **Test layout** from the language
   rules (`rust.md`, `kotlin.md`, `java.md`, `android.md`, `kotlin-multiplatform.md`, `swift.md`,
-  `flutter.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, and `cpp.md`), with
+  `flutter.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, `cpp.md`, and `php.md`), with
   **Lua version** in place of **Toolchain** in `lua.md`, the **Python versions** and
-  **Project tool** in its place in `python.md`, and the **Runtimes** and **Package manager**
-  beside it in `typescript.md`; **Untrusted input** from `rust.md`, `kotlin.md`, `java.md`,
-  `lua.md`, `python.md`, `typescript.md`, `c.md`, and `cpp.md`; **Sanitizer builds** from `c.md`
-  and `cpp.md`; **Release** from the mobile rules; **Platforms** and **Code generation** from
-  `flutter.md`; **Targets** from `kotlin-multiplatform.md`; **C boundary** from `lua.md`;
-  **Native code** from `java.md`, `python.md`, and `typescript.md`; and **Build and dependencies**,
-  **Browser support**, and **Test tools** from `web-front-end.md`;
+  **Project tool** in its place in `python.md`, the **PHP versions** in its place in `php.md`,
+  and the **Runtimes** and **Package manager** beside it in `typescript.md`; **Untrusted input**
+  from `rust.md`, `kotlin.md`, `java.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`,
+  `cpp.md`, and `php.md`; **Sanitizer builds** from `c.md` and `cpp.md`; **Release** from the
+  mobile rules; **Platforms** and **Code generation** from `flutter.md`; **Targets** from
+  `kotlin-multiplatform.md`; **C boundary** from `lua.md`; **Native code** from `java.md`,
+  `python.md`, `typescript.md`, and `php.md`; and **Build and dependencies**, **Browser support**,
+  and **Test tools** from `web-front-end.md`;
 - **Check commands**, **Assessment**, and **Errata** from `teaching-materials.md`;
 - the **Update map** and **Agent guide** from `roadmap-and-docs.md`, where it is adopted.
 
@@ -111,6 +112,7 @@ These hold for the whole run, and override anything a later step seems to allow:
    | `Gemfile` | `web-front-end.md`, for a Jekyll site | `ruby` | `bundler` |
    | `pyproject.toml`, `requirements.txt`, or `.py` files | `python.md`, or `teaching-materials.md` for a notebook environment | `python`. C and C++ extensions in the **Native code** are `c-cpp` | `pip`, which also covers Pipenv, pip-compile, and Poetry, or `uv` for a `uv.lock` |
    | `.c`, `.cpp`, `.h`, and other C and C++ files, usually beside a `CMakeLists.txt`, `meson.build`, `MODULE.bazel`, or `Makefile` | `c.md`, and `cpp.md` for the C++ code | `c-cpp` | `vcpkg` for a `vcpkg.json`, whose `builtin-baseline` it updates, and `bazel` for Bazel 7 to 9, both for version updates only, not security updates. None for Conan, which Dependabot doesn't list |
+   | `composer.json`, or `.php` files | `php.md` | none: CodeQL doesn't analyze PHP. A PHP extension written in C, in the **Native code**, is `c-cpp` | `composer`, which reads `composer.json` and `composer.lock` |
    | `.github/workflows/*.yml` | none | `actions` | `github-actions`, with `directory: "/"` |
    | `Dockerfile` | none | none | `docker` |
    | `.gitmodules` | none | none | `gitsubmodule` |
@@ -208,6 +210,7 @@ Take the patterns from these sources, in this order:
 | `python.md` | `__pycache__/`, `.venv/`, the tool caches (`.pytest_cache/`, `.mypy_cache/`, and `.ruff_cache/`), coverage data (`.coverage` and `htmlcov/`), `.tox/` and `.nox/`, and build output (`build/`, `dist/`, and `*.egg-info/`) | the lock file the **Project tool** writes, such as `uv.lock`, `poetry.lock`, or `pylock.toml`, and `.python-version` |
 | `typescript.md` | `node_modules/`, the build output the **Toolchain** writes, such as `dist/`, TypeScript's `*.tsbuildinfo` files, test coverage in `coverage/`, and `.eslintcache` | the lock file the **Package manager** writes, such as `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, or `bun.lock`; `.nvmrc` or `.node-version`; and `.npmrc` only when it holds no token |
 | `c.md` and `cpp.md` | the build folders that the **Check commands** and **Sanitizer builds** create outside the source, such as `/build/` (`cmake -B build`, `meson setup build`); `CMakeUserPresets.json`, which CMake's documentation says not to commit; the `vcpkg_installed/` folder that `vcpkg install` creates beside `vcpkg.json`; a `compile_commands.json` linked into the root for an editor; and the files libFuzzer writes for each problem it finds, such as `crash-*`, `leak-*`, and `timeout-*`, in the folder where a fuzz target runs | `CMakePresets.json`; `vcpkg.json`, whose `builtin-baseline` pins the versions, and `vcpkg-configuration.json`; `conanfile.txt` or `conanfile.py`, and `conan.lock`; `.clang-format` and `.clang-tidy`; and the fuzz corpora and crash inputs that the **Test layout** keeps as tests |
+| `php.md` | `/vendor/`, which Composer's documentation says not to commit; the tool caches, such as `.php-cs-fixer.cache`, the folder that PHPUnit's `cacheDirectory` names, often `.phpunit.cache/`, or, where none is named, the `.phpunit.result.cache` that PHPUnit writes beside its configuration; coverage reports; and, where the project keeps a shared `.dist` file beside it, each tool's local override: `phpunit.xml`, `phpstan.neon`, `.php-cs-fixer.php`, and `phpcs.xml` or `.phpcs.xml`. A Symfony app commits `.env` and `.env.<environment>`, which hold defaults, and ignores `.env.local`, `.env.*.local`, and the `.env.local.php` it can generate, which hold each machine's values and secrets, so replace the `.env` lines of the "Every repository" row there | `composer.json` and `composer.lock`; the shared configuration, such as `phpunit.xml.dist` or `phpunit.dist.xml`, `phpstan.neon.dist` and its baseline, `.php-cs-fixer.dist.php`, `phpcs.xml.dist`, `psalm.xml`, and `rector.php`; and `.php-version` |
 | `web-front-end.md` | `node_modules/`, and the built site, such as `_site/`, `.jekyll-cache/`, or `dist/`, as **Build and dependencies** says | the lock files: `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, and `Gemfile.lock` |
 | `teaching-materials.md` | LaTeX's build files, `.ipynb_checkpoints/`, `__pycache__/`, `.venv/`, the built book (`_build/`), and nbgrader's `gradebook.db`, which holds student records | the sources, and PDFs only where the rule says to commit them |
 | Every repository | `.env` and `.env.*` with the exception `!.env.example`, and Claude Code's personal files, `.claude/settings.local.json` and `CLAUDE.local.md` | `.claude/settings.json`, `.claude/rules/`, `.claude/skills/`, `CLAUDE.md`, `AGENTS.md`, and `.github/` |
