@@ -46,6 +46,14 @@ has no details of its own: it uses the values of the rules it relies on.
   public APIs, tests, lints, and dependencies. Its documentation section covers doc comments and
   crate docs for docs.rs, a tested README for each crate on crates.io, and the docs.rs and crates.io
   metadata. It relies on `writing.md` for doc comments and error messages, so adopt both.
+- [`rules/c.md`](rules/c.md): how to write C as a senior engineer, covering what each standard from
+  C99 to C23 adds and which compilers support it, type design, memory ownership and cleanup,
+  strings and buffers, undefined behavior and integer traps, errors and `errno`, files, processes,
+  and signals, threads, text for users and its translations through gettext, hostile input and
+  fuzzing, portability and freestanding code, headers and application binary interface (ABI)
+  compatibility, header comments and library READMEs, tests under the sanitizers, warnings and
+  hardening flags, and builds. It relies on `writing.md` for comments and error messages, so adopt
+  both.
 - [`rules/kotlin.md`](rules/kotlin.md): how to write Kotlin as a senior engineer, covering type
   design, null safety, errors, coroutines and Flow, text for users and its translations, hostile
   input, Java and platform interop, binary compatibility, KDoc and Dokka docs, module READMEs,
