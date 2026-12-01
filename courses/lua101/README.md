@@ -1,4 +1,4 @@
-# LUA101: Lua from Front to Back
+# LUA101: Lua 5.4 Full Course
 
 Lua runs inside other programs, from Neovim plugins to Pandoc filters. This course teaches
 Lua 5.4 to programmers who already know one language. You start by running a script. Then you

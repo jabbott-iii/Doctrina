@@ -34,7 +34,7 @@ The instructor changed these on 2026-11-25, for a self-paced edition:
 
 ## 1. The course
 
-**LUA101: Lua from Front to Back**
+**LUA101: Lua 5.4 Full Course**
 
 Lua is a small, fast scripting language built to be embedded in other programs. It runs game
 logic, editor plugins in Neovim, scripts inside Redis, filters in Pandoc, and web handlers in
