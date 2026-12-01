@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 6 exercises with answers: choose between errors and nil
+  results, catch errors, write and load modules, and test failures with busted."
+---
+
 # Module 6 practice
 
 These exercises practice the [Module 6 reading](index.md). They aren't graded. Answer each one

@@ -1,3 +1,8 @@
+---
+description: "Objects in Lua without a class keyword: methods and the colon, classes through
+  __index, inheritance, composition, private state in closures, and their costs."
+---
+
 # Module 8: Objects and classes
 
 **Objectives:** LO-8.1, LO-8.2, LO-8.3\

@@ -1,3 +1,8 @@
+---
+description: "An ungraded self-test on all of LUA101, weighted toward Modules 8–14, that mixes
+  question types so you practice choosing a method. Answers follow each question."
+---
+
 # Self-test 2: All Modules
 
 **Objectives:** LO-3.3, LO-4.4, LO-5.1, LO-7.3, LO-8.1–8.3, LO-9.1–9.3, LO-10.2, LO-10.3,

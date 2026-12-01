@@ -1,3 +1,8 @@
+---
+description: "The conventions that PE101's readings, labs, and self-tests share: how prompts,
+  requests, and responses appear, money and token units, and its symbols."
+---
+
 # Notation and conventions
 
 This page lists the conventions that the course's readings, labs, and self-tests share. The course

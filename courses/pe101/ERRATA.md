@@ -1,3 +1,8 @@
+---
+description: "Corrections to published PE101 material, newest first, grouped by edition, with the
+  date, the file, and what changed in each one."
+---
+
 # Errata
 
 Corrections to published PE101 material, newest first, grouped by the edition they correct, which

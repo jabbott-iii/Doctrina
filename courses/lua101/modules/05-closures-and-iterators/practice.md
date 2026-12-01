@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 5 exercises with answers: trace closures and the variables they
+  share, write higher-order functions and memoization, and write iterators."
+---
+
 # Module 5 practice
 
 These exercises practice the [Module 5 reading](index.md). They aren't graded. Answer each one

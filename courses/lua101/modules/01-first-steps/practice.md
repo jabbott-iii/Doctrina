@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 1 exercises with answers: predict the type and value of Lua
+  expressions, apply truthiness, find a missing local, and read errors."
+---
+
 # Module 1 practice
 
 These exercises practice retrieving what the [Module 1 reading](index.md) explained. They aren't

@@ -1,8 +1,11 @@
 # ---
 # jupyter:
+#   description: Predict which metamethod each operation calls, give a vector type its
+#     operators, give tables defaults, build a deep read-only view, and test weak tables.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

@@ -1,3 +1,8 @@
+---
+description: "Ungraded PE101 Module 12 exercises with answers: trace an agent's evidence and
+  decisions, write checkable tasks, and catch diffs that edit a test's expectation."
+---
+
 # Module 12 practice
 
 These exercises practice retrieving what the [Module 12 reading](index.md) explained. They aren't

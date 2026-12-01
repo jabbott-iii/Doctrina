@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: 'Build a tiny language model from scratch: train a byte-pair encoding
+#     tokenizer, count tokens in prose, code, and numbers, and sample from a trigram
+#     model.'
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

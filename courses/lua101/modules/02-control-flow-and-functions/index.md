@@ -1,3 +1,8 @@
+---
+description: "Conditions, four kinds of loop, and functions in Lua: multiple results and how calls
+  adjust them, varargs, recursion, proper tail calls, and named options."
+---
+
 # Module 2: Control flow and functions
 
 **Objectives:** LO-2.1, LO-2.2, LO-2.3, LO-2.4\

@@ -1,3 +1,8 @@
+---
+description: "Give a model room to reason and keep the result checkable: thinking and effort levels,
+  tagged explanations, chains of requests, and how errors compound."
+---
+
 # Module 6: Reasoning and chains
 
 **Objectives:** LO-6.1, LO-6.2, LO-6.3\

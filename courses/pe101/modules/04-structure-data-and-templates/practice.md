@@ -1,3 +1,8 @@
+---
+description: "Ungraded PE101 Module 4 exercises with hints and answers: lay out a tagged prompt,
+  escape values by hand, and turn a diff of prompt versions into a test."
+---
+
 # Module 4 practice
 
 These exercises practice retrieving what the [Module 4 reading](index.md) explained, after you

@@ -1,3 +1,8 @@
+---
+description: "PE101's rubric for scoring a prompt out of 10 on five criteria, for a first draft, a
+  revision, or a coding-agent task, with the evidence each score needs."
+---
+
 # Prompt rubric
 
 Use this rubric for a first draft, a revision, or a coding-agent task. Score each criterion

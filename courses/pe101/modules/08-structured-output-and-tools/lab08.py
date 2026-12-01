@@ -1,8 +1,11 @@
 # ---
 # jupyter:
+#   description: Validate dispatch records against a JSON Schema, write three tool definitions
+#     that say when to use each tool, and build the tool-use loop and its stops.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

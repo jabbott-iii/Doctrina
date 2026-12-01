@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: Predict what closures return, write reduce and a compose of any number
+#     of functions, memoize a recursive function and count its calls, and write two
+#     iterators.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

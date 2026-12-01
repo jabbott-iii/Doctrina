@@ -1,7 +1,11 @@
 # ---
 # jupyter:
+#   description: 'Seven Lua problems for after Module 2, checked by test cells: exact
+#     division, Collatz sequences, varargs, digit sums, repeated calls, and prices with
+#     options.'
 #   jupytext:
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

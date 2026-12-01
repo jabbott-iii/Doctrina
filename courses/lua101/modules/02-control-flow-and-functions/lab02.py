@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: Predict how often loops run and how many values calls return, write
+#     a variadic function, find the stack's limit and avoid it with a tail call, and
+#     fix defaults.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

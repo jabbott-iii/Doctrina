@@ -1,3 +1,8 @@
+---
+description: "How a language model turns a prompt into text: tokens, next-token probabilities,
+  temperature and top-p sampling, why answers vary, and the context window."
+---
+
 # Module 1: How language models produce text
 
 **Objectives:** LO-1.1, LO-1.2, LO-1.3\

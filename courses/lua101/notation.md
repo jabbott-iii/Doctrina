@@ -1,3 +1,8 @@
+---
+description: "The conventions that LUA101's readings, labs, and exams share: code font for Lua code,
+  names, and values, and the math symbols the course uses, such as O(n)."
+---
+
 # Notation and conventions
 
 This page lists the conventions the course's readings, labs, and exams share. Each symbol's LaTeX

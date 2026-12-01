@@ -1,3 +1,8 @@
+---
+description: "How a Lua function reports failure, with error or with nil and a message, and how
+  callers catch it; modules and how require finds them; and testing with busted."
+---
+
 # Module 6: Errors, modules, and tests
 
 **Objectives:** LO-6.1, LO-6.2, LO-6.3\

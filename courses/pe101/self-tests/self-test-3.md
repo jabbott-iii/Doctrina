@@ -1,3 +1,8 @@
+---
+description: "An ungraded self-test on all of PE101, weighted toward the systems and agents of
+  Modules 9–13, that takes about two hours, with answers for each point."
+---
+
 # Self-test 3: Systems and agents
 
 

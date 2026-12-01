@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 10 exercises with answers: read and write files safely, run
+  commands and handle dates, and parse and write data formats."
+---
+
 # Module 10 practice
 
 These exercises practice the [Module 10 reading](index.md). They aren't graded. Answer each one

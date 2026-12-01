@@ -1,3 +1,8 @@
+---
+description: "Ungraded PE101 Module 13 exercises with answers: decide where each instruction
+  belongs, choose a skill or a subagent, and test a deny-only hook."
+---
+
 # Module 13 practice
 
 These exercises practice retrieving what the [Module 13 reading](index.md) explained. They aren't

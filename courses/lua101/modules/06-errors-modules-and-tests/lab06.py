@@ -1,8 +1,11 @@
 # ---
 # jupyter:
+#   description: Sort the standard library's failures into errors and nil results, classify
+#     any failure, turn a script of globals into a module, and test it with busted.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

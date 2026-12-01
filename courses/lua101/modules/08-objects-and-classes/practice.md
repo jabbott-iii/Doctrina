@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 8 exercises with answers: trace method calls through a
+  subclass, write classes, and choose among inheritance, composition, and closures."
+---
+
 # Module 8 practice
 
 These exercises practice the [Module 8 reading](index.md). They aren't graded. Answer each one

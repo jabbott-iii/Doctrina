@@ -1,3 +1,8 @@
+---
+description: "Set up the tools LUA101 needs: a Python environment that runs the lab notebooks, and a
+  standalone Lua 5.4 interpreter with LuaRocks for scripts and projects."
+---
+
 # Setting up your environment
 
 You need two things for this course: a Python environment that runs the lab notebooks, and a

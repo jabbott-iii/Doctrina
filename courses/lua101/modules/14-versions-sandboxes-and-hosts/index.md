@@ -1,3 +1,8 @@
+---
+description: "Lua beyond the standalone interpreter: Lua 5.1, LuaJIT, and Lua 5.5, detecting
+  features, sandboxing untrusted code and its limits, and writing code for a host."
+---
+
 # Module 14: Versions, sandboxes, and hosts
 
 **Objectives:** LO-14.1, LO-14.2, LO-14.3\

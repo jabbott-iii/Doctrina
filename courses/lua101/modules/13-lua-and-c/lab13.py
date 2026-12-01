@@ -1,8 +1,11 @@
 # ---
 # jupyter:
+#   description: Predict how C API calls change the stack, write a C module with checked
+#     functions, embed Lua in a C program that survives script errors, and write userdata.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

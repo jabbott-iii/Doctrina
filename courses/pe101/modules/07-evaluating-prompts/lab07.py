@@ -1,8 +1,11 @@
 # ---
 # jupyter:
+#   description: 'Evaluate two versions of a dispatcher prompt on 40 hand-written cases:
+#     split them, grade responses, check a model grader against people, and compare.'
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

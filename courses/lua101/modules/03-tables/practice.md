@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 3 exercises with answers: build and walk Lua tables, predict
+  the length operator, trace references, and build stacks, queues, and sets."
+---
+
 # Module 3 practice
 
 These exercises practice the [Module 3 reading](index.md). They aren't graded. Answer each one

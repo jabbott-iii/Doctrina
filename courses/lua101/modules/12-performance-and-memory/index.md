@@ -1,3 +1,8 @@
+---
+description: "Find what makes Lua code slow: time code and count memory reliably, learn how tables
+  and strings are stored, and speed up a hot path by measuring each change."
+---
+
 # Module 12: Performance and memory
 
 **Objectives:** LO-12.1, LO-12.2, LO-12.3\

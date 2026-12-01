@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: Write one module for Lua 5.1, LuaJIT, 5.4, and 5.5, build a sandbox
+#     and attack it, see what no Lua sandbox can stop, and test a Neovim plugin with
+#     a stand-in.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

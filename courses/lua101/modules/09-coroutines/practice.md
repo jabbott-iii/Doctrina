@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 9 exercises with answers: follow values through resume and
+  yield, write generators and pipeline stages, and schedule cooperative tasks."
+---
+
 # Module 9 practice
 
 These exercises practice the [Module 9 reading](index.md). They aren't graded. Answer each one

@@ -1,3 +1,8 @@
+---
+description: "Write iter, a Lua module of lazy iterators that combine into pipelines, and the busted
+  tests that show it works: LUA101's first project outside a notebook."
+---
+
 # PA3: An iterator library
 
 **Objectives:** LO-5.2, LO-5.3, LO-6.1, LO-6.2, LO-6.3, and, revisited, LO-3.1 and LO-4.2\

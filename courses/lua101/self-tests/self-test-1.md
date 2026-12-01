@@ -1,3 +1,8 @@
+---
+description: "An ungraded, 75-minute self-test of 14 questions on LUA101 Modules 1–7 that mixes
+  topics, so you practice choosing a method. Answers follow each question."
+---
+
 # Self-test 1: Modules 1–7
 
 **Objectives:** LO-1.1–1.4, LO-2.1–2.3, LO-3.1–3.3, LO-4.2, LO-4.3, LO-5.1, LO-6.1, LO-7.1,

@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: Build Messages API requests as Python dictionaries, price them, plan
+#     a workload's cost, keep a chat's history within budget, and handle every stop
+#     reason.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

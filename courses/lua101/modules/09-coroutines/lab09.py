@@ -1,8 +1,11 @@
 # ---
 # jupyter:
+#   description: Trace values through resume and yield, write a recursive permutation
+#     generator, extend a pipeline and a scheduler, and watch a task that never yields.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

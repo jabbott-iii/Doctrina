@@ -1,3 +1,8 @@
+---
+description: "Turn model answers into data: JSON Schemas and three layers of checks, structured
+  outputs and retries, tool definitions, the tool-use loop, and failing tools."
+---
+
 # Module 8: Structured output and tools
 
 **Objectives:** LO-8.1, LO-8.2, LO-8.3\

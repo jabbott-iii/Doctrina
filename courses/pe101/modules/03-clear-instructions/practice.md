@@ -1,3 +1,8 @@
+---
+description: "Ungraded PE101 Module 3 exercises with hints and answers: rewrite vague prompts, place
+  text in the system prompt or the user turn, and catch format errors."
+---
+
 # Module 3 practice
 
 These exercises practice retrieving what the [Module 3 reading](index.md) explained, after you

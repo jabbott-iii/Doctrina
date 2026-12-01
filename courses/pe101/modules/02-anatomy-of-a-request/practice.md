@@ -1,3 +1,8 @@
+---
+description: "Ungraded PE101 Module 2 exercises with answers: price requests with cache reads, check
+  whether a workload fits the context window, and cost a conversation."
+---
+
 # Module 2 practice
 
 These exercises practice retrieving what the [Module 2 reading](index.md) explained. They aren't

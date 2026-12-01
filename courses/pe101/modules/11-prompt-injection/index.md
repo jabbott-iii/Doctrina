@@ -1,3 +1,8 @@
+---
+description: "Prompt injection, when text that arrived as data is followed as an instruction, and
+  three defenses: least privilege, marked untrusted text, and human approval."
+---
+
 # Module 11: Prompt injection
 
 **Objectives:** LO-11.1, LO-11.2, LO-11.3\

@@ -1,3 +1,8 @@
+---
+description: "Closures in Lua: functions that keep their creator's locals, private counters and
+  caches, higher-order functions, memoization, and iterators for the for loop."
+---
+
 # Module 5: Closures and iterators
 
 **Objectives:** LO-5.1, LO-5.2, LO-5.3\

@@ -1,3 +1,8 @@
+---
+description: "Write clear prompts: state everything the task needs, give the reason behind each
+  rule, split the system prompt from the user turn, and specify the format."
+---
+
 # Module 3: Clear instructions
 
 **Objectives:** LO-3.1, LO-3.2, LO-3.3\

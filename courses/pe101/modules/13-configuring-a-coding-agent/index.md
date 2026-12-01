@@ -1,3 +1,8 @@
+---
+description: "Configure Claude Code for a repository: CLAUDE.md instructions, rules scoped to paths,
+  skills, subagents, permission rules, hooks, and what each can enforce."
+---
+
 # Module 13: Configuring a coding agent
 
 **Objectives:** LO-13.1, LO-13.2, LO-13.3\

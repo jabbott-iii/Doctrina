@@ -1,3 +1,8 @@
+---
+description: "Structure prompts with XML tags, put documents before instructions, escape data at the
+  boundary, fill each template field once, and version prompt files."
+---
+
 # Module 4: Structure, data, and templates
 
 **Objectives:** LO-4.1, LO-4.2, LO-4.3\

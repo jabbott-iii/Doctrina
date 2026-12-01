@@ -1,3 +1,8 @@
+---
+description: "The Lua community's tools: rockspecs and project trees with LuaRocks, lint with
+  luacheck, formatting with StyLua, types with LuaCATS, and coverage with LuaCov."
+---
+
 # Module 11: Packages and tooling
 
 **Objectives:** LO-11.1, LO-11.2, LO-11.3, LO-11.4\

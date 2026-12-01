@@ -1,3 +1,8 @@
+---
+description: "Ungraded PE101 Module 8 exercises with answers: find records that fail or mislead,
+  design a read-only tool, answer a failed tool call, and count attempts."
+---
+
 # Module 8 practice
 
 These exercises practice retrieving what the [Module 8 reading](index.md) explained. They aren't

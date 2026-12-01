@@ -1,8 +1,11 @@
 # ---
 # jupyter:
+#   description: Run Lua in notebook cells and from a script, read the errors it reports,
+#     predict the values of 20 expressions, and fix the bugs that a missing local causes.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

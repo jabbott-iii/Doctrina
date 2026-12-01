@@ -1,3 +1,8 @@
+---
+description: "Ungraded PE101 Module 1 exercises with answers: apply tokenizer merges, compute
+  next-token probabilities, and reason about temperature, top-p, and context."
+---
+
 # Module 1 practice
 
 These exercises practice retrieving what the [Module 1 reading](index.md) explained. They aren't

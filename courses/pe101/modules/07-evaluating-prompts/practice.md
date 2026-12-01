@@ -1,3 +1,8 @@
+---
+description: "Ungraded PE101 Module 7 exercises with answers: write pass criteria, compute kappa,
+  read a paired difference, and choose a prompt version on a held-out set."
+---
+
 # Module 7 practice
 
 These exercises practice retrieving what the [Module 7 reading](index.md) explained. They aren't

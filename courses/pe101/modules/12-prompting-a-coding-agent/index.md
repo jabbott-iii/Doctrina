@@ -1,3 +1,8 @@
+---
+description: "Direct a coding agent such as Claude Code: where each decision's context comes from,
+  tasks it can check, a check for it to run, and reviewing its diff."
+---
+
 # Module 12: Prompting a coding agent
 
 **Objectives:** LO-12.1, LO-12.2, LO-12.3\

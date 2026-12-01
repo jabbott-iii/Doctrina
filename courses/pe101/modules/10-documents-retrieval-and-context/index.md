@@ -1,3 +1,8 @@
+---
+description: "Answer from documents: put them first, ground answers in quotations that code checks,
+  retrieve sections with BM25, measure recall, and cache the stable prefix."
+---
+
 # Module 10: Documents, retrieval, and context
 
 **Objectives:** LO-10.1, LO-10.2, LO-10.3, LO-10.4\

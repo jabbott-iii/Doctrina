@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 4 exercises with answers: write Lua patterns with captures,
+  rewrite regular expressions as patterns, format strings, and walk UTF-8."
+---
+
 # Module 4 practice
 
 These exercises practice the [Module 4 reading](index.md). They aren't graded. Answer each one

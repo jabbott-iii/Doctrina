@@ -1,3 +1,8 @@
+---
+description: "Set up PE101's one requirement, a Python environment for the labs. No part of the
+  course calls a model, so you need no account, API key, or network after setup."
+---
+
 # Setting up your environment
 
 You need one thing for this course: a Python environment that runs the lab notebooks. You don't

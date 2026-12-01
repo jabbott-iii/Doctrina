@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: 'Watch # as holes appear in a table, write a sorted report, predict
+#     what aliased tables do, finish a deep copy, build a fast queue, and fix a shared-row
+#     matrix.'
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

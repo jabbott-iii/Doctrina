@@ -1,3 +1,8 @@
+---
+description: "The parts of a Claude Messages API request and response: requests as JSON, token
+  costs, fitting the context window, conversations, and why a response stopped."
+---
+
 # Module 2: The anatomy of a request
 
 **Objectives:** LO-2.1, LO-2.2, LO-2.3, LO-2.4\

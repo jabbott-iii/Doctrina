@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: 'Write and score a versioned library of a bicycle shop''s prompts:
+#     routing, receipt replies, and profile-change extraction, rendered from templates
+#     and diffed.'
 #   jupytext:
 #     cell_metadata_filter: nbgrader,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

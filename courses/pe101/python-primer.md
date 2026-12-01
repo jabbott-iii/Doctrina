@@ -1,3 +1,8 @@
+---
+description: "The Python 3.12 that PE101's labs use, by example, for programmers who know another
+  language: lists, dictionaries, functions, regular expressions, and JSON."
+---
+
 # Python for the labs
 
 The labs are in Python 3.12. If you know another language, this page teaches the Python they use,

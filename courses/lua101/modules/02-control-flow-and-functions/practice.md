@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 2 exercises with answers: trace loops and how Lua adjusts
+  multiple results, write variadic and recursive functions, and handle options."
+---
+
 # Module 2 practice
 
 These exercises practice the [Module 2 reading](index.md). They aren't graded. Answer each one

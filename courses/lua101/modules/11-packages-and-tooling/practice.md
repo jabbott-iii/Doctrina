@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 11 exercises with answers: write one script that runs every
+  check, fix lint and formatting, annotate types, and read coverage."
+---
+
 # Module 11 practice
 
 These exercises practice the [Module 11 reading](index.md). They aren't graded. Answer each one

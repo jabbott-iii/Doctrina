@@ -1,8 +1,11 @@
 # ---
 # jupyter:
+#   description: Write a rockspec and build rocks into a project tree, clean up a module
+#     for luacheck and StyLua, add LuaCATS annotations, and measure coverage with LuaCov.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

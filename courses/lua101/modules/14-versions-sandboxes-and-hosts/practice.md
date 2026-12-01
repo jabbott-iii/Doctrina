@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 14 exercises with answers: port code across Lua 5.1, LuaJIT,
+  5.4, and 5.5, harden a sandbox, and keep code for a host in a thin layer."
+---
+
 # Module 14 practice
 
 These exercises practice the [Module 14 reading](index.md). They aren't graded. Answer each one

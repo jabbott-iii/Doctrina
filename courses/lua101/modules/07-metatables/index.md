@@ -1,3 +1,8 @@
+---
+description: "Metatables in Lua: operators and tostring for your own types, defaults and proxies
+  with __index and __newindex, read-only tables, and weak tables for caches."
+---
+
 # Module 7: Metatables
 
 **Objectives:** LO-7.1, LO-7.2, LO-7.3\

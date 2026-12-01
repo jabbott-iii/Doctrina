@@ -1,3 +1,8 @@
+---
+description: "Build csvstats, a LuaRocks package whose command prints statistics for each column of
+  a comma-separated file, with lint, formatting, types, and tests."
+---
+
 # PA5: A command-line tool
 
 **Objectives:** LO-10.1, LO-10.3, LO-11.1, LO-11.2, LO-11.3, LO-11.4, and, revisited, LO-4.2,

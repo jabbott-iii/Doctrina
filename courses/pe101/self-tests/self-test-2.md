@@ -1,3 +1,8 @@
+---
+description: "An ungraded self-test on PE101 Modules 1–8, techniques and measurement, that takes
+  about two hours, with answers that say what earns each point."
+---
+
 # Self-test 2: Techniques and measurement
 
 

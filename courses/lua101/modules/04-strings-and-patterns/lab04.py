@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: Predict string functions, parse a server log with Lua patterns, use
+#     %b and %f, rewrite a regular expression, build long strings fast, and shorten
+#     UTF-8 text.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

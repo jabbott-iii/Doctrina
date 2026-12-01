@@ -1,3 +1,8 @@
+---
+description: "Teach a model with examples: few-shot prompts, contrast pairs that mark a boundary,
+  auditing examples for skew and shortcuts, and choosing them per input."
+---
+
 # Module 5: Examples
 
 **Objectives:** LO-5.1, LO-5.2, LO-5.3\

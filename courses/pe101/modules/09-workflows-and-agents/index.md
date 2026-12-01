@@ -1,3 +1,8 @@
+---
+description: "Who decides the next step, your code or the model: four workflow patterns, agents with
+  limits on turns and cost, reading an agent's log, and choosing a design."
+---
+
 # Module 9: Workflows and agents
 
 **Objectives:** LO-9.1, LO-9.2, LO-9.3\

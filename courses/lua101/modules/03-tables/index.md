@@ -1,3 +1,8 @@
+---
+description: "Lua's one data structure, the table: sequences, records, sorting, why # misleads on
+  tables with holes, references and copies, and four classic data structures."
+---
+
 # Module 3: Tables
 
 **Objectives:** LO-3.1, LO-3.2, LO-3.3, LO-3.4\

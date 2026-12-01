@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 12 exercises with answers: decide code changes by measuring,
+  predict what table and string operations cost, and speed up hot paths."
+---
+
 # Module 12 practice
 
 These exercises practice the [Module 12 reading](index.md). They aren't graded. Answer each one

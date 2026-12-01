@@ -1,3 +1,8 @@
+---
+description: "Run Lua 5.4 three ways, read its error messages, and learn nil, booleans, numbers,
+  strings, and local variables, and why only nil and false count as false."
+---
+
 # Module 1: First steps
 
 **Objectives:** LO-1.1, LO-1.2, LO-1.3, LO-1.4\

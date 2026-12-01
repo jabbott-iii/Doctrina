@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: 'Treat 24 labeled tickets as a pool of examples: tag them, audit labels
+#     and lengths, rank them by Jaccard similarity to a new ticket, and compare a fixed
+#     set.'
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

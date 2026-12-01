@@ -1,8 +1,11 @@
 # ---
 # jupyter:
+#   description: 'Build a read-only assistant for a fictional shop: validate and retry,
+#     use three tools, route by result, apply turn and cost limits, and choose a design.'
 #   jupytext:
 #     cell_metadata_filter: nbgrader,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

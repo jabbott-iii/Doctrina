@@ -1,3 +1,8 @@
+---
+description: "Simulate a bank in Lua with coroutine tasks on a simulated clock, so every run gives
+  the same result, with servers of two speeds, a report, and busted tests."
+---
+
 # PA4: A discrete-event simulation
 
 **Objectives:** LO-7.1, LO-7.2, LO-8.1, LO-8.2, LO-9.2, LO-9.3, and, revisited, LO-5.3 and LO-6.3\

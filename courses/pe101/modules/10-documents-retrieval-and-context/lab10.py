@@ -1,8 +1,11 @@
 # ---
 # jupyter:
+#   description: Build a grounded prompt from handbook sections, rank them with BM25,
+#     measure recall at k on 40 questions, check quotations, and price a cached prefix.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

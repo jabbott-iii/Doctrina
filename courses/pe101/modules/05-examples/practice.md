@@ -1,3 +1,8 @@
+---
+description: "Ungraded PE101 Module 5 exercises with hints and answers: build contrast sets, test
+  for shortcuts, compute Jaccard scores, and change one example at a time."
+---
+
 # Module 5 practice
 
 These exercises practice retrieving what the [Module 5 reading](index.md) explained, after you

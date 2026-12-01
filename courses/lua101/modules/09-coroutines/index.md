@@ -1,3 +1,8 @@
+---
+description: "Lua's coroutines: resume, yield, status, and errors, coroutine.wrap, generators,
+  pipelines, and a cooperative scheduler, and a task that never yields."
+---
+
 # Module 9: Coroutines
 
 **Objectives:** LO-9.1, LO-9.2, LO-9.3\

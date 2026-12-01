@@ -1,3 +1,8 @@
+---
+description: "Ungraded PE101 Module 9 exercises with answers: check a plan before it runs, trace an
+  agent's budget, choose a design, and count an evaluator's calls."
+---
+
 # Module 9 practice
 
 These exercises practice retrieving what the [Module 9 reading](index.md) explained. They aren't

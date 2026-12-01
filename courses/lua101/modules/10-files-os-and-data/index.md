@@ -1,3 +1,8 @@
+---
+description: "Files, the clock, the environment, and other programs from Lua: closing files on every
+  path, keeping input away from the shell, and reading data formats."
+---
+
 # Module 10: Files, the operating system, and data
 
 **Objectives:** LO-10.1, LO-10.2, LO-10.3\

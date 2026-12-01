@@ -1,8 +1,11 @@
 # ---
 # jupyter:
+#   description: Implement routing, parallel calls, orchestrator and workers, and evaluator
+#     and optimizer, then build an agent with turn and cost limits and trace its log.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

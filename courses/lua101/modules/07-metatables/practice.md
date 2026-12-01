@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 7 exercises with answers: chain defaults with __index, write
+  operator metamethods, build proxies and read-only tables, and use weak ones."
+---
+
 # Module 7 practice
 
 These exercises practice the [Module 7 reading](index.md). They aren't graded. Answer each one

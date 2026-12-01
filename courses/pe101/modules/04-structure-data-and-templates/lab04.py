@@ -1,8 +1,11 @@
 # ---
 # jupyter:
+#   description: Build a tagged prompt with Python's XML library, break a naive template
+#     with customer markup and fix it by escaping, render templates, and diff versions.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

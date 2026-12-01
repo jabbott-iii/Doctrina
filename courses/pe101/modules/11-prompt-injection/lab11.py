@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: Trace 30 inert proposals through a shop display's policy, mark untrusted
+#     text, gate changes on approval, and count the attacks and controls each policy
+#     accepts.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

@@ -1,3 +1,8 @@
+---
+description: "Ungraded LUA101 Module 13 exercises with answers: write C functions that Lua calls,
+  keep the stack balanced, embed Lua in a C program, and define userdata."
+---
+
 # Module 13 practice
 
 These exercises practice the [Module 13 reading](index.md). They aren't graded. Answer each one

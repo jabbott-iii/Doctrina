@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: 'Configure a coding agent for a starter repository: a CLAUDE.md, a
+#     path-scoped rule, a review skill, permissions, and a deny-only hook tested with
+#     sample events.'
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

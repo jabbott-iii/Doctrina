@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: Write a benchmark helper, predict six races between two ways of doing
+#     one thing, read the garbage collector's statistics, and speed up a word counter
+#     fivefold.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

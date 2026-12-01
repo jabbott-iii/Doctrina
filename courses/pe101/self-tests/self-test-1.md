@@ -1,3 +1,8 @@
+---
+description: "An ungraded self-test on PE101 Modules 1–4 that takes about two hours, with answers
+  that say what earns each point and a guide to deciding what to review."
+---
+
 # Self-test 1: Foundations
 
 

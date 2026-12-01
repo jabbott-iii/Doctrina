@@ -1,8 +1,11 @@
 # ---
 # jupyter:
+#   description: 'Build and audit a small evaluation of a ticket classifier: a contrast
+#     set, parsing and grading, paired cases, agreement between graders, and intervals.'
 #   jupytext:
 #     cell_metadata_filter: nbgrader,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

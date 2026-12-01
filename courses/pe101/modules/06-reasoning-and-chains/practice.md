@@ -1,3 +1,8 @@
+---
+description: "Ungraded PE101 Module 6 exercises with answers: pick effort levels by rule, break an
+  answer format one rule at a time, and design chains with check steps."
+---
+
 # Module 6 practice
 
 These exercises practice retrieving what the [Module 6 reading](index.md) explained. They aren't

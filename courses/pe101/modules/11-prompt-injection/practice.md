@@ -1,3 +1,8 @@
+---
+description: "Ungraded PE101 Module 11 exercises with answers: classify direct and indirect
+  injection, gate proposals, rate unauthorized acceptance, and catch forgeries."
+---
+
 # Module 11 practice
 
 These exercises practice retrieving what the [Module 11 reading](index.md) explained. They aren't

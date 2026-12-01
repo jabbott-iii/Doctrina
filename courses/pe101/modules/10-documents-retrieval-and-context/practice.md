@@ -1,3 +1,8 @@
+---
+description: "Ungraded PE101 Module 10 exercises with answers: lay out a grounded prompt, compute
+  recall, spot a quote that doesn't support a claim, and price caching."
+---
+
 # Module 10 practice
 
 These exercises practice retrieving what the [Module 10 reading](index.md) explained. They aren't

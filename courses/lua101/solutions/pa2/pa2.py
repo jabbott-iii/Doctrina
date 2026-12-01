@@ -1,7 +1,11 @@
 # ---
 # jupyter:
+#   description: 'Six Lua problems for after Module 4, with test cells: word counts,
+#     a set type, run-length encoding, reversing UTF-8, merging settings, and lists
+#     with holes.'
 #   jupytext:
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

@@ -1,7 +1,10 @@
 # ---
 # jupyter:
+#   description: 'Build the plumbing of a bicycle shop''s assistant in Python: requests,
+#     cost reports, budgets, a history within limits, and replies for every stop reason.'
 #   jupytext:
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

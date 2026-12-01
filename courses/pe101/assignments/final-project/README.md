@@ -1,3 +1,8 @@
+---
+description: "Build a reusable, evaluated prompt package for a task worth checking, such as routing
+  tickets or answering handbook questions, from proposal to final version."
+---
+
 # Capstone: An evaluated prompt package
 
 Build a reusable offline prompt package for a task worth verifying. You can route shop

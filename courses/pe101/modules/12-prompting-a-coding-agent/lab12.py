@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: Trace an illustrative coding-agent session, write two task prompts,
+#     run a starter package's tests from Python, and review three proposed diffs against
+#     a task.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

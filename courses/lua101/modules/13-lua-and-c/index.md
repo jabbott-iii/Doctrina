@@ -1,3 +1,8 @@
+---
+description: "Lua's C API in both directions: C functions and modules that Lua calls, a C program
+  that embeds Lua and runs its scripts, the stack, and full userdata."
+---
+
 # Module 13: Lua and C
 
 **Objectives:** LO-13.1, LO-13.2, LO-13.3, LO-13.4\

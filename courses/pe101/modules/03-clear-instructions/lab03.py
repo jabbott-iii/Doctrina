@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: Rewrite three vague prompts for a bicycle repair shop and score them,
+#     move a routing policy into the system prompt, and check 30 responses' format in
+#     code.
 #   jupytext:
 #     cell_metadata_filter: tags,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent

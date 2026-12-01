@@ -1,3 +1,8 @@
+---
+description: "Lua's string library: positions, string.format, patterns and captures, gsub, how
+  patterns differ from regular expressions, building strings, and UTF-8 text."
+---
+
 # Module 4: Strings and patterns
 
 **Objectives:** LO-4.1, LO-4.2, LO-4.3, LO-4.4\

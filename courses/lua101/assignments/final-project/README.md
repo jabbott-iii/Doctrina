@@ -1,3 +1,8 @@
+---
+description: "Design, build, and release version 1.0.0 of your own Lua package for a portfolio, with
+  tests, documentation, and continuous integration, from proposal on."
+---
+
 # Capstone project: a Lua package for your portfolio
 
 **Objectives:** LO-6.1–6.3, LO-11.1–11.4, LO-12.1, LO-12.3, and the objectives of the idea you

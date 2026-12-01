@@ -1,3 +1,8 @@
+---
+description: "Evaluate prompts: define success, build test sets, grade with code first, check a
+  model grader against people, trust pass rates, and compare two prompts."
+---
+
 # Module 7: Evaluating prompts
 
 **Objectives:** LO-7.1, LO-7.2, LO-7.3, LO-7.4\

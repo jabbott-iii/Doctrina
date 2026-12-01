@@ -1,8 +1,12 @@
 # ---
 # jupyter:
+#   description: 'Build an offline handbook assistant: rank sections, report coverage,
+#     ground a prompt in sources, check exact evidence, price cached input, and test
+#     defenses.'
 #   jupytext:
 #     cell_metadata_filter: nbgrader,-all
 #     formats: ipynb,py:percent
+#     notebook_metadata_filter: description
 #     text_representation:
 #       extension: .py
 #       format_name: percent
