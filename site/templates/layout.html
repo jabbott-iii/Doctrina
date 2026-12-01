@@ -8,13 +8,10 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>{{ title }}</title>
   <meta name="description" content="{{ description }}">
-  <link rel="canonical" href="{{ canonical }}">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Doctrina">
-  <meta property="og:title" content="{{ title }}">
-  <meta property="og:description" content="{{ description }}">
-  <meta property="og:url" content="{{ canonical }}">
+  {{ share }}
+  {{ json_ld }}
   <link rel="icon" href="{{ root }}assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/markdown" href="{{ root }}llms.txt" title="Doctrina for language models">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Saira:wght@300;400;500;600;700&display=swap">
@@ -63,7 +60,7 @@
             </span>
             <span class="sr-only">, home</span>
           </a>
-          <p>Portable rules and skills for AI coding agents, and the courses built with them.
+          <p>Portable rules and skills for LLM coding agents, and the courses built with them.
             Copy what you need into your own repository.</p>
         </div>
         <div>

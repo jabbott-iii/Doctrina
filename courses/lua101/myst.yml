@@ -2,6 +2,8 @@
 #   jupyter book start          (preview)
 #   jupyter book build --html   (writes _build/html)
 version: 1
+extends:
+  - ../../site/books.yml
 project:
   title: "LUA101: Lua 5.4 Full Course"
   description: "A self-paced course that takes programmers from their first Lua 5.4 program to embedding Lua in C."

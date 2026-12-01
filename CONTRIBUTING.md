@@ -19,7 +19,8 @@ In short:
   [`.claude/rules/teaching-materials.md`](.claude/rules/teaching-materials.md). Answer keys live in
   each course's `solutions/` folder, and the coursework never links to them.
 - `site/` builds [Doctrina's website](https://jabbott.dev/Doctrina/). Its skills and rules pages
-  come from the lists in [`README.md`](README.md), and its courses from each course's `myst.yml`.
+  come from the lists in [`README.md`](README.md), and its courses from each course's `myst.yml`,
+  which extends `site/books.yml`.
 
 ## Set up
 

@@ -35,7 +35,9 @@ Codex.
   page, a rules page, and each course's Jupyter Book. `site/build.py` writes the skills and rules
   pages from the "Rules" and "Skills" lists in `README.md`, so never describe a rule or skill in
   `site/` itself, and keep each README entry a bullet that starts with its linked path and a
-  colon. The build writes to `site/_build/`, which `.gitignore` excludes.
+  colon. The build writes to `site/_build/`, which `.gitignore` excludes. Each course's
+  `myst.yml` extends `site/books.yml`. After adding a course or changing a course's title, run
+  `site/share.py` to redraw the link-preview images, and commit them.
 
 ## Keep each copy in sync with its source
 

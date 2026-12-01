@@ -6,6 +6,13 @@ each course's Jupyter Book. The skills and rules pages are generated from the "S
 lists in README.md and from each file's front matter, so README.md stays the one place where a
 rule or skill is described. The build stops if a rule or skill is missing from README.md.
 
+For search engines and answer engines (AI assistants that search the web and cite what they find),
+every page gets a canonical URL, link-preview tags, and structured data (JSON-LD, which describes
+the page, its courses, rules, and skills in schema.org's vocabulary). The build also writes
+sitemap.xml, which lists every page with the date its source last changed in Git; llms.txt, a
+Markdown summary of the site for language models; and a copy of every rule and skill, so the
+Markdown is served next to the pages that describe it.
+
     python site/build.py                                    # the site as GitHub Pages serves it
     python site/build.py --site-url http://localhost:8000/  # for a local preview
     python site/build.py --skip-courses                     # the three pages only
@@ -19,6 +26,7 @@ import argparse
 import datetime
 import hashlib
 import html
+import json
 import os
 import re
 import shutil
@@ -36,6 +44,35 @@ SITE = ROOT / "site"
 OUT = SITE / "_build"
 REPO_URL = "https://github.com/jabbott-iii/Doctrina"
 DEFAULT_SITE_URL = "https://jabbott.dev/Doctrina/"
+SITE_DESCRIPTION = (
+    "Portable rules and skills for LLM coding agents, and free, self-paced courses built with "
+    "them."
+)
+SKILLS_DESCRIPTION = (
+    "Doctrina's {count} portable skills for LLM coding agents: slash commands that build courses, "
+    "roadmaps, and language packs, and sweep code for bugs."
+)
+RULES_DESCRIPTION = (
+    "Doctrina's {count} portable rules for LLM coding agents: writing, commits, testing, and "
+    "standards for each language and platform, ready to copy."
+)
+
+# Doctrina is a project site of jabbott.dev, so its pages name the same author, X account, and
+# site name as jabbott.dev's, and its structured data points to the Person and WebSite that
+# jabbott.dev's pages define, by their @id.
+AUTHOR = "Joseph Abbott III"
+X_HANDLE = "@jabbottiii"
+PERSON = {
+    "@type": "Person",
+    "@id": "https://jabbott.dev/#person",
+    "name": AUTHOR,
+    "url": "https://jabbott.dev/",
+    "sameAs": ["https://github.com/jabbott-iii"],
+}
+PERSON_REF = {"@id": PERSON["@id"]}
+PARENT_SITE_REF = {"@id": "https://jabbott.dev/#website"}
+MIT_LICENSE = "https://opensource.org/licenses/MIT"
+CC_BY_LICENSE = "https://creativecommons.org/licenses/by/4.0/"
 
 # Accent colors for the course tiles, in the order of the courses' folder names. CSS defines a
 # matching .accent-<name> class for each.
@@ -67,11 +104,14 @@ class Skill:
 @dataclass
 class Course:
     code: str  # the folder name, such as "lua101"
+    title: str  # such as "LUA101: Lua 5.4 Full Course"
     label: str  # such as "LUA101"
-    name: str  # such as "Lua from Front to Back"
+    name: str  # such as "Lua 5.4 Full Course"
     description: str
     modules: int
     labs: int
+    objectives: list[str]  # the course-level learning objectives in its README.md, as text
+    prerequisites: str  # the first paragraph under "## Prerequisites" in its README.md, as text
 
 
 def fail(message: str) -> NoReturn:
@@ -175,14 +215,22 @@ def read_courses() -> list[Course]:
         modules = [e for e in toc if str(e.get("title", "")).startswith("Module ")]
         pages = [c.get("file", "") for m in modules for c in m.get("children", [])]
         labs = sum(1 for f in pages if f.endswith(".ipynb"))
+        readme = (config.parent / "README.md").read_text(encoding="utf-8")
+        # Course-level objectives are bullets such as "- **LO-1:** Write, run, and ...", which may
+        # wrap onto more lines; module-level ones, such as "LO-1.1", don't match.
+        objectives = re.findall(r"^- \*\*LO-\d+:\*\* (.+?)(?=\n- |\n\n|\Z)", readme, re.M | re.S)
+        prerequisites = re.search(r"^## Prerequisites\n+(.+?)(?:\n\n|\Z)", readme, re.M | re.S)
         courses.append(
             Course(
                 code=config.parent.name,
+                title=project["title"],
                 label=label,
                 name=name,
                 description=project.get("description", ""),
                 modules=len(modules),
                 labs=labs,
+                objectives=[plain(o) for o in objectives],
+                prerequisites=plain(prerequisites.group(1)) if prerequisites else "",
             )
         )
     return courses
@@ -216,7 +264,9 @@ def inline(markdown: str, rule_href: str, rule_names: set[str]) -> str:
 
 
 def plain(markdown: str) -> str:
-    return re.sub(r"[`*]", "", markdown)
+    """Return Markdown as one line of text, without code spans, bold, or links."""
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", markdown)
+    return " ".join(re.sub(r"[`*]", "", text).split())
 
 
 def plural(count: int, word: str) -> str:
@@ -281,13 +331,176 @@ def render(template: str, **values: str) -> str:
 class Page:
     slug: str  # "" for the home page, otherwise the folder name
     title: str
+    head_title: str  # the <title>, which search results and link previews show
     description: str
     body: str
+    entity: dict  # the page's own node in its structured data
 
     @property
     def root(self) -> str:
         """The relative path from this page back to the site's root."""
         return "../" if self.slug else "./"
+
+
+# ---------- Search engines and answer engines ----------
+
+
+def share_image(site_url: str, code: str = "doctrina") -> str:
+    """Return the URL of a link-preview image that site/share.py drew, or Doctrina's own."""
+    if not (SITE / f"assets/img/share-{code}.png").exists():
+        code = "doctrina"
+    return f"{site_url}assets/img/share-{code}.png"
+
+
+def share_tags(url: str, image: str, image_alt: str, title: str = "",
+               description: str = "") -> str:
+    """Return the canonical URL, author, crawler, and link-preview tags for a page's <head>.
+
+    Without a title and description, it leaves out the tags that repeat them, for pages whose
+    generator already writes og:title and og:description.
+    """
+    tags = [
+        f'<link rel="canonical" href="{esc(url)}">',
+        f'<meta name="author" content="{AUTHOR}">',
+        '<link rel="author" href="https://jabbott.dev/resume/">',
+        '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, '
+        'max-video-preview:-1">',
+        '<meta property="og:type" content="website">',
+        f'<meta property="og:site_name" content="{AUTHOR}">',
+        '<meta property="og:locale" content="en_US">',
+        f'<meta property="og:url" content="{esc(url)}">',
+        f'<meta property="og:image" content="{esc(image)}">',
+        '<meta property="og:image:type" content="image/png">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        f'<meta property="og:image:alt" content="{esc(image_alt)}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:site" content="{X_HANDLE}">',
+        f'<meta name="twitter:creator" content="{X_HANDLE}">',
+        f'<meta name="twitter:image" content="{esc(image)}">',
+        f'<meta name="twitter:image:alt" content="{esc(image_alt)}">',
+    ]
+    if title:
+        tags += [
+            f'<meta property="og:title" content="{esc(title)}">',
+            f'<meta property="og:description" content="{esc(description)}">',
+            f'<meta name="twitter:title" content="{esc(title)}">',
+            f'<meta name="twitter:description" content="{esc(description)}">',
+        ]
+    return "\n  ".join(tags)
+
+
+def json_ld(site_url: str, *entities: dict) -> str:
+    """Return a <script> that holds the site, its author, and the given entities as one graph."""
+    site = {
+        "@type": "WebSite",
+        "@id": f"{site_url}#website",
+        "url": site_url,
+        "name": "Doctrina",
+        "description": SITE_DESCRIPTION,
+        "inLanguage": "en-US",
+        "isPartOf": PARENT_SITE_REF,
+        "isBasedOn": REPO_URL,
+        "license": MIT_LICENSE,
+        "author": PERSON_REF,
+        "publisher": PERSON_REF,
+    }
+    graph = {"@context": "https://schema.org", "@graph": [site, PERSON, *entities]}
+    # "</" would end the <script> element early, so escape its slash, which JSON allows.
+    text = json.dumps(graph, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    return f'<script type="application/ld+json">\n{text}\n</script>'
+
+
+def web_page(kind: str, url: str, name: str, description: str, site_url: str,
+             trail: list[tuple[str, str]] | None = None, **extra: object) -> dict:
+    """Return a schema.org page node, with a breadcrumb trail of (name, URL) pairs if given."""
+    node: dict = {
+        "@type": kind,
+        "@id": f"{url}#webpage",
+        "url": url,
+        "name": name,
+        "description": description,
+        "inLanguage": "en-US",
+        "isPartOf": {"@id": f"{site_url}#website"},
+        "author": PERSON_REF,
+    }
+    if trail:
+        node["breadcrumb"] = {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": crumb, "item": href}
+                for i, (crumb, href) in enumerate(trail, 1)
+            ],
+        }
+    node.update(extra)
+    return node
+
+
+def item_list(items: list[dict]) -> dict:
+    return {
+        "@type": "ItemList",
+        "numberOfItems": len(items),
+        "itemListElement": [
+            {"@type": "ListItem", "position": i, "item": item} for i, item in enumerate(items, 1)
+        ],
+    }
+
+
+def source_file(name: str, description: str, url: str, markdown_url: str) -> dict:
+    """Return the schema.org node for a rule or skill: a Markdown file an LLM coding agent reads."""
+    return {
+        "@type": "SoftwareSourceCode",
+        "name": name,
+        "description": description,
+        "url": url,
+        "codeRepository": REPO_URL,
+        "programmingLanguage": "Markdown",
+        "runtimePlatform": "LLM coding agents",
+        "license": MIT_LICENSE,
+        "author": PERSON_REF,
+        "encoding": {
+            "@type": "MediaObject",
+            "contentUrl": markdown_url,
+            "encodingFormat": "text/markdown",
+        },
+    }
+
+
+def course_entity(course: Course, site_url: str,
+                  modules: list[tuple[str, str]] | None = None) -> dict:
+    """Return a course's schema.org node: a short one, or the full one for its home page.
+
+    The full node needs the course's modules, as (title, URL) pairs.
+    """
+    url = f"{site_url}{course.code}/"
+    node: dict = {
+        "@type": "Course",
+        "@id": f"{url}#course",
+        "name": course.title,
+        "courseCode": course.label,
+        "url": url,
+        "description": course.description,
+        "provider": PERSON_REF,
+        "isAccessibleForFree": True,
+    }
+    if modules is None:
+        return node
+    node.update({
+        "inLanguage": "en-US",
+        "author": PERSON_REF,
+        "license": CC_BY_LICENSE,
+        "image": share_image(site_url, course.code),
+        "isPartOf": {"@id": f"{site_url}#website"},
+        "teaches": course.objectives,
+        "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online"},
+        "offers": {"@type": "Offer", "category": "Free", "price": 0, "priceCurrency": "USD"},
+        "syllabusSections": [
+            {"@type": "Syllabus", "name": title, "url": href} for title, href in modules
+        ],
+    })
+    if course.prerequisites:
+        node["coursePrerequisites"] = course.prerequisites
+    return node
 
 
 def nav_tile(page: Page, slug: str, label: str, icon_name: str, modifier: str) -> str:
@@ -318,12 +531,15 @@ def layout(page: Page, site_url: str, courses: list[Course], assets: dict[str, s
         f'<li><a href="{page.root}{c.code}/">{esc(c.label)}: {esc(c.name)}</a></li>'
         for c in courses
     )
-    title = "Doctrina" if not page.slug else f"{page.title} · Doctrina"
+    url = site_url + (page.slug + "/" if page.slug else "")
+    image_alt = "Doctrina: rules, skills, and courses for LLM coding agents"
     return render(
         template,
-        title=esc(title),
+        title=esc(page.head_title),
         description=esc(page.description),
-        canonical=esc(site_url + (page.slug + "/" if page.slug else "")),
+        share=share_tags(url, share_image(site_url), image_alt, page.head_title,
+                         page.description),
+        json_ld=json_ld(site_url, page.entity),
         root=page.root,
         css=assets["css"],
         js=assets["js"],
@@ -369,7 +585,8 @@ def filter_panel(noun: str) -> str:
     )
 
 
-def home_page(rules: list[Rule], skills: list[Skill], courses: list[Course]) -> Page:
+def home_page(rules: list[Rule], skills: list[Skill], courses: list[Course],
+              site_url: str) -> Page:
     def portal(index: int, kind: str, accent: str, href: str, icon_name: str, title: str,
                sub: str, text: str, meta: str) -> str:
         sub_html = f'<p class="portal__sub">{sub}</p>' if sub else ""
@@ -388,11 +605,11 @@ def home_page(rules: list[Rule], skills: list[Skill], courses: list[Course]) -> 
 
     tiles = [
         portal(1, "Library", "amber", "skills/", "skills", "Skills", "",
-               "Slash commands that carry out a whole task in Claude Code, from building a course "
-               "or a roadmap to sweeping code for bugs and security vulnerabilities.",
+               "Slash commands that carry out a whole task in an LLM coding agent, from building a "
+               "course or a roadmap to sweeping code for bugs and security vulnerabilities.",
                plural(len(skills), "skill")),
         portal(2, "Library", "teal", "rules/", "rules", "Rules", "",
-               "Standards that Claude Code follows while it works: writing, commits, testing, and "
+               "Standards that an LLM follows while it works: writing, commits, testing, and "
                "the languages and platforms a repository uses.",
                plural(len(rules), "rule")),
     ]
@@ -410,8 +627,8 @@ def home_page(rules: list[Rule], skills: list[Skill], courses: list[Course]) -> 
     <div class="welcome__copy">
       <p class="kicker">jabbott.dev <span class="kicker__sep">//</span> Library</p>
       <h1 class="welcome__title" id="welcome-title">Doctrina</h1>
-      <p class="welcome__text">A library of portable rules and skills for AI coding agents such as
-        Claude Code. Any repository can copy one and fill in the values that are specific to it.
+      <p class="welcome__text">A library of portable rules and skills for large language model (LLM)
+        coding agents. Any repository can copy one and fill in the values that are specific to it.
         Doctrina is also where free, self-paced courses are written and built.</p>
     </div>
   </section>
@@ -421,12 +638,24 @@ def home_page(rules: list[Rule], skills: list[Skill], courses: list[Course]) -> 
     </ul>
   </nav>
 </div>"""
+    head_title = "Doctrina: LLM Rules, Skills, and Free Courses"
+    libraries = [
+        web_page("CollectionPage", f"{site_url}skills/", "Skills",
+                 SKILLS_DESCRIPTION.format(count=len(skills)), site_url),
+        web_page("CollectionPage", f"{site_url}rules/", "Rules",
+                 RULES_DESCRIPTION.format(count=len(rules)), site_url),
+    ]
     return Page(
         slug="",
         title="Doctrina",
-        description="Portable rules and skills for AI coding agents such as Claude Code, and free, "
-        "self-paced courses built with them.",
+        head_title=head_title,
+        description=SITE_DESCRIPTION,
         body=body,
+        entity=web_page(
+            "CollectionPage", site_url, head_title, SITE_DESCRIPTION, site_url,
+            primaryImageOfPage=share_image(site_url),
+            mainEntity=item_list(libraries + [course_entity(c, site_url) for c in courses]),
+        ),
     )
 
 
@@ -478,7 +707,7 @@ def readme_link(anchor: str) -> str:
     )
 
 
-def rules_page(rules: list[Rule]) -> Page:
+def rules_page(rules: list[Rule], site_url: str) -> Page:
     names = {r.name for r in rules}
 
     def card(rule: Rule) -> str:
@@ -508,18 +737,19 @@ def rules_page(rules: list[Rule]) -> Page:
     body = f"""<div class="container">
   {breadcrumbs("Rules")}
   {page_head("Portable library", "Rules",
-             "A rule is a Markdown file of standards that Claude Code loads from a repository’s "
-             "<code>.claude/rules/</code> folder. The values that differ between repositories go "
+             "A rule is a Markdown file of standards that an LLM coding agent follows while it "
+             "works in a repository, which keeps it in <code>.claude/rules/</code>. The values "
+             "that differ between repositories go "
              "in the rule’s <strong>Project details</strong> section, which each repository fills "
              "in when it copies the rule.")}
 
   <div class="layout">
     {filter_panel("rules")}
     <div class="groups">{group("rules-always", "Always loaded",
-        "Rules without <code>paths</code> front matter. Claude Code loads them in every session.",
+        "Rules without <code>paths</code> front matter, which apply in every session.",
         always, "rule")}{group("rules-scoped", "Loaded for matching files",
-        "Rules with <code>paths</code> front matter. Claude Code loads one only when it works on a "
-        "file that matches one of its patterns; each repository edits the list to fit.",
+        "Rules with <code>paths</code> front matter. One applies only when the LLM works on a file "
+        "that matches one of its patterns; each repository edits the list to fit.",
         scoped, "rule")}
       {empty_note("rules")}
     </div>
@@ -530,22 +760,35 @@ def rules_page(rules: list[Rule]) -> Page:
           <li>Copy the rule into the repository’s <code>.claude/rules/</code> folder.</li>
           <li>Replace each <code>[FILL IN: …]</code> under <strong>Project details</strong>.</li>
           <li>Adopt the rules it relies on, which its description names.</li>
-          <li>Start a new Claude Code session, which loads the rule.</li>
+          <li>Start a new session. If the agent doesn’t read <code>.claude/rules/</code> on its own,
+            name the rule in the repository’s instructions, such as <code>AGENTS.md</code>.</li>
         </ol>
         {readme_link("adopt-a-rule-in-a-repository")}
     </aside>
   </div>
 </div>"""
+    url = f"{site_url}rules/"
+    head_title = f"LLM Rules: {len(rules)} Portable Rule Files · Doctrina"
+    description = RULES_DESCRIPTION.format(count=len(rules))
     return Page(
         slug="rules",
         title="Rules",
-        description=f"Doctrina's {len(rules)} portable rules for Claude Code: writing, commits, "
-        "testing, and standards for each language and platform, ready to copy into a repository.",
+        head_title=head_title,
+        description=description,
         body=body,
+        entity=web_page(
+            "CollectionPage", url, head_title, description, site_url,
+            trail=[("Doctrina", site_url), ("Rules", url)],
+            mainEntity=item_list([
+                source_file(r.title, plain(r.description), f"{url}#{r.name}",
+                            f"{url}{r.name}.md")
+                for r in rules
+            ]),
+        ),
     )
 
 
-def skills_page(skills: list[Skill], rule_names: set[str]) -> Page:
+def skills_page(skills: list[Skill], rule_names: set[str], site_url: str) -> Page:
     cards = []
     for skill in skills:
         signature = (
@@ -567,17 +810,17 @@ def skills_page(skills: list[Skill], rule_names: set[str]) -> Page:
         )
     if all(s.manual for s in skills):
         starts = (
-            "Every skill here starts only when you type its command; Claude never starts one on "
+            "Every skill here starts only when you type its command; the LLM never starts one on "
             "its own."
         )
     else:
-        starts = "Claude can start a skill on its own when a task fits its description."
+        starts = "The LLM can start a skill on its own when a task fits its description."
     body = f"""<div class="container">
   {breadcrumbs("Skills")}
   {page_head("Portable library", "Skills",
-             "A skill is a folder with a <code>SKILL.md</code> file that teaches Claude Code a "
-             "whole task, started with a slash command. A skill has no values of its own: it uses "
-             "the <strong>Project details</strong> of the rules it relies on.")}
+             "A skill is a folder with a <code>SKILL.md</code> file that teaches an LLM coding "
+             "agent a whole task, started with a slash command. A skill has no values of its "
+             "own: it uses the <strong>Project details</strong> of the rules it relies on.")}
 
   <div class="layout">
     {filter_panel("skills")}
@@ -590,20 +833,32 @@ def skills_page(skills: list[Skill], rule_names: set[str]) -> Page:
         <ol class="steps">
           <li>Adopt the <a href="../rules/">rules</a> the skill relies on, which its description
             names.</li>
-          <li>Copy the skill’s folder into the repository’s <code>.claude/skills/</code>
-            folder.</li>
-          <li>Type the skill’s command, such as <code>/next-task</code>, in Claude Code.</li>
+          <li>Copy the skill’s folder into the folder the agent reads skills from, such as
+            <code>.claude/skills/</code> or <code>.agents/skills/</code>.</li>
+          <li>Type the skill’s command, such as <code>/next-task</code>, in the agent.</li>
         </ol>
         {readme_link("adopt-a-skill-in-a-repository")}
     </aside>
   </div>
 </div>"""
+    url = f"{site_url}skills/"
+    head_title = f"LLM Skills: {len(skills)} Portable Slash Commands · Doctrina"
+    description = SKILLS_DESCRIPTION.format(count=len(skills))
     return Page(
         slug="skills",
         title="Skills",
-        description=f"Doctrina's {len(skills)} portable skills for Claude Code: slash commands "
-        "that build courses, roadmaps, and language packs, and sweep code for bugs.",
+        head_title=head_title,
+        description=description,
         body=body,
+        entity=web_page(
+            "CollectionPage", url, head_title, description, site_url,
+            trail=[("Doctrina", site_url), ("Skills", url)],
+            mainEntity=item_list([
+                source_file(s.title, f"{s.command}: {plain(s.description)}", f"{url}#{s.name}",
+                            f"{url}{s.name}/SKILL.md")
+                for s in skills
+            ]),
+        ),
     )
 
 
@@ -628,6 +883,255 @@ def build_course(course: Course, base_path: str) -> None:
         sys.stderr.write(result.stdout + result.stderr)
         fail(f"{course.label}'s Jupyter Book didn't build")
     shutil.copytree(folder / "_build/html", OUT / course.code)
+
+
+@dataclass
+class BookPage:
+    url: str
+    title: str
+    description: str
+    lastmod: str | None  # when the page's source file last changed in Git
+    listed: bool  # llms.txt lists it: a top-level page, a module's reading, or an assignment
+
+
+# Parts of a page's MyST syntax tree that hold no prose to summarize the page with.
+NOT_PROSE = {
+    "admonition", "aside", "code", "container", "details", "footnoteDefinition", "heading",
+    "list", "math", "mystComment", "mystDirective", "output", "outputs", "table",
+}
+
+
+def node_text(node: dict) -> str:
+    if node.get("type") in ("text", "inlineCode", "inlineMath"):
+        return node.get("value", "")
+    if node.get("type") == "break":
+        return " "
+    return "".join(node_text(child) for child in node.get("children", []))
+
+
+def first_paragraph(node: dict) -> str:
+    """Return the first paragraph of prose in a page's MyST syntax tree.
+
+    It skips short paragraphs, the block at the top of a module's pages that lists its
+    objectives, prerequisites, and time, and nbgrader's instructions for the answer cells, none
+    of which says what the page teaches.
+    """
+    if node.get("type") == "paragraph":
+        return " ".join(node_text(node).split())
+    if node.get("type") in NOT_PROSE:
+        return ""
+    for child in node.get("children", []):
+        text = first_paragraph(child)
+        if len(text) >= 50 and not text.startswith("Objectives:") and "YOUR CODE HERE" not in text:
+            return text
+    return ""
+
+
+def clip(text: str, limit: int = 160) -> str:
+    """Shorten text to whole sentences within the limit, or else to whole words and "…"."""
+    if len(text) <= limit:
+        return text
+    kept = ""
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
+        if len(kept) + len(sentence) + 1 > limit:
+            break
+        kept = f"{kept} {sentence}".strip()
+    if len(kept) >= 100:
+        return kept
+    return text[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+def finish_book(course: Course, site_url: str, dates: dict[str, str]) -> list[BookPage]:
+    """Add search and link-preview tags and structured data to each page of a built course.
+
+    MyST already writes each page's title, description, og:title, and og:description. The new tags
+    go at the end of <head>, where React, which takes over the page in the browser, leaves alone
+    the tags it didn't write. Changing a tag that MyST wrote would make React add its own copy.
+    """
+    out = OUT / course.code
+    course_url = f"{site_url}{course.code}/"
+    refs = json.loads((out / "myst.xref.json").read_text(encoding="utf-8"))["references"]
+    # Each page's slug, such as "modules.first-steps.lab01", and its path on the site.
+    paths = {
+        ref["data"].strip("/").removesuffix(".json"): ref["url"].strip("/")
+        for ref in refs if ref["kind"] == "page"
+    }
+    config = ROOT / "courses" / course.code / "_build/site/config.json"
+    tree = json.loads(config.read_text(encoding="utf-8"))["projects"][0]["pages"]
+
+    # The tree lists every page after the home page, in order. An entry without a slug is a
+    # group's heading, such as "Module 1: First steps", and the level-2 pages after it are its
+    # pages. A module's first page is its reading.
+    entries, modules, group, first = [("index", True)], [], "", False
+    for entry in tree:
+        slug = entry.get("slug")
+        if not slug:
+            group, first = entry.get("title", ""), True
+            continue
+        if entry.get("level", 1) == 1:
+            group = ""
+        reading = group.startswith("Module ") and first
+        if reading:
+            modules.append((group, f"{course_url}{paths[slug]}/"))
+        entries.append((slug, reading or not group.startswith("Module ")))
+        first = False
+
+    image = share_image(site_url, course.code)
+    image_alt = f"{course.title}, a free, self-paced course from Doctrina"
+    course_ref = {"@id": f"{course_url}#course"}
+    pages = []
+    for slug, listed in entries:
+        data = json.loads((out / f"{slug}.json").read_text(encoding="utf-8"))
+        path = paths.get(slug, "")
+        url = course_url + (f"{path}/" if path else "")
+        title = data["frontmatter"].get("title") or course.title
+        if slug == "index":
+            description = course.description
+            entities = [
+                course_entity(course, site_url, modules),
+                web_page("WebPage", url, title, description, site_url,
+                         trail=[("Doctrina", site_url), (course.label, url)], about=course_ref),
+            ]
+        else:
+            description = (data["frontmatter"].get("description")
+                           or clip(first_paragraph(data["mdast"])) or course.description)
+            entities = [
+                course_entity(course, site_url),
+                web_page("WebPage", url, title, description, site_url,
+                         trail=[("Doctrina", site_url), (course.label, course_url), (title, url)],
+                         isPartOf=[{"@id": f"{site_url}#website"}, course_ref]),
+            ]
+        file = out / path / "index.html"
+        head = f"  {share_tags(url, image, image_alt)}\n  {json_ld(site_url, *entities)}\n"
+        text = file.read_text(encoding="utf-8").replace("</head>", head + "</head>", 1)
+        file.write_text(text, encoding="utf-8")
+        source = f"courses/{course.code}{data.get('location', '')}"
+        pages.append(BookPage(url, title, description, dates.get(source), listed))
+
+    # MyST's own sitemap.xml and robots.txt name a placeholder host, http://pre.render, and
+    # crawlers read robots.txt only at a domain's root, so the site's sitemap.xml replaces them.
+    for name in ("robots.txt", "sitemap.xml", "sitemap_style.xsl"):
+        (out / name).unlink(missing_ok=True)
+    # The pages link to favicon.ico whatever MyST's favicon option names, so replace MyST's icon.
+    if (SITE / "assets/img/favicon.ico").exists():
+        shutil.copyfile(SITE / "assets/img/favicon.ico", out / "favicon.ico")
+    return pages
+
+
+def commit_dates() -> dict[str, str]:
+    """Return {path: the date of the newest commit that changed it}, or {} without full history.
+
+    A shallow clone would give every file the date of its one commit, so the Website workflow
+    fetches the whole history.
+    """
+    try:
+        shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT,
+                                 capture_output=True, text=True, check=True).stdout.strip()
+        log = subprocess.run(["git", "log", "--format=%x00%cI", "--name-only"], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    if shallow != "false":
+        return {}
+    dates: dict[str, str] = {}
+    for commit in log.split("\0")[1:]:
+        date, *files = commit.strip().splitlines()
+        for file in files:
+            if file:
+                dates.setdefault(file, date)
+    return dates
+
+
+def last_changed(dates: dict[str, str], *paths: str) -> str | None:
+    """Return the newest commit date of any file at or under the given paths."""
+    found = [date for file, date in dates.items()
+             if any(file == path or file.startswith(path + "/") for path in paths)]
+    return max(found, key=datetime.datetime.fromisoformat, default=None)
+
+
+def sitemap_xml(entries: list[tuple[str, str | None]]) -> str:
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for url, lastmod in entries:
+        date = f"<lastmod>{lastmod}</lastmod>" if lastmod else ""
+        lines.append(f"  <url><loc>{esc(url)}</loc>{date}</url>")
+    return "\n".join(lines + ["</urlset>", ""])
+
+
+def llms_txt(rules: list[Rule], skills: list[Skill], courses: list[Course],
+             books: dict[str, list[BookPage]], site_url: str) -> str:
+    """Return llms.txt: a Markdown summary of the site, in the format llmstxt.org proposes."""
+    lines = [
+        "# Doctrina",
+        "",
+        f"> {SITE_DESCRIPTION} Any repository can copy a rule or skill and fill in the values "
+        "that are specific to it.",
+        "",
+        f"Doctrina is written by {AUTHOR} ([jabbott.dev](https://jabbott.dev/)). Its source is "
+        f"at {REPO_URL}. The rules, skills, and code are under the MIT License, and the courses' "
+        "text and figures are under the Creative Commons Attribution 4.0 International license "
+        "(CC BY 4.0).",
+        "",
+        "- A rule is a Markdown file of standards that a large language model (LLM) coding agent "
+        "follows while it works in a repository, which keeps it in `.claude/rules/`. The values "
+        "that differ between repositories go in its **Project details** section, as "
+        "`[FILL IN: …]` placeholders that each repository fills in when it copies the rule.",
+        "- A rule without `paths` front matter applies in every session. A rule with `paths` "
+        "applies only when the LLM works on a file that matches one of its patterns.",
+        "- A skill is a folder with a `SKILL.md` file that teaches an LLM coding agent a whole "
+        "task, started with a slash command. A skill has no values of its own: it uses the "
+        "**Project details** of the rules it relies on.",
+        "- Each course is a free, self-paced Jupyter Book of readings, notebook labs, practice "
+        "exercises, self-tests, and assignments.",
+        "- Each link below to a rule or skill is its Markdown file, ready to copy.",
+        "",
+        "## Pages",
+        "",
+        f"- [Home]({site_url}): {SITE_DESCRIPTION}",
+        f"- [Skills]({site_url}skills/): {SKILLS_DESCRIPTION.format(count=len(skills))}",
+        f"- [Rules]({site_url}rules/): {RULES_DESCRIPTION.format(count=len(rules))}",
+        "",
+        "## Rules",
+        "",
+    ]
+    for rule in rules:
+        if rule.paths:
+            scope = f"Loads for files that match {', '.join(f'`{p}`' for p in rule.paths)}."
+        else:
+            scope = "Loads in every session."
+        lines.append(f"- [{rule.title}]({site_url}rules/{rule.name}.md): {rule.description} "
+                     f"{scope}")
+    lines += ["", "## Skills", ""]
+    for skill in skills:
+        lines.append(f"- [{skill.title}]({site_url}skills/{skill.name}/SKILL.md): Start it with "
+                     f"`{skill.command}`. {skill.description}")
+    for course in courses:
+        lines += [
+            "",
+            f"## {course.title}",
+            "",
+            f"- [{course.title}]({site_url}{course.code}/): {course.description} It has "
+            f"{plural(course.modules, 'module')} and {plural(course.labs, 'lab')}.",
+        ]
+        lines += [f"- [{p.title}]({p.url}): {p.description}"
+                  for p in books.get(course.code, [])[1:] if p.listed]
+    lines += [
+        "",
+        "## Optional",
+        "",
+        f"- [Sitemap]({site_url}sitemap.xml): every page on the site",
+        f"- [Source on GitHub]({REPO_URL}): the rules, skills, courses, and this site's generator",
+        "- [jabbott.dev](https://jabbott.dev/llms.txt): the author's site",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def copy_markdown() -> None:
+    """Serve each rule's and skill's Markdown next to the page that describes it."""
+    for rule in (ROOT / "rules").glob("*.md"):
+        shutil.copyfile(rule, OUT / "rules" / rule.name)
+    for skill in (ROOT / "skills").glob("*/SKILL.md"):
+        shutil.copytree(skill.parent, OUT / "skills" / skill.parent.name)
 
 
 def resolve(slug: str, path: str) -> list[str] | None:
@@ -691,16 +1195,36 @@ def main() -> None:
         for key, path in {"css": "css/style.css", "js": "js/site.js"}.items()
     }
 
-    pages = [home_page(rules, skills, courses), skills_page(skills, {r.name for r in rules}),
-             rules_page(rules)]
+    pages = [
+        home_page(rules, skills, courses, site_url),
+        skills_page(skills, {r.name for r in rules}, site_url),
+        rules_page(rules, site_url),
+    ]
     for page in pages:
         dest = OUT / page.slug / "index.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(layout(page, site_url, courses, assets), encoding="utf-8")
+    copy_markdown()
 
+    dates = commit_dates()
+    books: dict[str, list[BookPage]] = {}
     if not args.skip_courses:
         for course in courses:
             build_course(course, base_path)
+            books[course.code] = finish_book(course, site_url, dates)
+
+    # A page's date is the newest change to anything it shows.
+    sources = {
+        "": ["README.md", "site", *(f"courses/{c.code}/myst.yml" for c in courses)],
+        "skills": ["README.md", "site", "skills"],
+        "rules": ["README.md", "site", "rules"],
+    }
+    entries = [(site_url + (p.slug + "/" if p.slug else ""), last_changed(dates, *sources[p.slug]))
+               for p in pages]
+    entries += [(b.url, b.lastmod) for book in books.values() for b in book]
+    (OUT / "sitemap.xml").write_text(sitemap_xml(entries), encoding="utf-8")
+    (OUT / "llms.txt").write_text(llms_txt(rules, skills, courses, books, site_url),
+                                  encoding="utf-8")
 
     skip = {c.code for c in courses} if args.skip_courses else set()
     problems = check_links(pages, skip)
@@ -708,7 +1232,7 @@ def main() -> None:
         fail("broken links:\n  " + "\n  ".join(problems))
     built = "no courses" if args.skip_courses else plural(len(courses), "course")
     print(f"Built {len(pages)} pages, {plural(len(rules), 'rule')}, "
-          f"{plural(len(skills), 'skill')}, and {built} "
+          f"{plural(len(skills), 'skill')}, and {built}, with {len(entries)} URLs in sitemap.xml, "
           f"into {OUT.relative_to(ROOT)}/ for {site_url}")
 
 

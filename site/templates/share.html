@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <!-- One 1200 x 630 link-preview image, which site/share.py fills in and photographs. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Saira:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ css }}">
+  <style>
+    html, body { width: 1200px; height: 630px; overflow: hidden; }
+    body { display: block; min-height: 0; }
+    .card {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 1200px; height: 630px; text-align: center;
+    }
+    .card__emblem { position: relative; display: grid; place-items: center; margin-bottom: 30px; }
+    .card__ring {
+      display: grid; place-items: center;
+      width: 168px; height: 168px;
+      border: 1.5px dashed rgba(92, 203, 203, 0.32); border-radius: 50%;
+    }
+    .card__wire {
+      position: absolute; top: 50%; width: 150px; height: 1.5px;
+      background: linear-gradient(90deg, transparent, var(--teal));
+    }
+    .card__wire::before {
+      content: ""; position: absolute; top: -4px; width: 7px; height: 7px;
+      border: 1.5px solid var(--teal); border-radius: 50%;
+    }
+    .card__wire--left { right: calc(100% + 6px); }
+    .card__wire--left::before { left: -8px; }
+    .card__wire--right { left: calc(100% + 6px); transform: scaleX(-1); }
+    .card__wire--right::before { left: -8px; }
+    .card__kicker {
+      margin: 0 0 14px;
+      color: var(--teal); font: 600 25px/1 var(--font); letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .card__title {
+      margin: 0 0 0 0.22em;
+      color: var(--text); font: 600 112px/1 var(--font); letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+    .card__sub { margin: 18px 0 0; color: var(--text-2); font: 500 34px/1.2 var(--font); }
+    .card__tags {
+      display: flex; gap: 44px; margin: 34px 0 0; padding: 0; list-style: none;
+      color: var(--text-2); font: 600 24px/1 var(--font); letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .card__tags li { display: flex; align-items: center; gap: 14px; }
+    .card__tags li::before {
+      content: ""; width: 17px; height: 19px; background: var(--tag);
+      clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    }
+  </style>
+</head>
+<body>
+{{ backdrop }}
+  <main class="card">
+    <div class="card__emblem">
+      <span class="card__wire card__wire--left"></span>
+      <span class="card__ring">
+        <span class="hex-avatar hex-avatar--lg">
+          <span class="hex-avatar__inner">{{ mark }}</span>
+        </span>
+      </span>
+      <span class="card__wire card__wire--right"></span>
+    </div>
+    <p class="card__kicker">{{ kicker }}</p>
+    <h1 class="card__title">{{ title }}</h1>
+    {{ sub }}
+    <ul class="card__tags">{{ tags }}</ul>
+  </main>
+</body>
+</html>

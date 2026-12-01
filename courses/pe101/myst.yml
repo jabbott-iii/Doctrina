@@ -2,6 +2,8 @@
 #   jupyter book start          (preview)
 #   jupyter book build --html   (writes _build/html)
 version: 1
+extends:
+  - ../../site/books.yml
 project:
   title: "PE101: Prompt Engineering from First Prompt to Coding Agents"
   description: "A free, self-paced course that takes programmers from their first prompt to configuring coding agents, with no model calls."

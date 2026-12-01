@@ -351,6 +351,34 @@ entry in its current form, a bullet that starts with the linked path and a colon
 build reads it. The build stops if a rule or skill is missing from the lists, or if a link on the
 three pages leads nowhere.
 
+Each course's `myst.yml` extends `site/books.yml`, which gives every book Doctrina's logo and
+icon, a link back to the website, and a GitHub link, in place of MyST's own branding.
+
+The build also prepares the website for search engines and for answer engines (AI assistants that
+search the web and cite what they find):
+
+- Every page, books included, gets a canonical URL, link-preview tags for social sites and chat
+  apps, and structured data in JSON for Linked Data (JSON-LD), using schema.org's vocabulary, that
+  describes the page and its course, rules, or skills.
+- Each book page's search snippet is its own `description`: front matter in a Markdown page, and
+  notebook metadata in a notebook, which its Jupytext pair keeps in its header. Give every new
+  page one sentence or two, 160 characters or fewer. A graded notebook takes it in its source in
+  `solutions/`, and the student version gets it when it is regenerated.
+- `sitemap.xml` lists every page, dated by the last Git commit to its source; the workflow fetches
+  the whole history so those dates are right. It replaces the books' own sitemaps, which name a
+  placeholder host.
+- `llms.txt` summarizes the website in Markdown for language models, as
+  [llmstxt.org](https://llmstxt.org/) proposes, and links to every rule's and skill's Markdown,
+  which the build copies next to its page, such as `rules/writing.md`.
+
+`site/share.py` draws the link-preview images and the books' `favicon.ico` into
+`site/assets/img/` with headless Chrome. Run it after adding a course, changing a course's title,
+or changing the icon, and commit the images:
+
+```bash
+.venv/bin/python site/share.py
+```
+
 To preview the website, build it for a local address with the notebook environment's Python, then
 serve the folder:
 

@@ -1,0 +1,20 @@
+# Settings that every course's Jupyter Book shares. Each course's myst.yml extends this file.
+# MyST resolves the paths here from each course's folder, such as courses/lua101/.
+version: 1
+project:
+  github: "https://github.com/jabbott-iii/Doctrina"
+site:
+  options:
+    # Without a logo, the book theme shows "Made with MyST" at the top left.
+    logo: "../../site/assets/img/favicon.svg"
+    logo_text: "Doctrina"
+    logo_alt: "Doctrina"
+    logo_url: "https://jabbott.dev/Doctrina/"
+    favicon: "../../site/assets/img/favicon.svg"
+    # Open links to the rest of jabbott.dev in the same tab, without the external-link icon.
+    internal_domains: "jabbott.dev"
+  parts:
+    # Replaces "Made with MyST" at the foot of the table of contents.
+    primary_sidebar_footer: |
+      A free course from [Doctrina](https://jabbott.dev/Doctrina/) ·
+      [Source on GitHub](https://github.com/jabbott-iii/Doctrina)
