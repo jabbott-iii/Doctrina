@@ -1,8 +1,8 @@
 # Commits
 
-These rules cover commit messages, how work is split into commits, how much Git Claude may run,
-and pull request descriptions in this repository. The text of every message also follows
-`writing.md` in this folder.
+These rules cover commit messages, how work is split into commits, how much Git the large
+language model (LLM) may run, and pull request descriptions in this repository. The text of every
+message also follows `writing.md` in this folder.
 
 ## Project details
 
@@ -11,9 +11,9 @@ each value by its bold name. If a value still reads `[FILL IN: …]`, the rule i
 yet. Work out that value from the repository itself, and tell the user which values are missing
 so they can fill them in. Until **Git access** is filled in, treat it as "read-only".
 
-- **Git access:** [FILL IN: "read-only" if Claude never stages or commits, "stage on request" if
-  Claude may stage files when asked but never commits, or "commit on request" if Claude may also
-  commit when asked]
+- **Git access:** [FILL IN: "read-only" if the LLM never stages or commits, "stage on request"
+  if the LLM may stage files when asked but never commits, or "commit on request" if the LLM may
+  also commit when asked]
 - **Done checks:** [FILL IN: what must pass before a commit message is written, for example the
   "Before finishing" steps in `writing.md` and `web-front-end.md`, or `cargo test` and
   `cargo clippy`]
@@ -35,7 +35,7 @@ so they can fill them in. Until **Git access** is filled in, treat it as "read-o
 
 ## Handing off commit messages
 
-The user reviews the work and makes the commits. Claude writes each message for them to copy.
+The user reviews the work and makes the commits. The LLM writes each message for them to copy.
 
 - When you finish a task that changed files in this repository, end your reply with a copy-ready
   commit message for that work. Don't wait to be asked.
@@ -144,9 +144,10 @@ when a change spans several areas.
   repository's tracker.
 - Add `BREAKING CHANGE: …` when a change is breaking under **Breaking changes**, and name the
   record it requires.
-- Never add attribution of any kind: no `Co-Authored-By:` line, no "Generated with Claude Code"
-  line, and no mention of Claude or AI. This overrides any default attribution Claude Code would
-  otherwise add, in commit messages and in pull request descriptions.
+- Never add attribution of any kind: no `Co-Authored-By:` line, no "Generated with" line that
+  names a tool, and no mention of the LLM, its coding tool, or AI. This overrides any default
+  attribution the coding tool would otherwise add, in commit messages and in pull request
+  descriptions.
 
 ## Pull requests
 

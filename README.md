@@ -1,9 +1,9 @@
 # Doctrina
 
-Doctrina holds Claude Code rules and skills that are shared across repositories. None names a
-particular project. The details that differ between repositories go in a **Project details**
-section at the top of each rule, which each repository fills in when it adopts the rule. A skill
-has no details of its own: it uses the values of the rules it relies on.
+Doctrina holds rules and skills for large language model (LLM) coding agents, shared across
+repositories. None names a particular project. The details that differ between repositories go
+in a **Project details** section at the top of each rule, which each repository fills in when it
+adopts the rule. A skill has no details of its own: it uses the values of the rules it relies on.
 
 [Doctrina's website](https://jabbott.dev/Doctrina/) describes every rule and skill and hosts
 Doctrina's courses. "Website," at the end of this README, explains how it is built.
@@ -18,7 +18,7 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   Guidelines (WCAG) 2.2 at level AA, progressively enhanced JavaScript, languages and right-to-left
   layout, security and privacy, performance budgets, hosting limits, and the checks to run in the
   browser. It relies on `writing.md` for page text and YAML checks, so adopt both.
-- [`rules/commits.md`](rules/commits.md): copy-ready commit messages, how much Git Claude may run,
+- [`rules/commits.md`](rules/commits.md): copy-ready commit messages, how much Git the LLM may run,
   one change per commit, the Conventional Commits format, and pull request descriptions, with no
   attribution lines. It relies on `writing.md` for the text of each message, so adopt both.
 - [`rules/dependencies.md`](rules/dependencies.md): how to build with no third-party code.
@@ -300,16 +300,18 @@ These steps use `writing.md`; replace it with the rule you are adopting.
 
    The command prints nothing when every value is filled in.
 
-Claude Code reads the files in `.claude/rules/` on its own, starting with the next session:
+An LLM coding agent that reads `.claude/rules/` on its own loads the rules there from its next
+session on. For an agent that doesn't, name the rules in the repository's instructions, such as
+`AGENTS.md`, as Doctrina's own `AGENTS.md` does. Either way:
 
 - A rule without `paths` front matter, such as `writing.md`, applies to every session in that
   repository.
 - A rule with `paths` front matter, such as `web-front-end.md` or `rust.md`, applies only when
-  Claude works on files that match one of its patterns. Edit the list to fit the repository:
+  the LLM works on files that match one of its patterns. Edit the list to fit the repository:
   add template files such as `**/*.liquid` or `**/*.njk`, and remove file types the repository
   doesn't use.
 
-If a copy still has unfilled values, the rule tells Claude to infer them from the repository and
+If a copy still has unfilled values, the rule tells the LLM to infer them from the repository and
 to tell you which ones are missing.
 
 ## Adopt a skill in a repository
@@ -329,8 +331,11 @@ skill relies on first.
    cp -r skills/next-task path/to/repository/.claude/skills/
    ```
 
+An agent that reads skills from another folder, such as Codex with `.agents/skills/`, takes the
+copy there instead.
+
 Start the skill by typing `/next-task`, with a task ID if you want a particular task. Its front
-matter sets `disable-model-invocation: true`, so Claude never starts it on its own.
+matter sets `disable-model-invocation: true`, so the LLM never starts it on its own.
 
 ## Website
 
