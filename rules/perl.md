@@ -676,8 +676,10 @@ file with an entry for every release.
 - When a Perl::Critic policy is wrong in one place, turn it off for that line or block alone, by
   name, with the reason in a comment above it:
   `## no critic (BuiltinFunctions::ProhibitStringyEval)`. Never write a bare `## no critic`, which
-  turns off every policy. Keep the `Miscellanea::ProhibitUselessNoCritic` policy on, which reports
-  an annotation that hides nothing.
+  turns off every policy. Turn on `Miscellanea::ProhibitUnrestrictedNoCritic`, which reports an
+  annotation that names no policy, and `Miscellanea::ProhibitUselessNoCritic`, which reports one
+  that hides nothing. Their severities, 3 and 2, are below `perlcritic`'s default of 5, so the
+  **Lint configuration** must lower the severity or include them by name.
 - Turn off a warning only by category, in the smallest block, with a reason:
   `no warnings 'recursion';`. Never write a bare `no warnings;`.
 - Don't write `use warnings FATAL => 'all'` in code that other projects use: a later perl that
