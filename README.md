@@ -164,6 +164,19 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   deprecations, YARD docs, gem READMEs and gemspec metadata, tests, RuboCop and its suppressions,
   and Bundler's lock file, checksums, and audit. It relies on `writing.md` for doc comments and
   error messages, so adopt both. The HTML that templates write also follows `web-front-end.md`.
+- [`rules/perl.md`](rules/perl.md): how to write Perl 5 as a senior engineer, covering what each
+  version from 5.10 to 5.44 adds, `use v5.xx` and its feature bundles, experimental features,
+  packages and object systems, traps such as context, string and number comparisons, `split`, and
+  autovivification, exceptions with `try`/`catch` and `croak`, three-argument `open` and commands
+  without a shell, logging, time and money, character encodings, text for users and its
+  translations through gettext, and untrusted input, from DBI placeholders and template escaping
+  to string `eval`, Storable, and patterns anchored with `\A` and `\z`. It also covers preforking
+  workers and forked processes, migrations, XS modules (C code that perl loads) and the foreign
+  function interface (FFI), public APIs and `$VERSION`, Plain Old Documentation (POD),
+  distribution READMEs and metadata, tests with Test2, Perl::Critic and its suppressions, and
+  dependencies locked with Carton and checked with CPAN::Audit. It relies on `writing.md` for POD
+  and error messages, so adopt both. The HTML that templates write also follows
+  `web-front-end.md`.
 - [`rules/roadmap-and-docs.md`](rules/roadmap-and-docs.md): how to plan and document a project
   in the style of Nadir's `docs/` folder, covering the numbered core documents, a roadmap of
   milestones and checkable tasks with a backlog of triggers, append-only decision records,
