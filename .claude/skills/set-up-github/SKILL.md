@@ -39,16 +39,17 @@ Bold names are values from the "Project details" of the adopted rules:
 - **Toolchain**, **Check commands**, **Dependency policy**, and **Test layout** from the language
   rules (`rust.md`, `kotlin.md`, `java.md`, `android.md`, `kotlin-multiplatform.md`, `swift.md`,
   `flutter.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, `cpp.md`, `php.md`, `go.md`,
-  `csharp.md`, and `ruby.md`), with **Lua version** in place of **Toolchain** in `lua.md`, the
-  **Python versions** and **Project tool** in its place in `python.md`, the **PHP versions** in
-  its place in `php.md`, the **Ruby versions** in its place in `ruby.md`, and the **Runtimes** and
+  `csharp.md`, `ruby.md`, and `perl.md`), with **Lua version** in place of **Toolchain** in
+  `lua.md`, the **Python versions** and **Project tool** in its place in `python.md`, the
+  **PHP versions** in its place in `php.md`, the **Ruby versions** in its place in `ruby.md`, the
+  **Perl versions** and **Dependency tool** in its place in `perl.md`, and the **Runtimes** and
   **Package manager** beside it in `typescript.md`; **Untrusted input** from `rust.md`,
   `kotlin.md`, `java.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, `cpp.md`, `php.md`,
-  `go.md`, `csharp.md`, and `ruby.md`;
+  `go.md`, `csharp.md`, `ruby.md`, and `perl.md`;
   **Sanitizer builds** from `c.md` and `cpp.md`; **Release** from the mobile rules; **Platforms**
   from `flutter.md`; **Code generation** from `flutter.md` and `go.md`; **Targets** from
   `kotlin-multiplatform.md`; **C boundary** from `lua.md`; **Native code** from `java.md`,
-  `python.md`, `typescript.md`, `php.md`, `go.md`, `csharp.md`, and `ruby.md`; and
+  `python.md`, `typescript.md`, `php.md`, `go.md`, `csharp.md`, `ruby.md`, and `perl.md`; and
   **Build and dependencies**, **Browser support**, and **Test tools** from `web-front-end.md`;
 - **Check commands**, **Assessment**, and **Errata** from `teaching-materials.md`;
 - the **Update map** and **Agent guide** from `roadmap-and-docs.md`, where it is adopted.
@@ -112,6 +113,7 @@ These hold for the whole run, and override anything a later step seems to allow:
    | `*.rockspec`, or `.lua` files | `lua.md` | none for Lua. C modules at the **C boundary** are `c-cpp` | none: Dependabot doesn't list LuaRocks among its ecosystems |
    | `package.json` | `typescript.md`, and `web-front-end.md` for a website | `javascript-typescript`. Node-API addons in C or C++ are `c-cpp` | `npm`, which also covers pnpm and Yarn, or `bun` |
    | `Gemfile`, a `*.gemspec`, or `.rb` files | `ruby.md`, or `web-front-end.md` for a Jekyll site | `ruby`. C extensions in the **Native code** are `c-cpp` | `bundler`, which reads the `Gemfile`, `Gemfile.lock`, and gemspecs |
+   | `cpanfile`, `Makefile.PL`, `Build.PL`, `dist.ini`, or `.pm` and `.pl` files | `perl.md` | none: CodeQL doesn't analyze Perl. XS code in C, in the **Native code**, is `c-cpp` | none: Dependabot doesn't list CPAN among its ecosystems |
    | `pyproject.toml`, `requirements.txt`, or `.py` files | `python.md`, or `teaching-materials.md` for a notebook environment | `python`. C and C++ extensions in the **Native code** are `c-cpp` | `pip`, which also covers Pipenv, pip-compile, and Poetry, or `uv` for a `uv.lock` |
    | `.c`, `.cpp`, `.h`, and other C and C++ files, usually beside a `CMakeLists.txt`, `meson.build`, `MODULE.bazel`, or `Makefile` | `c.md`, and `cpp.md` for the C++ code | `c-cpp` | `vcpkg` for a `vcpkg.json`, whose `builtin-baseline` it updates, and `bazel` for Bazel 7 to 9, both for version updates only, not security updates. None for Conan, which Dependabot doesn't list |
    | `composer.json`, or `.php` files | `php.md` | none: CodeQL doesn't analyze PHP. A PHP extension written in C, in the **Native code**, is `c-cpp` | `composer`, which reads `composer.json` and `composer.lock` |
@@ -218,6 +220,7 @@ Take the patterns from these sources, in this order:
 | `go.md` | built binaries, such as the one `go build ./cmd/<name>` writes as `/<name>` in the root, a `/bin/` folder, and GoReleaser's `dist/`; test binaries (`*.test`) that `go test -c` writes; coverage profiles that the **Check commands** write, such as `coverage.out`; and `go.work` and `go.work.sum`, which `go.md` says not to commit | `go.mod` and `go.sum`; `default.pgo`, which the compiler reads for profile-guided optimization; `testdata/`, including the failing fuzz inputs in `testdata/fuzz/`; the generated files that **Code generation** says are committed; and `vendor/` where the **Dependency policy** vendors modules |
 | `csharp.md` | `bin/` and `obj/`, or the `artifacts/` folder that `UseArtifactsOutput` writes instead; Visual Studio's `.vs/` and `*.user` files; test results in `TestResults/` and coverage reports; and packed `*.nupkg` and `*.snupkg` files. Keep development secrets in `dotnet user-secrets`, which stores them outside the repository | `global.json`; `Directory.Build.props`, `Directory.Build.targets`, and `Directory.Packages.props`; `packages.lock.json`; `.editorconfig`; `nuget.config`, as long as it holds no credentials; and the Public API analyzers' `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` |
 | `ruby.md` | `/.bundle/`, which holds the machine's Bundler settings; `vendor/bundle/`, where installed gems go when Bundler's `path` is set there; `coverage/`; `.yardoc/` and the generated `doc/`; a gem's built `pkg/` folder and `*.gem` files; in a Rails app, `log/*`, `tmp/*`, `storage/*`, compiled `public/assets`, and the keys that decrypt credentials, `config/master.key` and `config/credentials/*.key` | the `Gemfile`, `Gemfile.lock`, and gemspecs; `.ruby-version`; `.rubocop.yml` and `.rubocop_todo.yml`; and, in a Rails app, the encrypted `config/credentials.yml.enc` |
+| `perl.md` | `local/`, where Carton installs modules; what `perl Makefile.PL` and `make` write: `/Makefile`, `blib/`, `pm_to_blib`, `MYMETA.json`, and `MYMETA.yml`; Module::Build's `/Build` and `_build/`; Dist::Zilla's `.build/`; the folder and archive that `make dist` builds, such as `/My-Dist-0.01/` and `My-Dist-*.tar.gz`; Devel::Cover's `cover_db/`; Devel::NYTProf's `nytprof.out` and the `nytprof/` report folder; Code::TidyAll's `.tidyall.d/`; and an XS module's object files (`*.o`) and bootstrap files (`*.bs`) | the `cpanfile` and Carton's `cpanfile.snapshot`; `Makefile.PL`, `Build.PL`, or `dist.ini`; `MANIFEST` and `MANIFEST.SKIP`; `Changes`; `.perlcriticrc`, `.perltidyrc`, and `.proverc`; and `.perl-version` |
 | `web-front-end.md` | `node_modules/`, and the built site, such as `_site/`, `.jekyll-cache/`, or `dist/`, as **Build and dependencies** says | the lock files: `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, and `Gemfile.lock` |
 | `teaching-materials.md` | LaTeX's build files, `.ipynb_checkpoints/`, `__pycache__/`, `.venv/`, the built book (`_build/`), and nbgrader's `gradebook.db`, which holds student records | the sources, and PDFs only where the rule says to commit them |
 | Every repository | `.env` and `.env.*` with the exception `!.env.example`, and Claude Code's personal files, `.claude/settings.local.json` and `CLAUDE.local.md` | `.claude/settings.json`, `.claude/rules/`, `.claude/skills/`, `CLAUDE.md`, `AGENTS.md`, and `.github/` |

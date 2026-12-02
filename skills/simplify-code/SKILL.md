@@ -20,10 +20,11 @@ Bold names are values from the "Project details" of the adopted rules:
 
 - **Git access**, **Done checks**, **Never commit**, and **Breaking changes** from `commits.md`;
 - **Check commands**, **Test layout**, **Public API**, and **Published crates**,
-  **Published modules**, **Published rocks**, **Published packages**, **Published libraries**, or
-  **Published gems** from the language rules (`rust.md`, `kotlin.md`, `java.md`, `android.md`,
-  `kotlin-multiplatform.md`, `swift.md`, `flutter.md`, `lua.md`, `python.md`, `typescript.md`,
-  `c.md`, `cpp.md`, `php.md`, `go.md`, `csharp.md`, and `ruby.md`), with their
+  **Published modules**, **Published rocks**, **Published packages**, **Published libraries**,
+  **Published gems**, or **Published distributions** from the language rules (`rust.md`,
+  `kotlin.md`, `java.md`, `android.md`, `kotlin-multiplatform.md`, `swift.md`, `flutter.md`,
+  `lua.md`, `python.md`, `typescript.md`, `c.md`, `cpp.md`, `php.md`, `go.md`, `csharp.md`,
+  `ruby.md`, and `perl.md`), with their
   **Lint configuration**, **Style and lint configuration**, or, in `c.md` and `cpp.md`,
   **Build flags**, and their **Design docs**; **Static analysis** from `php.md`;
   **Performance budgets** from `lua.md`; and **Test tools** and **Browser support** from
@@ -56,9 +57,10 @@ These hold for the whole run, and override anything a later step seems to allow:
   and the same tests must pass after. Where they don't cover it, first write tests that pin down
   what it does now.
 - **Keep the public API.** The **Public API** and the **Published crates**, **Published modules**,
-  **Published rocks**, **Published packages**, **Published libraries**, or **Published gems** say
-  what other code depends on. Never change a public signature, a file format, a protocol, or a
-  name that other code calls, unless the user approves it under **Breaking changes**.
+  **Published rocks**, **Published packages**, **Published libraries**, **Published gems**, or
+  **Published distributions** say what other code depends on. Never change a public signature, a
+  file format, a protocol, or a name that other code calls, unless the user approves it under
+  **Breaking changes**.
 - **Don't fix while you simplify.** If the code looks wrong, report it and keep its current
   behavior. A fix is a change of its own, with its own test.
 - **Match the codebase.** Use the idioms the project already uses. Don't bring in a library, a
@@ -236,7 +238,7 @@ End with a summary that contains:
 ## Tools by language
 
 Use the tools the project already has first. The Clippy findings were checked with Clippy 0.1.99;
-the rest come from each tool's documentation.
+the rest come from each tool's documentation or source.
 
 | Language | Length, complexity, and simpler forms |
 | --- | --- |
@@ -253,4 +255,5 @@ the rest come from each tool's documentation.
 | Go | The compiler reports neither. golangci-lint's complexity linters, none of them in its `standard` set, with these default thresholds: `cyclop` (10), `gocyclo` and `gocognit` (30), `funlen` (60 lines or 40 statements), `nestif` (5), and `maintidx` (a maintainability index under 20). `gofmt -s` for simpler composite literals, slice expressions, and `range` clauses. `go fix ./...` (Go 1.26 and later), whose modernizers rewrite code to use newer features, such as `min`, `max`, and `range` over an integer; review its diff as you would a person's |
 | C# | The .NET SDK's code metrics rules, which even `AnalysisMode` `All` leaves off, so each needs a severity in `.editorconfig`, with these default thresholds: CA1502 (cyclomatic complexity, 25), CA1505 (a maintainability index under 10), and CA1506 (class coupling, 95 for a type and 40 for a member). Change the limits in a `CodeMetricsConfig.txt` added as an `AdditionalFiles` item. SonarAnalyzer.CSharp's S3776 (cognitive complexity, 15), S107 (7 parameters), S138 (80 lines), and S1541 (cyclomatic complexity, 10), all off in the NuGet package until `.editorconfig` turns them on. IDE rules for simpler forms, such as IDE0066 (use a `switch` expression), IDE0046 (a conditional expression for a `return`), IDE0090 (simplify `new`), and IDE0300–IDE0306 (collection expressions) |
 | Ruby | RuboCop's `Metrics` cops, on by default, with these thresholds: `MethodLength` (10 lines), `AbcSize` (17), `CyclomaticComplexity` (7), `PerceivedComplexity` (8), `ClassLength` and `ModuleLength` (100 lines), `BlockLength` (25 lines), `ParameterLists` (5), and `BlockNesting` (3). Its `Style` cops for simpler forms, such as `Style/GuardClause`, `Style/SafeNavigation`, and `Style/IfUnlessModifier`. Check the **Lint configuration** for the limits the project changed, and for projects on Standard, which sets its own |
+| Perl | Perl itself reports neither. Perl::Critic's complexity policies, each at severity 3, below `perlcritic`'s default of 5, so they run only at `--severity 3` or lower, or when the **Lint configuration** turns them on, with these defaults: `Subroutines::ProhibitExcessComplexity` and `Modules::ProhibitExcessMainComplexity` (a McCabe complexity of 20, for a sub and for the code outside subs), `ControlStructures::ProhibitDeepNests` (5 levels), `Subroutines::ProhibitManyArgs` (5 arguments), `ControlStructures::ProhibitCascadingIfElse` (2 `elsif` branches), `BuiltinFunctions::ProhibitComplexMappings` (1 statement in a `map` block), and `RegularExpressions::ProhibitComplexRegexes` (60 characters in a pattern) |
 | Any language | Duplicated code: jscpd (`npx jscpd <path>`) and PMD's CPD (`pmd cpd --minimum-tokens 100 --dir <path>`), which both cover every language in this table |
