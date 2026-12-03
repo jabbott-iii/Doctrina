@@ -1,3 +1,6 @@
+<p align="center"><a href="https://jabbott.dev/Doctrina/"><img src="site/assets/img/banner.png"
+  width="1280" alt="Doctrina's website: rules, skills, and courses for LLM coding agents"></a></p>
+
 # Doctrina
 
 Doctrina holds rules and skills for large language model (LLM) coding agents, shared across
@@ -384,9 +387,10 @@ search the web and cite what they find):
   [llmstxt.org](https://llmstxt.org/) proposes, and links to every rule's and skill's Markdown,
   which the build copies next to its page, such as `rules/writing.md`.
 
-`site/share.py` draws the link-preview images and the books' `favicon.ico` into
-`site/assets/img/` with headless Chrome. Run it after adding a course, changing a course's title,
-or changing the icon, and commit the images:
+`site/share.py` draws the link-preview images, the banner at the top of this README, and the books'
+`favicon.ico` into `site/assets/img/` with headless Chrome. The banner names each course, like
+Doctrina's own preview image. Run the script after adding a course, changing a course's title, or
+changing the icon, and commit the images:
 
 ```bash
 .venv/bin/python site/share.py

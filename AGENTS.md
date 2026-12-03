@@ -37,7 +37,7 @@ Codex.
   `site/` itself, and keep each README entry a bullet that starts with its linked path and a
   colon. The build writes to `site/_build/`, which `.gitignore` excludes. Each course's
   `myst.yml` extends `site/books.yml`. After adding a course or changing a course's title, run
-  `site/share.py` to redraw the link-preview images, and commit them.
+  `site/share.py` to redraw the link-preview images and the README's banner, and commit them.
 
 ## Keep each copy in sync with its source
 

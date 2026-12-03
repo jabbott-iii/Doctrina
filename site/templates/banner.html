@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <!-- The README's 1280 x 400 banner, which site/share.py fills in and photographs at twice that
+       size. Its rounded corners stay transparent, so it sits on GitHub's light and dark themes. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Saira:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ css }}">
+  <style>
+    html, body { width: 1280px; height: 400px; overflow: hidden; background: transparent; }
+    body { display: block; min-height: 0; }
+    /* contain: paint clips the backdrop, which is fixed to the window, to the rounded frame. */
+    .frame {
+      position: relative; width: 1280px; height: 400px;
+      background: var(--bg); border-radius: 22px;
+      overflow: hidden; contain: paint;
+    }
+    .frame::after {
+      content: ""; position: absolute; inset: 0; z-index: 2;
+      border: 1px solid var(--line-2); border-radius: inherit; pointer-events: none;
+    }
+    /* The circuits and nerve cells are wider than the site's 2:5, so they read at banner height. */
+    .space__art { width: 340px; max-width: none; aspect-ratio: auto; }
+    .banner {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: center; gap: 54px;
+      height: 100%; padding-bottom: 6px;
+    }
+    .banner__emblem { position: relative; display: grid; place-items: center; }
+    .banner__ring {
+      display: grid; place-items: center;
+      width: 196px; height: 196px;
+      border: 1.5px dashed rgba(92, 203, 203, 0.32); border-radius: 50%;
+      /* A dark disc, so the circuit traces end at the ring instead of crossing the emblem. */
+      background: radial-gradient(closest-side, var(--bg) 82%, rgba(11, 12, 13, 0.6));
+    }
+    .banner__ring .hex-avatar { --size: 128px; }
+    .banner__wire {
+      position: absolute; top: 50%; left: calc(100% + 6px); width: 30px; height: 1.5px;
+      background: var(--teal); opacity: 0.6;
+    }
+    .banner__text { display: flex; flex-direction: column; align-items: flex-start; }
+    .banner__kicker {
+      margin: 0 0 10px;
+      color: var(--teal); font: 600 20px/1 var(--font); letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .banner__title {
+      margin: 0 -0.22em 0 -0.04em;
+      color: var(--text); font: 600 94px/0.95 var(--font); letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+    .banner__sub { margin: 12px 0 0; color: var(--text-2); font: 500 27px/1.2 var(--font); }
+    .banner__tags {
+      display: flex; gap: 30px; margin: 22px 0 0; padding: 0; list-style: none;
+      color: var(--text-2); font: 600 18px/1 var(--font); letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .banner__tags li { display: flex; align-items: center; gap: 11px; }
+    .banner__tags li::before {
+      content: ""; width: 14px; height: 16px; background: var(--tag);
+      clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    }
+    /* A signal line along the foot, bronze to teal to purple, like the backdrop's two sides. */
+    .banner__signal {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--bronze) 18%, var(--teal) 50%,
+        var(--purple) 82%, transparent);
+      opacity: 0.75;
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+{{ backdrop }}
+    <main class="banner">
+      <div class="banner__emblem">
+        <span class="banner__ring">
+          <span class="hex-avatar">
+            <span class="hex-avatar__inner">{{ mark }}</span>
+          </span>
+        </span>
+        <span class="banner__wire"></span>
+      </div>
+      <div class="banner__text">
+        <p class="banner__kicker">{{ kicker }}</p>
+        <h1 class="banner__title">{{ title }}</h1>
+        <p class="banner__sub">{{ sub }}</p>
+        <ul class="banner__tags">{{ tags }}</ul>
+      </div>
+    </main>
+    <span class="banner__signal"></span>
+  </div>
+</body>
+</html>

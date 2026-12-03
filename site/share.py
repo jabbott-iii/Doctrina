@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Draw the website's link-preview images into site/assets/img/ with headless Chrome.
+"""Draw the website's link-preview images and the README's banner into site/assets/img/ with
+headless Chrome.
 
 Social sites and chat apps show a page's preview image (its og:image) when someone shares a link
 to it. Doctrina's own pages use share-doctrina.png, and each course's pages use share-<code>.png,
-such as share-lua101.png. It also draws favicon.ico from favicon.svg, for the course books, whose
+such as share-lua101.png. banner.png tops README.md, and names the same skills, rules, and courses
+as share-doctrina.png. It also draws favicon.ico from favicon.svg, for the course books, whose
 pages link to favicon.ico. Run this after adding a course, changing a course's title, or changing
 favicon.svg, then commit the images:
 
@@ -25,6 +27,8 @@ from pathlib import Path
 import build
 
 WIDTH, HEIGHT = 1200, 630
+# The README's banner, drawn at twice this size so it stays sharp on high-density screens.
+BANNER_SIZE, BANNER_SCALE = (1280, 400), 2
 ACCENTS = {"amber": "#f2c200", "teal": "#5ccbcb", "green": "#3ddc97", "rust": "#f09a4a",
            "violet": "#a58cff"}
 
@@ -39,32 +43,42 @@ def find_chrome() -> str:
     build.fail("share.py can't find Chrome; set CHROME to its path")
 
 
-def card(kicker: str, title: str, sub: str, tags: list[tuple[str, str]]) -> str:
-    template = (build.SITE / "templates/share.html").read_text(encoding="utf-8")
+def fill(template: str, tags: list[tuple[str, str]], **values: str) -> str:
+    """Fill one of the image templates in site/templates/, with the stylesheet, backdrop, mark,
+    and hexagon-bulleted tags that every image shares."""
     return build.render(
-        template,
+        (build.SITE / "templates" / template).read_text(encoding="utf-8"),
         css=(build.SITE / "assets/css/style.css").as_uri(),
         backdrop=(build.SITE / "templates/backdrop.html").read_text(encoding="utf-8").rstrip(),
         mark=build.icon("mark", "hex-avatar__mark"),
-        kicker=build.esc(kicker),
-        title=build.esc(title),
-        sub=f'<p class="card__sub">{build.esc(sub)}</p>' if sub else "",
         tags="".join(
             f'<li style="--tag: {ACCENTS[accent]}">{build.esc(text)}</li>' for text, accent in tags
         ),
+        **values,
     )
 
 
+def card(kicker: str, title: str, sub: str, tags: list[tuple[str, str]]) -> str:
+    return fill("share.html", tags, kicker=build.esc(kicker), title=build.esc(title),
+                sub=f'<p class="card__sub">{build.esc(sub)}</p>' if sub else "")
+
+
+def banner(kicker: str, title: str, sub: str, tags: list[tuple[str, str]]) -> str:
+    return fill("banner.html", tags, kicker=build.esc(kicker), title=build.esc(title),
+                sub=build.esc(sub))
+
+
 def photograph(chrome: str, page: str, dest: Path, scratch: Path,
-               size: tuple[int, int] = (WIDTH, HEIGHT)) -> None:
-    """Screenshot an HTML page at the given size, with a transparent background where the page
-    has none. A separate profile keeps Chrome from touching the profile of a Chrome that's open."""
+               size: tuple[int, int] = (WIDTH, HEIGHT), scale: int = 1) -> None:
+    """Screenshot an HTML page at the given size in CSS pixels, scale times as many image pixels
+    across and down, with a transparent background where the page has none. A separate profile
+    keeps Chrome from touching the profile of a Chrome that's open."""
     source = scratch / f"{dest.stem}.html"
     source.write_text(page, encoding="utf-8")
     result = subprocess.run(
         [
             chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-            f"--user-data-dir={scratch / 'profile'}", "--force-device-scale-factor=1",
+            f"--user-data-dir={scratch / 'profile'}", f"--force-device-scale-factor={scale}",
             "--force-prefers-reduced-motion", f"--window-size={size[0]},{size[1]}",
             "--default-background-color=00000000", "--virtual-time-budget=5000",
             "--allow-file-access-from-files", f"--screenshot={dest}", source.as_uri(),
@@ -105,10 +119,9 @@ def main() -> None:
             (c.label, build.COURSE_ACCENTS[i % len(build.COURSE_ACCENTS)])
             for i, c in enumerate(courses)
         ]
-        cards = {
-            "doctrina": card("jabbott.dev // Library", "Doctrina",
-                             "Rules, skills, and courses for LLM coding agents", tags),
-        }
+        kicker, title, sub = ("jabbott.dev // Library", "Doctrina",
+                              "Rules, skills, and courses for LLM coding agents")
+        cards = {"doctrina": card(kicker, title, sub, tags)}
         for i, course in enumerate(courses):
             accent = build.COURSE_ACCENTS[i % len(build.COURSE_ACCENTS)]
             cards[course.code] = card("Doctrina // Free course", course.label, course.name,
@@ -118,6 +131,10 @@ def main() -> None:
             dest = images / f"share-{name}.png"
             photograph(chrome, page, dest, scratch)
             print(f"Drew {dest.relative_to(build.ROOT)}")
+        dest = images / "banner.png"
+        photograph(chrome, banner(kicker, title, sub, tags), dest, scratch, size=BANNER_SIZE,
+                   scale=BANNER_SCALE)
+        print(f"Drew {dest.relative_to(build.ROOT)}")
         draw_favicon(chrome, scratch)
 
 
