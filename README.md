@@ -289,6 +289,20 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   that only an administrator can change rather than changing them. It relies on `commits.md`,
   `writing.md`, and the language rules, and uses `roadmap-and-docs.md` and
   `teaching-materials.md` where they are adopted.
+- [`skills/apply-apache-license/`](skills/apply-apache-license/SKILL.md):
+  `/apply-apache-license [pieces] [check]` puts a project under the Apache License 2.0 and keeps
+  it there. It copies the license's text, fetched from apache.org and checked against its hash,
+  into the root and into every crate, module, and package that is built or published on its own,
+  and sets each manifest's license field. It adds the license's header, with the copyright holder
+  you name, to every source file the project wrote, in each language's comment syntax and below
+  the lines that must come first, and leaves third-party and generated code alone. It keeps a
+  `NOTICE` of the third-party software each release contains, and, if you choose, the software
+  it only downloads, builds, or tests with, giving each one's version, license, and copyright, and
+  it copies their license files. It flags licenses for you to decide on, such as copyleft ones,
+  rather than give legal advice, and can follow the REUSE specification so a tool checks every
+  file. With `check`, it only reports what is missing or out of date. It relies on `commits.md`
+  and `writing.md`, and uses `dependencies.md`, the language rules, `teaching-materials.md`, and
+  `roadmap-and-docs.md` where they are adopted.
 
 ## Adopt a rule in a repository
 
