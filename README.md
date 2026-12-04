@@ -207,6 +207,19 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   such as `roadmap`, it builds only that piece and what it needs. It relies on
   `roadmap-and-docs.md`, `commits.md`, and `writing.md`, and uses `dependencies.md` and
   `testing.md` where they are adopted.
+- [`skills/add-roadmap-tasks/`](skills/add-roadmap-tasks/SKILL.md): `/add-roadmap-tasks [work]`
+  extends `/build-roadmap-and-docs` to work that comes up once the roadmap exists: a feature, a
+  bug, an issue, or a backlog item whose trigger has happened. It first checks whether a task, the
+  backlog, or the code already covers the work, and whether a non-goal or a decision rules it
+  out. It places each new task in the first open milestone whose goal the work serves, with the
+  next ID that milestone has never used, and writes it in the roadmap's shape, with its
+  dependencies, acceptance criteria, and exact checks. In the same change, it updates the
+  documents the work touches: planned spec sections, decision records drafted as `Proposed`, the
+  feature list, the milestone's gate, the agent guide, and the status counts. It proposes every
+  change before it writes, and never ticks a task or rewrites a finished one. With `backlog:`, it
+  adds a backlog item with its trigger instead, and given nothing, it finds work the documents
+  promise that no task covers. It relies on `roadmap-and-docs.md`, `commits.md`, and
+  `writing.md`, and runs the roadmap check from `build-roadmap-and-docs`, so adopt that skill too.
 - [`skills/next-task/`](skills/next-task/SKILL.md): `/next-task [task-id]` works through the
   roadmap one task at a time. It picks the next unblocked task (or the one named), asks the
   questions and checks the decisions the task depends on, makes the smallest complete change,
