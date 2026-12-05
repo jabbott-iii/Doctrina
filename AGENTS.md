@@ -88,6 +88,18 @@ setting in `agents/openai.yaml` inside its skill folder.
 - Put each skill in its own folder, `skills/<name>/SKILL.md`, with `name`, `description`, and
   `argument-hint` front matter. Add `disable-model-invocation: true` to a skill that only the
   user should start.
+- Also give it the optional front matter of the
+  [Agent Skills specification](https://agentskills.io/specification), the format that
+  [skills.sh](https://skills.sh/) and its `npx skills` installer use: `license: MIT`, and a
+  `metadata` map with `author: "Joseph Abbott III"` and `version: "1.0.0"`. Quote the `author`
+  and `version` values, because the specification allows only text values in `metadata`. These
+  fields describe the skill itself, not a repository that adopts it.
+- Keep `name` the same as the folder name, in lowercase letters, digits, and single hyphens, and
+  no longer than 64 characters. Keep `description` to 1,024 characters or fewer. The
+  specification requires both.
+- Raise a skill's `version` in the commit that changes it: the patch number for a `fix` or
+  `docs` change, the minor number for a `feat` change, and the major number for a breaking
+  change, such as a renamed argument.
 - Give a skill no values of its own. Say near its top which rules it relies on, and refer to
   their values by their bold names, so a repository fills each value in once, in the rule.
 - List the new skill in `README.md`'s "Skills" section in the same commit.

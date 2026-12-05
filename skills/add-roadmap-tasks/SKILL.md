@@ -3,6 +3,10 @@ name: add-roadmap-tasks
 description: "Add new work to an existing roadmap as checkable tasks or backlog items, and update the specs, decision records, and feature list the work affects."
 argument-hint: "[a description of the work, \"backlog: <item>\", or an issue such as #42; empty finds promised work that no task covers]"
 disable-model-invocation: true
+license: MIT
+metadata:
+  author: "Joseph Abbott III"
+  version: "1.0.0"
 ---
 
 # Add tasks to the roadmap

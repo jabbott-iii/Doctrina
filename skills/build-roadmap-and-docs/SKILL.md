@@ -3,6 +3,10 @@ name: build-roadmap-and-docs
 description: "Build a project's planning and design documents from a description or its code: overview, core documents, roadmap, decision records, specs, and feature list."
 argument-hint: "[a project description, or one piece such as \"roadmap\"; empty builds what is missing]"
 disable-model-invocation: true
+license: MIT
+metadata:
+  author: "Joseph Abbott III"
+  version: "1.0.0"
 ---
 
 # Build the roadmap and the documents
