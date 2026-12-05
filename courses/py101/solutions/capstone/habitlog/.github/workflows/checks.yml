@@ -1,0 +1,24 @@
+name: "Checks"
+
+on: [push]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Check out the repository"
+        uses: actions/checkout@v7
+      - name: "Set up Python"
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: "Install habitlog and the tools"
+        run: python -m pip install -r requirements-dev.txt -e .
+      - name: "Lint"
+        run: python -m ruff check
+      - name: "Check the formatting"
+        run: python -m ruff format --check
+      - name: "Check the types"
+        run: python -m mypy src
+      - name: "Run the tests"
+        run: python -m pytest

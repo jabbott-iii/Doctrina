@@ -1,0 +1,131 @@
+# The PY101 website, built with Jupyter Book 2 from this folder:
+#   jupyter book start          (preview)
+#   jupyter book build --html   (writes _build/html)
+version: 1
+extends:
+  - ../../site/books.yml
+project:
+  title: "PY101: Python from First Program to Portfolio"
+  description: "A free, self-paced course that takes complete beginners from their first line of Python to intermediate programs and three portfolio projects."
+  license:
+    content: CC-BY-4.0
+    code: MIT
+  # Answer keys, the instructor's plan, and the tools stay out.
+  exclude:
+    - "solutions/**"
+    - "PLAN.md"
+    - "tools/**"
+  math:
+    '\bigO': 'O\left(#1\right)'
+  toc:
+    - file: README.md
+    - file: setup.md
+    - file: notation.md
+    - title: "Module 1: First programs"
+      children:
+        - file: modules/01-first-programs/index.md
+        - file: modules/01-first-programs/lab01.ipynb
+        - file: modules/01-first-programs/practice.md
+    - title: "Module 2: Values, variables, and expressions"
+      children:
+        - file: modules/02-values-variables-and-expressions/index.md
+        - file: modules/02-values-variables-and-expressions/lab02.ipynb
+        - file: modules/02-values-variables-and-expressions/practice.md
+    - title: "Module 3: Decisions"
+      children:
+        - file: modules/03-decisions/index.md
+        - file: modules/03-decisions/lab03.ipynb
+        - file: modules/03-decisions/practice.md
+    - title: "Module 4: Loops"
+      children:
+        - file: modules/04-loops/index.md
+        - file: modules/04-loops/lab04.ipynb
+        - file: modules/04-loops/practice.md
+    - title: "Module 5: Functions"
+      children:
+        - file: modules/05-functions/index.md
+        - file: modules/05-functions/lab05.ipynb
+        - file: modules/05-functions/practice.md
+    - title: "Module 6: Strings and text"
+      children:
+        - file: modules/06-strings-and-text/index.md
+        - file: modules/06-strings-and-text/lab06.ipynb
+        - file: modules/06-strings-and-text/practice.md
+    - title: "Module 7: Lists and tuples"
+      children:
+        - file: modules/07-lists-and-tuples/index.md
+        - file: modules/07-lists-and-tuples/lab07.ipynb
+        - file: modules/07-lists-and-tuples/practice.md
+    - title: "Module 8: Dictionaries and sets"
+      children:
+        - file: modules/08-dictionaries-and-sets/index.md
+        - file: modules/08-dictionaries-and-sets/lab08.ipynb
+        - file: modules/08-dictionaries-and-sets/practice.md
+    - file: self-tests/self-test-1.md
+    - title: "Module 9: Scripts, modules, and the command line"
+      children:
+        - file: modules/09-scripts-modules-and-the-command-line/index.md
+        - file: modules/09-scripts-modules-and-the-command-line/lab09.ipynb
+        - file: modules/09-scripts-modules-and-the-command-line/practice.md
+    - title: "Module 10: Version control with Git and GitHub"
+      children:
+        - file: modules/10-version-control-with-git-and-github/index.md
+        - file: modules/10-version-control-with-git-and-github/lab10.ipynb
+        - file: modules/10-version-control-with-git-and-github/practice.md
+    - title: "Module 11: Files and data formats"
+      children:
+        - file: modules/11-files-and-data-formats/index.md
+        - file: modules/11-files-and-data-formats/lab11.ipynb
+        - file: modules/11-files-and-data-formats/practice.md
+    - title: "Module 12: Errors, exceptions, and debugging"
+      children:
+        - file: modules/12-errors-exceptions-and-debugging/index.md
+        - file: modules/12-errors-exceptions-and-debugging/lab12.ipynb
+        - file: modules/12-errors-exceptions-and-debugging/practice.md
+    - title: "Module 13: Testing with pytest"
+      children:
+        - file: modules/13-testing-with-pytest/index.md
+        - file: modules/13-testing-with-pytest/lab13.ipynb
+        - file: modules/13-testing-with-pytest/practice.md
+    - file: self-tests/self-test-2.md
+    - title: "Module 14: Classes and objects"
+      children:
+        - file: modules/14-classes-and-objects/index.md
+        - file: modules/14-classes-and-objects/lab14.ipynb
+        - file: modules/14-classes-and-objects/practice.md
+    - title: "Module 15: Inheritance, composition, and special methods"
+      children:
+        - file: modules/15-inheritance-composition-and-special-methods/index.md
+        - file: modules/15-inheritance-composition-and-special-methods/lab15.ipynb
+        - file: modules/15-inheritance-composition-and-special-methods/practice.md
+    - title: "Module 16: Generators, decorators, and context managers"
+      children:
+        - file: modules/16-generators-decorators-and-context-managers/index.md
+        - file: modules/16-generators-decorators-and-context-managers/lab16.ipynb
+        - file: modules/16-generators-decorators-and-context-managers/practice.md
+    - title: "Module 17: Databases and web APIs"
+      children:
+        - file: modules/17-databases-and-web-apis/index.md
+        - file: modules/17-databases-and-web-apis/lab17.ipynb
+        - file: modules/17-databases-and-web-apis/practice.md
+    - title: "Module 18: Packaging and quality tools"
+      children:
+        - file: modules/18-packaging-and-quality-tools/index.md
+        - file: modules/18-packaging-and-quality-tools/lab18.ipynb
+        - file: modules/18-packaging-and-quality-tools/practice.md
+    - file: self-tests/self-test-3.md
+    - title: "Assignments"
+      children:
+        - file: assignments/pa1/pa1.ipynb
+        - file: assignments/pa2/pa2.ipynb
+        - file: assignments/project1/project1.md
+        - file: assignments/project2/project2.md
+        - file: assignments/pa3/pa3.ipynb
+        - file: assignments/capstone/capstone.md
+    - file: ERRATA.md
+site:
+  template: book-theme
+  options:
+    # Keep the folders in URLs, so each module's index.md and practice.md get their own
+    # address (modules/first-programs/practice) instead of colliding.
+    folders: true
