@@ -834,7 +834,8 @@ def skills_page(skills: list[Skill], rule_names: set[str], site_url: str) -> Pag
           <li>Adopt the <a href="../rules/">rules</a> the skill relies on, which its description
             names.</li>
           <li>Copy the skill’s folder into the folder the agent reads skills from, such as
-            <code>.claude/skills/</code> or <code>.agents/skills/</code>.</li>
+            <code>.claude/skills/</code> or <code>.agents/skills/</code>, or install it with
+            <a href="https://skills.sh/">skills.sh</a>’s <code>npx skills add</code>.</li>
           <li>Type the skill’s command, such as <code>/next-task</code>, in the agent.</li>
         </ol>
         {readme_link("adopt-a-skill-in-a-repository")}

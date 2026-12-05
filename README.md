@@ -377,6 +377,19 @@ skill relies on first.
 An agent that reads skills from another folder, such as Codex with `.agents/skills/`, takes the
 copy there instead.
 
+You can also install a skill with the `skills` command-line tool from
+[skills.sh](https://skills.sh/), which needs Node.js. Run it in the repository:
+
+```bash
+npx skills add jabbott-iii/Doctrina --skill next-task -a claude-code --copy
+```
+
+The command copies the skill's folder into `.claude/skills/next-task/`. Replace `claude-code` with
+`codex` to install it into `.agents/skills/` instead, or add `--list` to see every Doctrina skill
+without installing any. The tool doesn't install the rules a skill relies on, so adopt those
+first, as above. It reports each install to skills.sh, which is how a skill gets listed there;
+set `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` to turn that off.
+
 Start the skill by typing `/next-task`, with a task ID if you want a particular task. Its front
 matter sets `disable-model-invocation: true`, so the LLM never starts it on its own.
 
