@@ -6,7 +6,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: "Joseph Abbott III"
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Find and patch security vulnerabilities
@@ -73,6 +73,9 @@ These hold for the whole run, and override anything a later step seems to allow:
 - **Never use a secret you find.** Don't sign in with it, call an API with it, or check whether
   it still works: that is using someone else's credentials. Never repeat its value either; name
   its kind, its file and line, and the commit, and nothing of the value itself.
+- **Keep secret values out of this conversation.** Run every secret scanner with its values
+  hidden, and search in ways that print where a match is, not the matching text, as "Look for
+  secrets" shows. Whatever a command prints reaches your context and the conversation's history.
 - **Keep findings private.** Report vulnerabilities only to the user, in this conversation.
   Don't open an issue or a pull request about one, post about it, or write its details into a
   file that will be public, until the user decides how to disclose it.
@@ -138,9 +141,23 @@ something your work broke.
 - Scan the working tree and every commit for API keys, tokens, passwords, private keys,
   connection strings, `.env` files, keystores and certificates with private keys (`.jks`,
   `.keystore`, `.p12`, `.pem`), and signing configurations.
-- Prefer a scanner that only matches patterns, such as gitleaks (see "Tools"). Without one,
-  search the history in a way that lists commits and files but not the matching lines:
-  `git log --all -G '<pattern>' --format='%h %ad %s' --date=short --name-only`.
+- Prefer a scanner that only matches patterns, such as gitleaks (see "Tools"), and always run it
+  with `--redact`, which hides each value in its output. Without `--redact`, `-v` prints every
+  secret it finds in full. With it, `-v` still prints each finding's rule, file, line, and
+  commit. The first command scans the history, and the second the files in the working tree:
+
+  ```bash
+  gitleaks git --redact -v
+  ```
+
+  ```bash
+  gitleaks dir --redact -v
+  ```
+
+- Without a scanner, search in a way that prints where each match is but not the matching text.
+  This command lists the commits and files in the history:
+  `git log --all -G '<pattern>' --format='%h %ad %s' --date=short --name-only`. This one lists
+  the files and line numbers in the working tree: `grep -rnIE '<pattern>' . | cut -d: -f1,2`.
 - Check that `.gitignore` covers the files that hold secrets.
 - Anything shipped in a web page or an app is public. An API key in front-end code, an Android app
   package (APK), or an iOS app bundle is as exposed as one in the repository; the language rules say
@@ -418,7 +435,7 @@ data when they run, and the ground rules say to ask before a tool sends anything
 
 | Area | Tools |
 | --- | --- |
-| Secrets | gitleaks: `gitleaks git` scans the history, `gitleaks dir` scans files, and `--redact` hides the values in its output. It only matches patterns, and now receives security fixes only. TruffleHog only with `--no-verification`, because otherwise it checks each secret it finds against the provider |
+| Secrets | gitleaks, always with `--redact`, which hides the values in its output: `gitleaks git --redact -v` scans the history, and `gitleaks dir --redact -v` scans files. It only matches patterns, and now receives security fixes only. TruffleHog only with `--no-verification`, because otherwise it checks each secret it finds against the provider. TruffleHog has no option to hide values, and its JSON output holds each one in full, even in its `Redacted` field, so keep only where each secret is: `trufflehog git file://. --no-verification --json \| jq -c '{DetectorName, SourceMetadata}'` |
 | Dependencies | OSV-Scanner (`osv-scanner scan source -r .`) reads Cargo, npm, Dart, and Gradle lock files, Python requirements files, Conan's `conan.lock`, Composer's `composer.lock`, Go's `go.mod`, NuGet's `packages.lock.json`, and Bundler's `Gemfile.lock`, but not Swift packages or vcpkg's `vcpkg.json`, and has an `--offline` mode with a local database. The ecosystems' own audits: `cargo audit` or `cargo deny check advisories`, `npm audit`, `pip-audit -r requirements.txt`, `composer audit`, `govulncheck ./...`, which reports only the vulnerabilities in code the program can call, `dotnet list package --vulnerable --include-transitive`, bundler-audit's `bundle-audit check --update`, and CPAN::Audit's `cpan-audit deps .`, which reads the `cpanfile` or Carton's `cpanfile.snapshot`. cargo-geiger counts the `unsafe` code in a crate's dependencies |
 | Code, many languages | Semgrep (`semgrep scan --config p/default`) supports Rust, Kotlin, Swift, Java, JavaScript, TypeScript, Python, PHP, Go, C#, and Ruby, with Dart and Lua experimental, and C and C++ analyzed one function at a time, with community rules; it sends usage metrics whenever it pulls rules from its registry, unless you pass `--metrics=off`. CodeQL, through GitHub code scanning, covers C and C++, C#, Go, Java and Kotlin, JavaScript and TypeScript, Python, Ruby, Rust, Swift (analyzed on macOS only), and GitHub Actions workflows, but not PHP. Neither covers Perl |
 | Code, one language | Bandit (`bandit -r <path>`) for Python. eslint-plugin-security for JavaScript, whose findings need triage because many are false positives. Android Lint's Security checks, such as `SetJavaScriptEnabled`, `AddJavascriptInterface`, `TrustAllX509TrustManager`, `BadHostnameVerifier`, `ExportedService`, `UnsafeIntentLaunch`, and `InsecureBaseConfiguration`. Miri for undefined behavior in `unsafe` Rust. SpotBugs with its Find Security Bugs plugin for Java. For C and C++: the sanitizers in the **Sanitizer builds**, and a fuzzer such as libFuzzer or AFL++ running under them, which turn memory bugs into reports with a stack trace; clang-tidy's `cert-*` checks and the Clang Static Analyzer's `clang-analyzer-security.*` checkers; and Flawfinder (`flawfinder <path>`), which lists calls to risky functions, such as `strcpy` and `system`, by risk level, and needs triage, because it matches function names without following the data. For PHP: Psalm's taint analysis (`psalm --taint-analysis`, which Psalm 7 runs by default), which follows input to each sink and reports a path as an issue such as `TaintedSql`, `TaintedHtml`, `TaintedShell`, `TaintedInclude`, `TaintedUnserialize`, or `TaintedSSRF`. For Go: gosec (`gosec ./...`), whose rules include G101 for hard-coded credentials, G112 for a server without a `ReadHeaderTimeout`, G204 for a command built from a variable, G402 for `InsecureSkipVerify`, and G404 for `math/rand`; and the race detector (`go test -race ./...`), because a data race in Go can corrupt memory. For C#: the .NET SDK's security analyzers, such as CA2100 and CA3001–CA3012 for injection, CA5394 for insecure randomness, and CA2300–CA2330 for insecure deserializers, which are off by default, even in `latest-recommended` mode, until `AnalysisMode` is `All` or `.editorconfig` sets each rule's severity. For Rails: Brakeman (`brakeman --no-pager`), which reports SQL injection, cross-site scripting, command injection, mass assignment, and, as remote code execution, unsafe deserialization and `constantize` on input; its license, the Brakeman Public Use License, isn't one the Open Source Initiative approves. For Perl: Perl::Critic, whose `InputOutput::ProhibitTwoArgOpen` and `BuiltinFunctions::ProhibitStringyEval` run at its default severity of 5, and whose `security` theme selects the policies tagged for security at every severity with `perlcritic --theme security --severity 1`; and taint mode (`perl -T`, or `prove -T` for the tests), which makes perl die where data from outside the program reaches a shell command or a change to a file without first passing through a pattern that untaints it |
