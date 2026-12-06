@@ -554,7 +554,8 @@ finds. Its crawler runs daily, and a new release reaches users with no other ste
 CLI installs the latest release's zip file.
 
 1. Add the topic. On the repository's page, select the gear next to **About**, add
-   `gemini-cli-extension` under **Topics**, and select **Save changes**. Or run:
+   `gemini-cli-extension` under **Topics**, and select **Save changes**. GitHub allows at most 20
+   topics, so remove one first if the repository has 20. Or run:
 
    ```bash
    gh repo edit jabbott-iii/Doctrina --add-topic gemini-cli-extension
