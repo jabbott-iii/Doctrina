@@ -1,7 +1,10 @@
 /* Doctrina's website, in the look of jabbott.dev: a dark "capsuleer UI" with a deep-space
-   backdrop, translucent hairline panels, teal signal accents, and squared uppercase type. The
-   tokens and most components come from jabbott.dev's stylesheet, trimmed to what these pages use. */
+   backdrop, translucent hairline panels, teal signal accents, and squared uppercase type. A light
+   theme swaps the color tokens; see "Light theme" below. The tokens and most components come
+   from jabbott.dev's stylesheet, trimmed to what these pages use. */
 
+/* Dark theme, the default. Rules use these tokens instead of literal colors, so the light theme
+   only has to redefine the tokens. */
 :root {
   --bg: #0b0c0d;
   --panel: rgba(16, 19, 21, 0.78);
@@ -13,11 +16,19 @@
   --text: #eef2f3;
   --text-2: #b3bdc1;
   --text-3: #7d898e;
+  /* --tint is the color with the most contrast against the page. Mixed in at a few percent, it
+     makes hover washes, scan lines, and grid lines; mixed with an accent, it makes hover labels. */
+  --tint: #fff;
+  /* Shadows mix this color with transparent; the light theme gives it an alpha to soften them. */
+  --shadow: #000;
   --teal: #5ccbcb;
   --teal-hi: #8fe5e5;
-  --teal-wash: rgba(92, 203, 203, 0.1);
+  --teal-wash: color-mix(in srgb, var(--teal) 10%, transparent);
+  --teal-glow: color-mix(in srgb, var(--teal) 35%, transparent);
   --amber: #f2c200;
   --amber-hi: #ffd84a;
+  /* Amber fills, such as the skip link, stay bright in both themes and always carry dark text. */
+  --amber-fill: #f2c200;
   --green: #3ddc97;
   --rust: #f09a4a;
   --violet: #a58cff;
@@ -25,6 +36,14 @@
   --bronze-hi: #ffc98f;
   --purple: #9a6bff;
   --purple-hi: #e3d6ff;
+  --header-bg: rgba(9, 10, 11, 0.84);
+  --drawer-bg: rgba(9, 10, 11, 0.97);
+  --footer-bg: rgba(7, 8, 9, 0.92);
+  --space-glow: rgba(38, 70, 82, 0.4);
+  --hex-core: #1d2a2e;
+  --code-bg: #0a0f11;
+  --code-text: #d9e3e6;
+  --code-inline: #a9ecec;
   --font: "Saira", "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --max: 1280px;
@@ -32,6 +51,51 @@
   --header-h: 68px;
   color-scheme: dark;
 }
+
+/* ---------- Light theme ---------- */
+
+/* Chosen with the header's theme button; the inline script in templates/layout.html sets the
+   attribute before the first paint. The values match jabbott.dev's light theme. Accents are
+   darker than in the dark theme, so text in them keeps a contrast of at least 4.5:1 on the light
+   panels. */
+[data-theme="light"] {
+  --bg: #eef2f4;
+  --panel: rgba(255, 255, 255, 0.82);
+  --panel-solid: #fff;
+  --slate: #dce4e7;
+  --slate-2: #e4eaec;
+  --line: rgba(16, 40, 48, 0.12);
+  --line-2: rgba(16, 40, 48, 0.24);
+  --text: #10181b;
+  --text-2: #3a484e;
+  --text-3: #56656b;
+  --tint: #000;
+  --shadow: rgba(20, 40, 48, 0.35);
+  --teal: #0a6e6f;
+  --teal-hi: #064e4f;
+  --amber: #7f5b00;
+  --green: #0b6f4c;
+  --rust: #a2480f;
+  --violet: #6345c8;
+  --bronze: #c07a35;
+  --bronze-hi: #d9822f;
+  --purple: #8c66e8;
+  --purple-hi: #7b4ddb;
+  --header-bg: rgba(248, 250, 251, 0.86);
+  --drawer-bg: rgba(248, 250, 251, 0.98);
+  --footer-bg: rgba(226, 232, 235, 0.92);
+  --space-glow: rgba(92, 203, 203, 0.18);
+  --hex-core: #fff;
+  --code-bg: #f6f8f9;
+  --code-text: #1d272b;
+  --code-inline: #0b5d5e;
+  color-scheme: light;
+}
+
+/* Daylight has no stars, and the edge drawings fade back so body text over them stays readable. */
+[data-theme="light"] .space__stars { display: none; }
+[data-theme="light"] .space__art { opacity: 0.6; }
+[data-theme="light"] .space__stop--core { stop-color: var(--art-hi); }
 
 /* ---------- Base ---------- */
 
@@ -62,16 +126,16 @@ a:hover { color: var(--teal-hi); }
 
 :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 
-::selection { background: rgba(92, 203, 203, 0.35); color: #fff; }
+::selection { background: var(--teal-glow); color: var(--tint); }
 
 h1, h2, h3, h4 { font-weight: 500; line-height: 1.2; }
 
 code {
   padding: 0.08em 0.36em;
   font-family: var(--mono); font-size: 0.86em;
-  color: #a9ecec;
-  background: rgba(92, 203, 203, 0.08);
-  border: 1px solid rgba(92, 203, 203, 0.16);
+  color: var(--code-inline);
+  background: color-mix(in srgb, var(--teal) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--teal) 16%, transparent);
   overflow-wrap: anywhere;
 }
 a code { color: inherit; }
@@ -93,7 +157,7 @@ a code { color: inherit; }
 .skip-link {
   position: absolute; left: 16px; top: -60px; z-index: 100;
   padding: 10px 16px;
-  background: var(--amber); color: #111;
+  background: var(--amber-fill); color: #111;
   font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
 }
 .skip-link:focus { top: 12px; color: #111; }
@@ -117,7 +181,7 @@ a code { color: inherit; }
   background:
     radial-gradient(800px 900px at 104% 35%, color-mix(in srgb, var(--purple) 10%, transparent), transparent 62%),
     radial-gradient(800px 900px at -4% 60%, color-mix(in srgb, var(--bronze) 8%, transparent), transparent 62%),
-    radial-gradient(1400px 900px at 50% 125%, rgba(38, 70, 82, 0.4), transparent 62%),
+    radial-gradient(1400px 900px at 50% 125%, var(--space-glow), transparent 62%),
     var(--bg);
 }
 
@@ -145,8 +209,8 @@ a code { color: inherit; }
 .space__grid {
   position: absolute; inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--tint) 2.2%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--tint) 2.2%, transparent) 1px, transparent 1px);
   background-size: 64px 64px;
   -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 0%, transparent 75%);
           mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 0%, transparent 75%);
@@ -198,7 +262,7 @@ a code { color: inherit; }
 
 .site-header {
   position: sticky; top: 0; z-index: 50;
-  background: rgba(9, 10, 11, 0.84);
+  background: var(--header-bg);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
           backdrop-filter: blur(14px) saturate(140%);
   border-bottom: 1px solid var(--line);
@@ -226,6 +290,9 @@ a code { color: inherit; }
 }
 .brand:hover { color: var(--text); }
 .brand__mark { width: 36px; height: 36px; color: var(--teal); flex: none; }
+/* The mark's book and tip follow the theme wherever the mark appears. */
+.mark__glyph { fill: var(--text); }
+.mark__tip { fill: var(--amber); }
 .brand__text { display: flex; flex-direction: column; line-height: 1; }
 .brand__name {
   font-size: 18px; font-weight: 600;
@@ -262,6 +329,26 @@ a code { color: inherit; }
 .nav-toggle[aria-expanded="true"] .nav-toggle__bars { background: transparent; }
 .nav-toggle[aria-expanded="true"] .nav-toggle__bars::before { top: 0; width: 22px; transform: rotate(45deg); }
 .nav-toggle[aria-expanded="true"] .nav-toggle__bars::after { top: 0; transform: rotate(-45deg); }
+
+/* ---------- Header: theme toggle ---------- */
+
+/* It shows the theme a press switches to: the sun in the dark theme, the moon in the light one.
+   It needs JavaScript, so it appears only when the .js class is on <html>. */
+.theme-toggle {
+  display: none; place-items: center; flex: none;
+  width: 40px; height: 40px; padding: 0;
+  color: var(--text-2);
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.js .theme-toggle { display: grid; }
+.theme-toggle:hover { color: var(--teal-hi); border-color: var(--teal); }
+.theme-toggle .icon { width: 18px; height: 18px; }
+.theme-toggle__moon,
+[data-theme="light"] .theme-toggle__sun { display: none; }
+[data-theme="light"] .theme-toggle__moon { display: block; }
 
 /* ---------- Header: navigation tiles ---------- */
 
@@ -329,13 +416,13 @@ a code { color: inherit; }
 .nav-tile:focus-visible,
 .nav-tile.is-current {
   --reach: 1;
-  color: color-mix(in srgb, var(--accent) 55%, #fff);
+  color: color-mix(in srgb, var(--accent) 55%, var(--tint));
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 .nav-tile:hover,
 .nav-tile:focus-visible {
   transform: translateY(-2px);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 20px color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--shadow) 45%, transparent), 0 0 20px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 .nav-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -346,7 +433,7 @@ a code { color: inherit; }
 /* ---------- Buttons and links ---------- */
 
 .btn {
-  --btn-bg: rgba(255, 255, 255, 0.03);
+  --btn-bg: color-mix(in srgb, var(--tint) 3%, transparent);
   --btn-fg: var(--text);
   --btn-line: var(--line-2);
   position: relative;
@@ -365,7 +452,7 @@ a code { color: inherit; }
 .btn--ghost:hover {
   --btn-line: var(--teal);
   --btn-fg: var(--teal-hi);
-  box-shadow: inset 0 0 18px rgba(92, 203, 203, 0.12);
+  box-shadow: inset 0 0 18px color-mix(in srgb, var(--teal) 12%, transparent);
 }
 .btn--sm { height: 34px; padding: 0 14px; font-size: 12px; gap: 8px; }
 
@@ -496,7 +583,7 @@ a code { color: inherit; }
 .hex-avatar__inner {
   display: grid; place-items: center;
   width: calc(var(--size) - 4px); height: calc(var(--size) * 1.06 - 4px);
-  background: radial-gradient(circle at 50% 35%, #1d2a2e, var(--slate-2) 70%);
+  background: radial-gradient(circle at 50% 35%, var(--hex-core), var(--slate-2) 70%);
   clip-path: inherit;
 }
 .hex-avatar__mark { width: 62%; height: 62%; color: var(--teal); }
@@ -551,7 +638,7 @@ a code { color: inherit; }
   overflow: hidden;
   background:
     radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 62%),
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 100% 22px;
+    linear-gradient(color-mix(in srgb, var(--tint) 3%, transparent) 1px, transparent 1px) 0 0 / 100% 22px;
 }
 .portal__fx::after {
   content: "";
@@ -635,7 +722,7 @@ a code { color: inherit; }
 .portal:focus-within {
   transform: translateY(-4px);
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 36px color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--shadow) 50%, transparent), 0 0 36px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 .portal:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 .portal:hover::before,
@@ -645,7 +732,7 @@ a code { color: inherit; }
 .portal:hover .portal__fx::after { animation: portal-scan 1.2s ease-out; }
 .portal:hover .portal__ghost { opacity: 0.13; transform: translate(-6px, -6px); }
 .portal:hover .portal__title a,
-.portal:focus-within .portal__title a { color: color-mix(in srgb, var(--accent) 55%, #fff); }
+.portal:focus-within .portal__title a { color: color-mix(in srgb, var(--accent) 55%, var(--tint)); }
 .portal:hover .portal__arrow,
 .portal:focus-within .portal__arrow { transform: translateX(4px); }
 
@@ -713,9 +800,9 @@ a code { color: inherit; }
 .item:target {
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   border-top-color: var(--accent);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--shadow) 40%, transparent);
 }
-.item:target { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent), 0 12px 36px rgba(0, 0, 0, 0.4); }
+.item:target { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent), 0 12px 36px color-mix(in srgb, var(--shadow) 40%, transparent); }
 
 .item__meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
 .item__file {
@@ -726,9 +813,9 @@ a code { color: inherit; }
 }
 .item__name { margin: 0 0 10px; font-size: 20px; font-weight: 600; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; }
 .item__name a { color: var(--text); }
-.item__name a:hover { color: color-mix(in srgb, var(--accent) 55%, #fff); }
+.item__name a:hover { color: color-mix(in srgb, var(--accent) 55%, var(--tint)); }
 .item__summary { flex: 1; margin: 0 0 18px; color: var(--text-2); font-size: 14.5px; line-height: 1.65; }
-.item__summary a { text-decoration: underline; text-decoration-color: rgba(92, 203, 203, 0.4); text-underline-offset: 3px; }
+.item__summary a { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--teal) 40%, transparent); text-underline-offset: 3px; }
 .item__summary strong { color: var(--text); font-weight: 600; }
 .item__links { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -751,12 +838,12 @@ a code { color: inherit; }
 .signature {
   display: flex; align-items: baseline; gap: 10px;
   margin: 0 0 14px; padding: 9px 12px;
-  background: #0a0f11;
+  background: var(--code-bg);
   border: 1px solid var(--line-2);
   border-left: 2px solid var(--accent);
 }
 .signature__prompt { font-family: var(--mono); font-size: 13px; color: var(--accent); }
-.signature code { padding: 0; font-size: 13px; color: #d9e3e6; background: none; border: 0; }
+.signature code { padding: 0; font-size: 13px; color: var(--code-text); background: none; border: 0; }
 
 /* Where a rule loads: every session, or a list of file patterns to open. */
 .scope {
@@ -785,7 +872,7 @@ a code { color: inherit; }
   padding: 0 12px 0 40px;
   font: 500 15px/1 var(--font);
   color: var(--text);
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--tint) 4%, transparent);
   border: 1px solid var(--line-2);
   border-radius: 0;
 }
@@ -817,7 +904,7 @@ a code { color: inherit; }
   padding: 28px 24px;
   text-align: center;
   border: 1px dashed var(--line-2);
-  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0 10px, transparent 10px 20px);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--tint) 1.8%, transparent) 0 10px, transparent 10px 20px);
 }
 .archive-empty[hidden] { display: none; }
 .archive-empty__title {
@@ -833,7 +920,7 @@ a code { color: inherit; }
 .site-footer {
   margin-top: auto;
   padding: 52px 0 26px;
-  background: rgba(7, 8, 9, 0.92);
+  background: var(--footer-bg);
   border-top: 1px solid var(--line);
 }
 .footer-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 36px; }
@@ -861,21 +948,26 @@ a code { color: inherit; }
   .layout > .adopt { position: static; }
 }
 
-/* The header row (brand plus four nav tiles) needs about 760px. Below 860px, with JavaScript, it
-   collapses into the menu button; without JavaScript, the tiles wrap below the brand. */
-@media (max-width: 860px) {
+/* With JavaScript, the header row (brand, four nav tiles, and the theme button) needs about 840px;
+   below 900px, leaving room for a scrollbar, it collapses into the menu button. Without
+   JavaScript there is no theme button, the row needs about 780px, and below 860px the tiles wrap
+   below the brand. */
+@media (max-width: 900px) {
   .js .nav-toggle { display: inline-grid; place-items: center; }
   .js .site-nav {
     position: absolute; left: 0; right: 0; top: 100%;
     display: none;
     flex-direction: column; align-items: stretch; gap: 10px;
     padding: 16px var(--gutter) 22px;
-    background: rgba(9, 10, 11, 0.97);
+    background: var(--drawer-bg);
     border-bottom: 1px solid var(--line);
-    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 24px 50px color-mix(in srgb, var(--shadow) 60%, transparent);
   }
   .js .site-nav.is-open { display: flex; }
   .js .nav-tile { width: 100%; height: 48px; }
+}
+
+@media (max-width: 860px) {
   .site-nav { padding-bottom: 12px; }
   .js .site-nav { padding-bottom: 22px; }
   .page-head { flex-direction: column; align-items: flex-start; }
@@ -885,16 +977,26 @@ a code { color: inherit; }
 
 @media (max-width: 640px) {
   :root { --header-h: 60px; }
+  /* A smaller gap and tighter tagline keep the brand, the menu button, and the theme button on
+     one row down to about 347px. */
+  .site-header__inner { gap: 12px; }
   /* On phones the drawings sit behind most of the text, so dim them further. */
   .space__art { opacity: 0.7; }
   .brand__mark { width: 32px; height: 32px; }
   .brand__name { font-size: 16px; letter-spacing: 0.22em; }
+  .brand__sub { letter-spacing: 0.24em; }
   .welcome { flex-direction: column; align-items: flex-start; gap: 18px; padding-top: 32px; }
   .welcome .hex-avatar--lg { --size: 84px; }
   .portals { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 48px; }
   .portal { min-height: 0; padding: 20px 20px 18px; }
   .portal__top { margin-bottom: 18px; }
   .footer-grid { grid-template-columns: 1fr; }
+}
+
+/* Narrower than that, the tagline doesn't fit beside both buttons. The menu names the same three
+   sections, so the tagline is the part to drop. */
+@media (max-width: 350px) {
+  .brand__sub { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

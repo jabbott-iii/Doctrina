@@ -279,8 +279,9 @@ ICONS = {
     '<path d="M32 4 56 18v28L32 60 8 46V18Z" fill="none" stroke="currentColor" stroke-width="2.5"/>'
     '<path d="M32 12 50 22.5v19L32 52 14 41.5v-19Z" fill="currentColor" opacity=".08"/>'
     '<path d="M18 21.5c4.8-1.1 9.3-.5 12.8 1.9v17.4c-3.5-2.2-8-2.8-12.8-1.9Z'
-    'M46 21.5c-4.8-1.1-9.3-.5-12.8 1.9v17.4c3.5-2.2 8-2.8 12.8-1.9Z" fill="#eef2f3"/>'
-    '<path d="M28.6 45h6.8L32 51Z" fill="#f2c200"/></svg>',
+    'M46 21.5c-4.8-1.1-9.3-.5-12.8 1.9v17.4c3.5-2.2 8-2.8 12.8-1.9Z" fill="#eef2f3" '
+    'class="mark__glyph"/>'
+    '<path d="M28.6 45h6.8L32 51Z" fill="#f2c200" class="mark__tip"/></svg>',
     "home": '<path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>',
     "skills": '<path d="M3 5h18v14H3z"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/>',
     "rules": '<path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9 12h7M9 15.5h7M9 19h4"/>',
@@ -289,6 +290,10 @@ ICONS = {
     "arrow": '<path d="M3 12h16M13 6l6 6-6 6"/>',
     "external": '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
     "search": '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+    "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5'
+    'M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+    "moon": '<path stroke-linejoin="round" d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a7.5 7.5 0 0 0 '
+    '10 10Z"/>',
 }
 
 GITHUB_ICON = (
@@ -547,6 +552,7 @@ def layout(page: Page, site_url: str, courses: list[Course], assets: dict[str, s
         backdrop=(SITE / "templates/backdrop.html").read_text(encoding="utf-8").rstrip(),
         mark=icon("mark", "brand__mark"),
         nav=nav,
+        theme_icons=icon("sun", "theme-toggle__sun") + icon("moon", "theme-toggle__moon"),
         course_links=course_links,
         repo_url=REPO_URL,
         year=str(datetime.date.today().year),

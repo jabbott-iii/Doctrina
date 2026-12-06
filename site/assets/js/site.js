@@ -13,6 +13,35 @@
     });
   }
 
+  // ---------- Color theme: dark by default, light when chosen ----------
+  // The inline script in templates/layout.html applies a saved choice before the first paint.
+  // This code saves new choices, keeps the button's state and the browser's toolbar color in
+  // sync, and follows a change made in another tab. The key is jabbott.dev's: both sites share
+  // the origin https://jabbott.dev, so one choice covers both.
+  const root = document.documentElement;
+  const THEME_KEY = 'jabbott:theme';
+  const themeToggle = document.querySelector('[data-theme-toggle]');
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  const setTheme = (light) => {
+    if (light) root.dataset.theme = 'light';
+    else delete root.dataset.theme;
+    if (themeToggle) themeToggle.setAttribute('aria-pressed', String(light));
+    const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+    if (themeColor && bg) themeColor.content = bg;
+  };
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const light = root.dataset.theme !== 'light';
+      setTheme(light);
+      // Reading window.localStorage itself can throw when storage is blocked.
+      try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch { /* unavailable */ }
+    });
+  }
+  window.addEventListener('storage', (event) => {
+    if (event.key === THEME_KEY) setTheme(event.newValue === 'light');
+  });
+  setTheme(root.dataset.theme === 'light');
+
   // ---------- Filter on the skills and rules pages ----------
   // Shows the cards whose text contains every word typed, and hides a group once none of its
   // cards match. The panel stays hidden without JavaScript, since it can't work then.
