@@ -521,6 +521,11 @@ look like `v1.1.0`. It also refuses a version that isn't newer than the one on t
 which can happen when two waiting releases are approved out of order.
 
 The `plugin` branch holds only the plugin, and each release replaces its files, so never edit it.
+The workflow pushes to the branch itself, so keep `plugin` out of any ruleset that requires pull
+requests, status checks, or code scanning. Such a ruleset lets the first release create the branch,
+and then rejects every later release. Doctrina's BestBranch ruleset, which covers every other
+branch, excludes `plugin`. Its own ruleset, PluginBranch, only blocks deleting the branch and
+force-pushing to it; each release adds a commit on top of the last one, so neither gets in the way.
 
 ### List the plugin in Claude's plugin directory
 
