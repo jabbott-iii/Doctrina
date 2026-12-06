@@ -26,13 +26,15 @@ so they can fill them in. Until **Git access** is filled in, treat it as "read-o
 - **Push effect:** pushing to `main` runs the Website workflow, which rebuilds the website (the
   home, skills, and rules pages and both courses' books) and deploys it to GitHub Pages at
   https://jabbott.dev/Doctrina/, replacing what is live there. Pushing a version tag, such as
-  `v1.1.0`, runs the Plugin workflow, which commits that version of the plugin to the `plugin`
-  branch and creates a GitHub release; Claude's plugin directory then picks up the new version.
+  `v1.1.0`, which `make release VERSION=v1.1.0` does, runs the Plugin workflow. Once a reviewer
+  approves the run in the `release` environment, the workflow commits that version of the plugin
+  to the `plugin` branch and creates a GitHub release; Claude's plugin directory then picks up the
+  new version. The tag ruleset keeps a pushed tag from being moved or deleted.
 - **Scopes:** a rule's file name without `.md` (such as `writing` or `teaching-materials`),
   including its copy in `.claude/rules/`; a skill's folder name (such as `build-course`), including
   its copy in `.claude/skills/`; a course's code (such as `cs201`), `workbooks`, or `articles` for
-  course materials; `site` for the website in `site/`; `plugin` for the plugin in `plugin/` and
-  its workflow; `readme`; `agents` for `AGENTS.md`; and
+  course materials; `site` for the website in `site/`; `plugin` for the plugin in `plugin/`, its
+  workflow, and the `Makefile` that releases it; `readme`; `agents` for `AGENTS.md`; and
   `claude` for changes to `.claude/` alone. Here the rules, skills, and course materials are the
   product, so a new rule, skill, module, or exercise is `feat`, a correction to one is `fix`, and a
   change to prose alone is `docs`.
