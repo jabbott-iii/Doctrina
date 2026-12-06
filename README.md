@@ -404,6 +404,23 @@ describes. Type these two commands in Claude Code:
 Claude Code installs a plugin for you alone by default, in every repository you open, rather than
 in one repository's `.claude/skills/`. A plugin can't install rules either, so adopt those first.
 
+Codex installs the same plugin from the same branch:
+
+```bash
+codex plugin marketplace add jabbott-iii/Doctrina@plugin
+```
+
+```bash
+codex plugin add doctrina@doctrina
+```
+
+Gemini CLI installs it from the zip file on the latest GitHub release. Release v1.0.0 came before
+Gemini CLI support, so the command needs a later release:
+
+```bash
+gemini extensions install https://github.com/jabbott-iii/Doctrina
+```
+
 Start the skill by typing `/next-task`, with a task ID if you want a particular task. From the
 plugin, the command starts with the plugin's name: `/doctrina:next-task`. The skill's front
 matter sets `disable-model-invocation: true`, so the LLM never starts it on its own.
@@ -413,16 +430,34 @@ matter sets `disable-model-invocation: true`, so the LLM never starts it on its 
 `plugin/bundle.py` bundles every skill in `skills/` into one Claude Code plugin named `doctrina`,
 in `plugin/_build/doctrina/`. A plugin is a folder that Claude Code installs as one unit. Besides
 the skills, the folder holds the license, the icon from `site/assets/img/icon.png`, a README made
-from the "Skills" list above, and two manifests in `.claude-plugin/`:
+from the "Skills" list above, and four manifests:
 
-- `plugin.json` gives the plugin's name and version, and the details that Claude's plugin
-  directory shows on its listing.
-- `marketplace.json` makes the folder a marketplace, a catalog that Claude Code installs plugins
-  from, so `/plugin marketplace add` works on the branch that holds it.
+- `.claude-plugin/plugin.json` gives the plugin's name and version, and the details that Claude's
+  plugin directory shows on its listing.
+- `.claude-plugin/marketplace.json` makes the folder a marketplace, a catalog that Claude Code
+  installs plugins from, so `/plugin marketplace add` works on the branch that holds it. Codex
+  reads it too.
+- `plugin.json`, in the folder's root, describes the same plugin in the
+  [Agent Plugins 1.0](https://agent-plugins.org/specification) format, which Codex, Cursor,
+  GitHub Copilot, VS Code, and Kiro load. Those clients find the skills in `skills/` on their own,
+  and each installs plugins its own way. The format has fewer fields than Claude Code's manifest
+  (no icon, for example), so the bundler copies only the fields the two share.
+- `gemini-extension.json`, also in the folder's root, makes the folder a Gemini CLI extension. A
+  copy sits in the root of `main` too, because the Gemini CLI extension gallery finds extensions
+  with GitHub code search, which reads only a repository's default branch. The bundler stops if
+  the two differ, and for a release, if the copy on `main` doesn't carry the release's version.
+
+The last two manifests describe the skills without calling them slash commands, because those
+clients start a skill other ways. Each skill also gets `agents/openai.yaml`, which asks Codex to
+start it only when the user names it, as `disable-model-invocation: true` asks Claude Code.
+Gemini CLI has no such setting, so it may start a skill on its own when a request matches the
+skill's description.
 
 The [Plugin workflow](.github/workflows/plugin.yml) bundles the plugin on every pull request and
 push to `main` that changes a skill. It checks the result with `claude plugin validate --strict`,
-which also runs part of the plugin directory's own checks. To bundle the plugin yourself, run:
+which also runs part of the plugin directory's own checks. It checks the plugin as Claude Code
+reads it; the Agent Plugins specification documents no command that checks its manifest. To
+bundle the plugin yourself, run:
 
 ```bash
 .venv/bin/python plugin/bundle.py
@@ -439,7 +474,8 @@ so `make release` checks the version and the commit before it tags anything.
 1. Choose the version. The last GitHub release lists the version of each skill it holds. Raise
    the major number if a skill was removed or renamed, or its own major number went up. Raise the
    minor number if a skill was added or its minor number went up. Otherwise, raise the patch
-   number.
+   number. Set `version` in `gemini-extension.json`, in the repository's root, to the same
+   version without the `v`, such as `1.1.0`, and commit that on `main`.
 2. Check out `main` at the commit you want to release, and check the release without making it:
 
    ```bash
@@ -447,8 +483,9 @@ so `make release` checks the version and the commit before it tags anything.
    ```
 
    The command stops with an error if the version doesn't look like `v1.1.0` or isn't newer than
-   the last release, if the commit isn't on `main` on GitHub, or if GitHub already has the tag.
-   Otherwise it prints the two Git commands it would run:
+   the last release, if `gemini-extension.json` at the commit carries another version, if the
+   commit isn't on `main` on GitHub, or if GitHub already has the tag. Otherwise it prints the two
+   Git commands it would run:
 
    ```text
    would run: git tag -a 'v1.1.0' -m 'Doctrina v1.1.0'
@@ -493,6 +530,107 @@ plugin once, after the first release; later releases reach the directory on thei
 The directory follows the `plugin` branch, so it checks each new release when the workflow pushes
 it. Depending on the publish setting you choose when you submit, an Anthropic reviewer publishes
 each new version, or versions that pass the checks go live on their own.
+
+### List the plugin in other catalogs
+
+Four more catalogs list skills and plugins. Each needs a step that only the repository's owner
+can take, such as signing in or submitting a form. Release v1.0.0 came before the root
+`plugin.json` and `gemini-extension.json`, which the Gemini CLI gallery and awesome-copilot
+read, so make a later release first.
+
+#### Gemini CLI extension gallery
+
+The [Gemini CLI extension gallery](https://geminicli.com/extensions/) lists public repositories
+that have the `gemini-cli-extension` topic and a `gemini-extension.json` that GitHub code search
+finds. Its crawler runs daily, and a new release reaches users with no other step, because Gemini
+CLI installs the latest release's zip file.
+
+1. Add the topic. On the repository's page, select the gear next to **About**, add
+   `gemini-cli-extension` under **Topics**, and select **Save changes**. Or run:
+
+   ```bash
+   gh repo edit jabbott-iii/Doctrina --add-topic gemini-cli-extension
+   ```
+
+2. Check that code search finds the manifest. The command prints a number greater than zero, once
+   GitHub has indexed the push that added the file:
+
+   ```bash
+   gh api 'search/code?q=repo:jabbott-iii/Doctrina+filename:gemini-extension.json' --jq .total_count
+   ```
+
+#### Grok Build Directory
+
+Cursor is now Grok Build, and cursor.directory redirects to the
+[Grok Build Directory](https://grok-build.directory/). It takes a GitHub repository's URL, finds
+the skills in `skills/*/SKILL.md`, and scans the repository for security problems before it lists
+the plugin. It finds rules only as `rules/*.mdc` files, so it doesn't list Doctrina's rules.
+
+1. Sign in at grok-build.directory with GitHub, Google, or X, and select **Submit a plugin**.
+2. Paste `https://github.com/jabbott-iii/Doctrina`, and submit. The skills in `skills/` on `main`
+   are the ones the plugin bundles.
+
+#### Tessl registry
+
+The [Tessl registry](https://tessl.io/registry) publishes versioned plugins with Tessl's own
+command-line tool. A Tessl plugin's rules always load, for every file, so publish only the
+skills: a rule whose **Project details** aren't filled in would reach every agent that installs
+it. Publishing runs Tessl's quality review, which costs credits on the free plan.
+
+1. Install the `tessl` command, as
+   [Tessl's installation guide](https://docs.tessl.io/introduction-to-tessl/installation)
+   describes, and sign in with `tessl login`.
+2. Create a workspace, which owns what you publish, such as `tessl workspace create doctrina`.
+3. Bundle the released version, and write a Tessl manifest, `.tessl-plugin/plugin.json`, from
+   `.claude-plugin/plugin.json`, as [Tessl's guide to importing a Claude Code plugin][tessl-import]
+   describes. Tessl names the plugin `doctrina/doctrina`, the workspace's name and then the
+   plugin's, and `--no-project` skips linking the folder to a Tessl project:
+
+   ```bash
+   .venv/bin/python plugin/bundle.py --version 1.1.0
+   ```
+
+   ```bash
+   tessl plugin import plugin/_build/doctrina --workspace doctrina --no-project
+   ```
+
+4. Check the plugin with `--dry-run`, then publish it by running the command again without
+   `--dry-run`. It publishes as private:
+
+   ```bash
+   tessl plugin publish plugin/_build/doctrina --workspace doctrina --dry-run
+   ```
+
+5. Open the plugin in the Tessl registry, and select **Actions**, then **Make Public**. Tessl
+   reviews the request. A public plugin can't be made private again.
+
+Repeat steps 3 and 4 for each release.
+
+[tessl-import]: https://docs.tessl.io/creating-skills-and-plugins/import-a-claude-code-plugin
+
+#### awesome-copilot
+
+[awesome-copilot](https://github.com/github/awesome-copilot) is GitHub's community list of Copilot
+customizations. It lists a plugin from another repository through an issue form, not a pull
+request, and needs a source that can't change: a tag or a full commit hash. Releases tag `main`,
+not the `plugin` branch, so give the hash of the release's commit on the `plugin` branch.
+
+1. After a release, print the `plugin` branch's commit hash:
+
+   ```bash
+   git ls-remote origin refs/heads/plugin
+   ```
+
+2. [Open a new issue](https://github.com/github/awesome-copilot/issues/new/choose), and choose the
+   form for an external plugin. The repository's
+   [contributing guide](https://github.com/github/awesome-copilot/blob/main/CONTRIBUTING.md) lists
+   its fields: the name `doctrina`; the description, version, author, license, and keywords from
+   the root `plugin.json` on the `plugin` branch; the repository
+   `https://github.com/jabbott-iii/Doctrina`; and a GitHub source with the repository
+   `jabbott-iii/Doctrina` and the commit hash as its `sha`.
+
+The entry names one commit, so a later release reaches awesome-copilot only when its entry is
+updated to that release's hash.
 
 ## Website
 

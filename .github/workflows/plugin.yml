@@ -4,7 +4,9 @@
 # runs. Pushing a version tag, such as v1.2.0 (`make release VERSION=v1.2.0`), releases that
 # version once a reviewer approves the run in the `release` environment: it commits the plugin to
 # the `plugin` branch, which Claude's plugin directory and the plugin's own marketplace follow, and
-# creates a GitHub release with the plugin attached as a zip file.
+# creates a GitHub release with the plugin attached as a zip file, which Gemini CLI installs. The
+# bundle step stops a release whose version gemini-extension.json, in the repository's root,
+# doesn't carry.
 name: "Plugin"
 
 on:
@@ -15,6 +17,7 @@ on:
     paths:
       - "skills/**"
       - "plugin/**"
+      - "gemini-extension.json"
       - "README.md"
       - "LICENSE"
       - "requirements.txt"
@@ -26,6 +29,7 @@ on:
     paths:
       - "skills/**"
       - "plugin/**"
+      - "gemini-extension.json"
       - "README.md"
       - "LICENSE"
       - "requirements.txt"

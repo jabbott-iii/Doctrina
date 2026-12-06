@@ -41,11 +41,15 @@ Codex.
 - **`plugin/bundle.py` bundles every skill in `skills/` into one Claude Code plugin**, named
   `doctrina`, in `plugin/_build/doctrina/`, which `.gitignore` excludes. Its README comes from
   the "Skills" list in `README.md`, so a new skill joins the plugin in the next release with
-  nothing else to change. A version tag such as `v1.1.0`, which `make release VERSION=v1.1.0`
-  checks, creates, and pushes, releases the plugin to the `plugin` branch, which Claude's plugin
-  directory follows, once a reviewer approves the release in the `release` environment. The
-  README's "Plugin" section explains the steps. Never edit the `plugin` branch, because every
-  release replaces its files.
+  nothing else to change. A second `plugin.json`, in the bundle's root, makes the same folder an
+  Agent Plugins 1.0 plugin for Codex, Cursor, GitHub Copilot, VS Code, and Kiro; the bundler
+  writes it from Claude Code's manifest. `gemini-extension.json`, in the repository's root, is
+  the Gemini CLI manifest that the bundle carries too: the bundler stops if the two differ, and
+  a release needs its version there first. A version tag such as `v1.1.0`, which
+  `make release VERSION=v1.1.0` checks, creates, and pushes, releases the plugin to the `plugin`
+  branch, which Claude's plugin directory follows, once a reviewer approves the release in the
+  `release` environment. The README's "Plugin" section explains the steps. Never edit the
+  `plugin` branch, because every release replaces its files.
 
 ## Keep each copy in sync with its source
 

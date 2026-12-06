@@ -7,9 +7,10 @@
 #     make release VERSION=v1.1.0 DRY_RUN=1   # check, and print the rest
 #
 # The tag ruleset blocks moving or deleting a pushed tag, so it first checks what the workflow's
-# gate will: that VERSION looks like v1.1.0, and that HEAD is on the remote's main. It also checks
-# that VERSION is newer than the last release, because the plugin branch, which Claude's plugin
-# directory follows, takes each release in the order its tag is pushed.
+# gate will: that VERSION looks like v1.1.0, that gemini-extension.json at HEAD carries the same
+# version, and that HEAD is on the remote's main. It also checks that VERSION is newer than the
+# last release, because the plugin branch, which Claude's plugin directory follows, takes each
+# release in the order its tag is pushed.
 
 REMOTE ?= origin
 
@@ -21,6 +22,10 @@ release:
 	@test -n '$(VERSION)' || { echo 'usage: make release VERSION=v<version> [REMOTE=origin] [DRY_RUN=1]' >&2; exit 1; }
 	@echo '$(VERSION)' | grep -Eqx 'v[0-9]+\.[0-9]+\.[0-9]+' || \
 	  { echo 'error: a release tag looks like v1.1.0, not $(VERSION)' >&2; exit 1; }
+	@held=$$(git show HEAD:gemini-extension.json 2>/dev/null | \
+	  python3 -c 'import json, sys; print(json.load(sys.stdin)["version"])' 2>/dev/null); \
+	test "$$held" = '$(VERSION:v%=%)' || \
+	  { echo "error: gemini-extension.json at HEAD has version $${held:-none}; set it to $(VERSION:v%=%) and commit that first" >&2; exit 1; }
 	@git fetch --quiet '$(REMOTE)' main
 	@git merge-base --is-ancestor HEAD FETCH_HEAD || { echo "error: HEAD is not on $(REMOTE)'s main, and a release is made from main" >&2; exit 1; }
 	@git ls-remote --exit-code --tags '$(REMOTE)' 'refs/tags/$(VERSION)' >/dev/null; \
