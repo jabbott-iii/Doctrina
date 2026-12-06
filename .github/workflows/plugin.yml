@@ -1,8 +1,9 @@
 # Doctrina's skills as one Claude Code plugin, bundled by plugin/bundle.py. Every pull request and
 # push to main that changes a skill or the plugin bundles it and checks it with
 # `claude plugin validate --strict`, which also runs part of the checks Claude's plugin directory
-# runs. Pushing a version tag, such as v1.2.0, releases that version: it commits the plugin to the
-# `plugin` branch, which Claude's plugin directory and the plugin's own marketplace follow, and
+# runs. Pushing a version tag, such as v1.2.0 (`make release VERSION=v1.2.0`), releases that
+# version once a reviewer approves the run in the `release` environment: it commits the plugin to
+# the `plugin` branch, which Claude's plugin directory and the plugin's own marketplace follow, and
 # creates a GitHub release with the plugin attached as a zip file.
 name: "Plugin"
 
@@ -127,7 +128,8 @@ jobs:
           path: plugin/_build/
           include-hidden-files: true # .claude-plugin/ holds the manifests
           if-no-files-found: error
-          retention-days: 7
+          # As long as the release job can wait for approval.
+          retention-days: 30
 
   release:
     name: "Release the plugin"
@@ -135,6 +137,11 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The release environment requires a reviewer's approval, so the job waits, before it writes
+    # anything, until a reviewer approves it on the run's page. GitHub rejects it after 30 days.
+    environment:
+      name: "release"
+      url: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}
     permissions:
       contents: write # push the plugin branch and create the release
     env:
@@ -181,6 +188,16 @@ jobs:
           if [ -n "$parent" ] && [ "$tree" = "$(git rev-parse "$parent^{tree}")" ]; then
             echo "The plugin branch already holds this plugin; nothing to commit."
             exit 0
+          fi
+          # Releases waiting for approval can be approved in any order, so never move the branch
+          # back to an older version.
+          if [ -n "$parent" ]; then
+            held="$(git show "$parent:.claude-plugin/plugin.json" | jq -r .version)"
+            newest="$(printf '%s\n' "$held" "$VERSION" | sort -V | tail -n 1)"
+            if [ "$held" = "$VERSION" ] || [ "$newest" != "$VERSION" ]; then
+              echo "::error::The plugin branch holds version $held, so $VERSION can't follow it"
+              exit 1
+            fi
           fi
           commit="$(git commit-tree "$tree" ${parent:+-p "$parent"} \
             -m "Release $TAG" -m "Built from $GITHUB_REPOSITORY@$GITHUB_SHA.")"

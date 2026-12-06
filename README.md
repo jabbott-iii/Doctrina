@@ -432,28 +432,48 @@ The command prints a line that starts with `Built` when it finishes.
 
 ### Release a version
 
-A version tag on `main`, such as `v1.1.0`, releases the plugin at that version.
+A version tag on `main`, such as `v1.1.0`, releases the plugin at that version once a reviewer
+approves the release. The repository's tag ruleset keeps a pushed tag from being moved or deleted,
+so `make release` checks the version and the commit before it tags anything.
 
 1. Choose the version. The last GitHub release lists the version of each skill it holds. Raise
    the major number if a skill was removed or renamed, or its own major number went up. Raise the
    minor number if a skill was added or its minor number went up. Otherwise, raise the patch
    number.
-2. Tag the commit on `main` that you want to release:
+2. Check out `main` at the commit you want to release, and check the release without making it:
 
    ```bash
-   git tag -a v1.1.0 -m "Doctrina v1.1.0"
+   make release VERSION=v1.1.0 DRY_RUN=1
    ```
 
-3. Push the tag:
+   The command stops with an error if the version doesn't look like `v1.1.0` or isn't newer than
+   the last release, if the commit isn't on `main` on GitHub, or if GitHub already has the tag.
+   Otherwise it prints the two Git commands it would run:
+
+   ```text
+   would run: git tag -a 'v1.1.0' -m 'Doctrina v1.1.0'
+   would run: git push 'origin' 'refs/tags/v1.1.0'
+   ```
+
+3. Make the release:
 
    ```bash
-   git push origin v1.1.0
+   make release VERSION=v1.1.0
    ```
 
-   The Plugin workflow bundles and validates version 1.1.0. Then it commits the plugin to the
+   The command tags the commit and pushes the tag. The Plugin workflow bundles and validates
+   version 1.1.0, and then its **Release the plugin** job waits in the `release` environment,
+   which requires a reviewer's approval. GitHub notifies the reviewers.
+4. Open the workflow run from the repository's **Actions** tab, and select **Review deployments**.
+5. Select **release**, and select **Approve and deploy**. The job commits the plugin to the
    `plugin` branch, as one commit whose parent is the previous release, and creates a GitHub
-   release with the plugin attached as `doctrina-v1.1.0.zip`. It refuses a tag that isn't on
-   `main` or doesn't look like `v1.1.0`.
+   release with the plugin attached as `doctrina-v1.1.0.zip`. A release that no one approves
+   within 30 days fails.
+
+Without `make`, `git tag -a v1.1.0 -m "Doctrina v1.1.0"` and `git push origin v1.1.0` make the
+same release without the checks. The workflow still refuses a tag that isn't on `main` or doesn't
+look like `v1.1.0`. It also refuses a version that isn't newer than the one on the `plugin` branch,
+which can happen when two waiting releases are approved out of order.
 
 The `plugin` branch holds only the plugin, and each release replaces its files, so never edit it.
 

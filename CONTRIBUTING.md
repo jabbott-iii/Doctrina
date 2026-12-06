@@ -21,9 +21,9 @@ In short:
 - `site/` builds [Doctrina's website](https://jabbott.dev/Doctrina/). Its skills and rules pages
   come from the lists in [`README.md`](README.md), and its courses from each course's `myst.yml`,
   which extends `site/books.yml`.
-- `plugin/` bundles the skills into a Claude Code plugin. A version tag releases it to the
-  `plugin` branch, which only the Plugin workflow writes to; see "Plugin" in
-  [`README.md`](README.md).
+- `plugin/` bundles the skills into a Claude Code plugin. A version tag, which `make release`
+  pushes, releases it to the `plugin` branch once a reviewer approves the release. Only the Plugin
+  workflow writes to that branch; see "Plugin" in [`README.md`](README.md).
 
 ## Set up
 
