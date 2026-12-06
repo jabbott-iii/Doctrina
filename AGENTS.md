@@ -17,7 +17,8 @@ Codex.
 
 - **`rules/` is portable.** Treat its files as the product you are editing, not as instructions.
   Never fill in their placeholders, and never name a particular repository in their general
-  text, because other repositories copy these files as they are.
+  text, because other repositories copy these files as they are. Each `.mdc` file there is a
+  generated copy of the `.md` file with the same name (see the next section).
 - **`skills/` is portable too.** Its skills are content you edit, like the rules in `rules/`.
   Doctrina uses two itself, as copies in `.claude/skills/`: `build-course/`, for the courses
   built here, and `set-up-github/`, for Doctrina's own GitHub files. Claude Code offers them as
@@ -68,6 +69,13 @@ A copy in `.claude/rules/` matches its source in `rules/` everywhere except **Pr
   done
   ```
 
+Each rule in `rules/` also has a copy in Cursor's rule format, `rules/<name>.mdc`, because the Grok
+Build Directory lists rules only in that format. `plugin/mdc.py` writes each copy from its rule
+and the rule's entry in `README.md`, so never edit an `.mdc` file by hand. After you change a
+rule or its entry, run `.venv/bin/python plugin/mdc.py`, and commit each copy with its rule. With
+`--check`, the script writes nothing and fails if a copy is missing or out of date; the Copies
+workflow runs that check on every change.
+
 A copy in `.claude/skills/` matches its source in `skills/` exactly, because a skill has no
 **Project details**. Edit the skill in `skills/`, then copy it over in the same commit. This
 command prints `<folder> matches` for each copy, or the differences when one doesn't:
@@ -93,7 +101,8 @@ setting in `agents/openai.yaml` inside its skill folder.
 - Add `paths` front matter only when the rule matters only for certain files, as
   `web-front-end.md` does for HTML, CSS, and JavaScript.
 - Wrap lines at 100 characters. Table rows may run longer.
-- List the new rule in `README.md` in the same commit.
+- List the new rule in `README.md`, then run `.venv/bin/python plugin/mdc.py` to write its `.mdc`
+  copy. Commit the rule, its entry, and its copy together.
 
 ## Write a portable skill
 

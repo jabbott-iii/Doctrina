@@ -1,4 +1,5 @@
-# The copy checks in AGENTS.md and the placeholder check in README.md, on every change.
+# The copy checks in AGENTS.md and the placeholder check in README.md, on every change, and the
+# check that each rule's .mdc copy, written by plugin/mdc.py, matches it.
 name: "Copies"
 
 on:
@@ -57,3 +58,19 @@ jobs:
       - name: "Every Project details value in .claude/rules/ is filled in"
         run: |
           ! grep -n '^- \*\*.*\[FILL IN' .claude/rules/*.md
+
+      - name: "Set up Python 3.12"
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # Only PyYAML, at the version requirements.txt pins.
+      - name: "Install PyYAML"
+        env:
+          MDC_REQUIREMENTS: "${{ runner.temp }}/mdc-requirements.txt"
+        run: |
+          grep -E '^pyyaml==' requirements.txt > "$MDC_REQUIREMENTS"
+          python -m pip install -r "$MDC_REQUIREMENTS"
+
+      - name: "Each rule's .mdc copy in rules/ matches it"
+        run: python plugin/mdc.py --check

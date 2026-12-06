@@ -354,6 +354,14 @@ session on. For an agent that doesn't, name the rules in the repository's instru
   add template files such as `**/*.liquid` or `**/*.njk`, and remove file types the repository
   doesn't use.
 
+Grok Build, formerly Cursor, loads rules in its own format in its editor, the Agents Window. For
+it, copy the rule's `.mdc` file instead, such as `rules/writing.mdc`, into the repository's
+`.cursor/rules/` folder, and follow steps 3 and 4 on that copy. The copy holds the same text, and
+its front matter holds the rule's `paths` patterns as `globs`, or `alwaysApply: true` for a rule
+without `paths`. The text still names other rules by their `.md` file names. Grok Build's
+Terminal UI reads the `.md` files in `.claude/rules/` instead, and loads each one in every
+session, whatever its `paths`.
+
 If a copy still has unfilled values, the rule tells the LLM to infer them from the repository and
 to tell you which ones are missing.
 
@@ -562,13 +570,15 @@ CLI installs the latest release's zip file.
 #### Grok Build Directory
 
 Cursor is now Grok Build, and cursor.directory redirects to the
-[Grok Build Directory](https://grok-build.directory/). It takes a GitHub repository's URL, finds
-the skills in `skills/*/SKILL.md`, and scans the repository for security problems before it lists
-the plugin. It finds rules only as `rules/*.mdc` files, so it doesn't list Doctrina's rules.
+[Grok Build Directory](https://grok-build.directory/). It takes a GitHub repository's URL, reads
+its default branch, and scans it for security problems before it lists the plugin. It lists the
+skills in `skills/*/SKILL.md` and the rules in `rules/*.mdc`, Cursor's rule format, which it names
+by the `title` in their front matter. `plugin/mdc.py` writes an `.mdc` copy of each rule, and the
+Copies workflow checks that every copy matches its rule.
 
 1. Sign in at grok-build.directory with GitHub, Google, or X, and select **Submit a plugin**.
 2. Paste `https://github.com/jabbott-iii/Doctrina`, and submit. The skills in `skills/` on `main`
-   are the ones the plugin bundles.
+   are the ones the plugin bundles, and the rules are the `.mdc` copies in `rules/`.
 
 #### Tessl registry
 
