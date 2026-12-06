@@ -143,6 +143,7 @@ a code { color: inherit; }
    is about 25 characters, which fits a phone's card. Commands in .signature may still wrap. */
 .item__summary code,
 .steps code,
+.side-panel__note code,
 .page-head__lede code,
 .group__intro code { white-space: nowrap; }
 
@@ -771,6 +772,14 @@ a code { color: inherit; }
   font-size: 13px; font-weight: 600;
   letter-spacing: 0.16em; text-transform: uppercase;
 }
+/* The skills page's panel also shows the plugin's install commands, in the cards' amber. */
+.page--skills .adopt { --accent: var(--amber); }
+.side-panel__note {
+  margin: 18px 0 10px;
+  color: var(--text-2); font-size: 14.5px; line-height: 1.6;
+}
+.side-panel .signature { margin-bottom: 8px; }
+.side-panel .signature + .side-panel__note { margin-top: 0; }
 
 /* ---------- Skills and rules: cards ---------- */
 
@@ -844,6 +853,8 @@ a code { color: inherit; }
 }
 .signature__prompt { font-family: var(--mono); font-size: 13px; color: var(--accent); }
 .signature code { padding: 0; font-size: 13px; color: var(--code-text); background: none; border: 0; }
+/* A word breaks inside itself only when it can't fit on a line of its own. */
+.signature__word { display: inline-block; max-width: 100%; }
 
 /* Where a rule loads: every session, or a list of file patterns to open. */
 .scope {
@@ -946,6 +957,12 @@ a code { color: inherit; }
   .layout > .groups,
   .layout > .adopt { grid-area: auto; }
   .layout > .adopt { position: static; }
+}
+
+/* The skills page's panel, with the plugin's commands, is about 670 px tall. On a shorter screen,
+   such as a laptop's, it would hide its own end while the cards scroll, so it scrolls with them. */
+@media (max-height: 800px) {
+  .page--skills .layout > .adopt { position: static; }
 }
 
 /* With JavaScript, the header row (brand, four nav tiles, and the theme button) needs about 840px;

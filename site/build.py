@@ -705,6 +705,20 @@ def empty_note(noun: str) -> str:
     )
 
 
+def signature(command: str) -> str:
+    """A command, shown as if typed at a prompt. Each word wraps as a unit, so a line breaks at a
+    space rather than after the hyphen in a name such as jabbott-iii, which reads as hyphenation.
+    A word too long for a line of its own breaks after a slash inside it, if one fits."""
+    words = " ".join(
+        f'<span class="signature__word">{re.sub(r"(?<=.)/", "/<wbr>", esc(w))}</span>'
+        for w in command.split()
+    )
+    return (
+        f'<p class="signature"><span class="signature__prompt" aria-hidden="true">&gt;</span>'
+        f"<code>{words}</code></p>"
+    )
+
+
 def readme_link(anchor: str) -> str:
     return (
         f'<a class="link-arrow link-arrow--sm" href="{REPO_URL}#{anchor}" rel="noopener" '
@@ -797,10 +811,6 @@ def rules_page(rules: list[Rule], site_url: str) -> Page:
 def skills_page(skills: list[Skill], rule_names: set[str], site_url: str) -> Page:
     cards = []
     for skill in skills:
-        signature = (
-            f'<p class="signature"><span class="signature__prompt" aria-hidden="true">&gt;</span>'
-            f"<code>{esc(skill.command)}</code></p>"
-        )
         cards.append(
             item_card(
                 anchor=skill.name,
@@ -809,7 +819,7 @@ def skills_page(skills: list[Skill], rule_names: set[str], site_url: str) -> Pag
                 description_html=inline(skill.description, "../rules/", rule_names),
                 search=f"{skill.name} {skill.title} {plain(skill.description)}",
                 adopted=skill.adopted,
-                extra=signature,
+                extra=signature(skill.command),
                 source=f"{REPO_URL}/blob/main/skills/{skill.name}/SKILL.md",
                 source_label="Read the skill",
             )
@@ -844,6 +854,12 @@ def skills_page(skills: list[Skill], rule_names: set[str], site_url: str) -> Pag
             <a href="https://skills.sh/">skills.sh</a>’s <code>npx skills add</code>.</li>
           <li>Type the skill’s command, such as <code>/next-task</code>, in the agent.</li>
         </ol>
+        <p class="side-panel__note">Or, in Claude Code, install every skill at once as the
+          Doctrina plugin. After step 1, type:</p>
+        {signature("/plugin marketplace add jabbott-iii/Doctrina@plugin")}
+        {signature("/plugin install doctrina@doctrina")}
+        <p class="side-panel__note">The plugin’s commands start with <code>doctrina:</code>,
+          such as <code>/doctrina:next-task</code>.</p>
         {readme_link("adopt-a-skill-in-a-repository")}
     </aside>
   </div>
