@@ -2,7 +2,7 @@
 
 Doctrina's 13 skills for Claude Code, as one plugin. Each skill teaches Claude a whole task, such as planning a project's roadmap and working through it one task at a time, sweeping code for bugs and security vulnerabilities, drawing architecture diagrams, or building a course.
 
-This is version 1.1.0, built from [jabbott-iii/Doctrina](https://github.com/jabbott-iii/Doctrina) at commit [`4e434484cefa`](https://github.com/jabbott-iii/Doctrina/commit/4e434484cefa4c60f299a36050e0769054e30b4f). Every release replaces the files on the `plugin` branch, so change a skill in `skills/` on the `main` branch, not here.
+This is version 1.1.1, built from [jabbott-iii/Doctrina](https://github.com/jabbott-iii/Doctrina) at commit [`499fe5ea2bda`](https://github.com/jabbott-iii/Doctrina/commit/499fe5ea2bdab41f3dafe805e98eeec6faf21a51). Every release replaces the files on the `plugin` branch, so change a skill in `skills/` on the `main` branch, not here.
 
 ## Adopt the rules first
 

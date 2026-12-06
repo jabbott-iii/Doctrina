@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "description": "Skills that plan a project and work through its roadmap, sweep code for bugs and vulnerabilities, draw diagrams, and build courses.",
   "name": "doctrina",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": {
     "name": "Joseph Abbott III",
     "url": "https://jabbott.dev/"

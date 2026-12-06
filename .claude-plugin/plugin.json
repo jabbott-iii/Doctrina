@@ -1,7 +1,7 @@
 {
   "name": "doctrina",
   "displayName": "Doctrina",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Slash commands that plan a project and work through its roadmap, sweep code for bugs and vulnerabilities, draw diagrams, and build courses.",
   "author": {
     "name": "Joseph Abbott III",
