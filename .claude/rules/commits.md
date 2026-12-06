@@ -19,7 +19,9 @@ so they can fill them in. Until **Git access** is filled in, treat it as "read-o
   on `.claude/rules/*.md`, prints nothing. When `site/`, the README's "Rules" or "Skills" list, or a
   course's `myst.yml` changed, `.venv/bin/python site/build.py` finishes with a line that starts
   with `Built`. When `skills/`, `plugin/`, `gemini-extension.json`, or the README's "Skills" list
-  changed, `.venv/bin/python plugin/bundle.py` finishes with a line that starts with `Built`.
+  changed, `.venv/bin/python plugin/bundle.py` finishes with a line that starts with `Built`. When
+  a rule in `rules/` or the README's "Rules" list changed, `.venv/bin/python plugin/mdc.py --check`
+  finishes with a line that starts with `Checked`.
 - **Never commit:** build output, which `.gitignore` excludes: LaTeX's build files (`*.aux`,
   `*.log`, `*.bbl`, and the rest), `.ipynb_checkpoints/`, and the built books and website in
   `_build/` folders, such as `site/_build/`.
@@ -32,16 +34,19 @@ so they can fill them in. Until **Git access** is filled in, treat it as "read-o
   new version, and Gemini CLI installs the release's zip file. The tag ruleset keeps a pushed tag
   from being moved or deleted.
 - **Scopes:** a rule's file name without `.md` (such as `writing` or `teaching-materials`),
-  including its copy in `.claude/rules/`; a skill's folder name (such as `build-course`), including
-  its copy in `.claude/skills/`; a course's code (such as `cs201`), `workbooks`, or `articles` for
-  course materials; `site` for the website in `site/`; `plugin` for the plugin in `plugin/`, its
-  workflow, `gemini-extension.json`, and the `Makefile` that releases it; `readme`; `agents` for
-  `AGENTS.md`; and `claude` for changes to `.claude/` alone. Here the rules, skills, and course
-  materials are the product, so a new rule, skill, module, or exercise is `feat`, a correction to
-  one is `fix`, and a change to prose alone is `docs`.
+  including its copy in `.claude/rules/` and its `.mdc` copy in `rules/`; a skill's folder name
+  (such as `build-course`), including its copy in `.claude/skills/`; a course's code (such as
+  `cs201`), `workbooks`, or `articles` for course materials; `site` for the website in `site/`;
+  `plugin` for the plugin in `plugin/`, its workflow, `gemini-extension.json`, and the `Makefile`
+  that releases it; `readme`; `agents` for `AGENTS.md`; and `claude` for changes to `.claude/`
+  alone. Here the rules, skills, and course materials are the product, so a new rule, skill,
+  module, or exercise is `feat`, a correction to one is `fix`, and a change to prose alone is
+  `docs`.
 - **Changes that travel together:** a change to a rule in `rules/` or a skill in `skills/`, and the
-  same change to its copy in `.claude/rules/` or `.claude/skills/`; a new rule or skill and its
-  entry in `README.md`; a new or renumbered module and the syllabus entries that name it.
+  same change to its copy in `.claude/rules/` or `.claude/skills/`; a change to a rule or its
+  entry in the README's "Rules" list, and its `.mdc` copy, which `plugin/mdc.py` writes; a new rule
+  or skill and its entry in `README.md`; a new or renumbered module and the syllabus entries that
+  name it.
 - **Task IDs:** "none".
 - **Breaking changes:** renaming or removing a rule file or a **Project details** value, because
   every repository that copied the rule must then update its copy; renaming or removing a skill,
