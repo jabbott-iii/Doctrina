@@ -1,6 +1,6 @@
 {
   "name": "doctrina/doctrina",
-  "version": "0.1.0",
-  "description": "Skills that plan a project and work through its roadmap, sweep code for bugs and vulnerabilities, draw diagrams, and build courses.",
+  "version": "1.1.0",
+  "description": "Professional skills for appropriate Software Engineering",
   "private": true
 }
