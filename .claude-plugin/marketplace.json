@@ -1,0 +1,16 @@
+{
+  "name": "doctrina",
+  "description": "Doctrina's skills for Claude Code, as one plugin.",
+  "owner": {
+    "name": "Joseph Abbott III",
+    "url": "https://jabbott.dev/"
+  },
+  "plugins": [
+    {
+      "name": "doctrina",
+      "source": "./",
+      "description": "Slash commands that plan a project and work through its roadmap, sweep code for bugs and vulnerabilities, draw diagrams, and build courses.",
+      "category": "development"
+    }
+  ]
+}
