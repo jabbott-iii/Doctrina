@@ -482,8 +482,9 @@ so `make release` checks the version and the commit before it tags anything.
 1. Choose the version. The last GitHub release lists the version of each skill it holds. Raise
    the major number if a skill was removed or renamed, or its own major number went up. Raise the
    minor number if a skill was added or its minor number went up. Otherwise, raise the patch
-   number. Set `version` in `gemini-extension.json`, in the repository's root, to the same
-   version without the `v`, such as `1.1.0`, and commit that on `main`.
+   number. Skip v1.1.2, which only the Tessl registry has (see "Tessl registry" below). Set
+   `version` in `gemini-extension.json`, in the repository's root, to the same version without
+   the `v`, such as `1.1.0`, and commit that on `main`.
 2. Check out `main` at the commit you want to release, and check the release without making it:
 
    ```bash
@@ -591,7 +592,8 @@ Copies workflow checks that every copy matches its rule.
 The [Tessl registry](https://tessl.io/registry) publishes versioned plugins with Tessl's own
 command-line tool. A Tessl plugin's rules always load, for every file, so publish only the
 skills: a rule whose **Project details** aren't filled in would reach every agent that installs
-it. Publishing runs Tessl's quality review, which costs credits on the free plan.
+it. Publishing runs Tessl's quality review, which costs credits on the free plan. Doctrina's
+plugin has been public there since version 1.1.2, and a public plugin can't be made private again.
 
 1. Install the `tessl` command, as
    [Tessl's installation guide](https://docs.tessl.io/introduction-to-tessl/installation)
@@ -600,29 +602,34 @@ it. Publishing runs Tessl's quality review, which costs credits on the free plan
 3. Bundle the released version, and write a Tessl manifest, `.tessl-plugin/plugin.json`, from
    `.claude-plugin/plugin.json`, as [Tessl's guide to importing a Claude Code plugin][tessl-import]
    describes. Tessl names the plugin `doctrina/doctrina`, the workspace's name and then the
-   plugin's, and `--no-project` skips linking the folder to a Tessl project:
+   plugin's. `--no-project` skips linking the folder to a Tessl project, and `--public` keeps the
+   plugin public. Without `--public`, the manifest says `"private": true`, and Tessl rejects that
+   for a public plugin:
 
    ```bash
    .venv/bin/python plugin/bundle.py --version 1.1.0
    ```
 
    ```bash
-   tessl plugin import plugin/_build/doctrina --workspace doctrina --no-project
+   tessl plugin import plugin/_build/doctrina --workspace doctrina --no-project --public
    ```
 
+   Publish this bundle without running `bundle.py` again. Without `--version`, it rebuilds the
+   bundle at version 0.0.0 and deletes the Tessl manifest.
+
 4. Check the plugin with `--dry-run`, then publish it by running the command again without
-   `--dry-run`. It publishes as private. `--eval-scenarios` sends the eval scenarios in
-   `plugin/evals/` with it, and Tessl then runs them and prints a link to the results:
+   `--dry-run`. `--eval-scenarios` sends the eval scenarios in `plugin/evals/` with it, and Tessl
+   then runs them and prints a link to the results:
 
    ```bash
    tessl plugin publish plugin/_build/doctrina --workspace doctrina \
      --eval-scenarios plugin/evals --dry-run
    ```
 
-5. Open the plugin in the Tessl registry, and select **Actions**, then **Make Public**. Tessl
-   reviews the request. A public plugin can't be made private again.
-
 Repeat steps 3 and 4 for each release.
+
+Tessl has one version that GitHub doesn't: 1.1.2, which made the plugin public and holds the same
+skills as v1.1.1. Release v1.1.3 or later next, because Tessl refuses a version it already has.
 
 The eval scenarios measure what the plugin changes. Each folder in `plugin/evals/` holds a task
 for an agent (`task.md`), the files it starts from (`inputs/`), and the points a scorer checks
