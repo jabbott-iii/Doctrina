@@ -38,6 +38,12 @@ Codex.
   colon. The build writes to `site/_build/`, which `.gitignore` excludes. Each course's
   `myst.yml` extends `site/books.yml`. After adding a course or changing a course's title, run
   `site/share.py` to redraw the link-preview images and the README's banner, and commit them.
+- **`plugin/bundle.py` bundles every skill in `skills/` into one Claude Code plugin**, named
+  `doctrina`, in `plugin/_build/doctrina/`, which `.gitignore` excludes. Its README comes from
+  the "Skills" list in `README.md`, so a new skill joins the plugin in the next release with
+  nothing else to change. A version tag such as `v1.1.0` releases the plugin to the `plugin`
+  branch, which Claude's plugin directory follows; the README's "Plugin" section explains the
+  steps. Never edit the `plugin` branch, because every release replaces its files.
 
 ## Keep each copy in sync with its source
 

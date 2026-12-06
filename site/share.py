@@ -6,8 +6,8 @@ Social sites and chat apps show a page's preview image (its og:image) when someo
 to it. Doctrina's own pages use share-doctrina.png, and each course's pages use share-<code>.png,
 such as share-lua101.png. banner.png tops README.md, and names the same skills, rules, and courses
 as share-doctrina.png. It also draws favicon.ico from favicon.svg, for the course books, whose
-pages link to favicon.ico. Run this after adding a course, changing a course's title, or changing
-favicon.svg, then commit the images:
+pages link to favicon.ico, and icon.png, the Doctrina plugin's icon. Run this after adding a
+course, changing a course's title, or changing favicon.svg, then commit the images:
 
     python site/share.py
 
@@ -90,14 +90,27 @@ def photograph(chrome: str, page: str, dest: Path, scratch: Path,
         build.fail(f"Chrome didn't draw {dest.name}")
 
 
-def draw_favicon(chrome: str, scratch: Path) -> None:
-    """Draw favicon.ico: favicon.svg as a 256-pixel PNG inside an .ico file's header."""
+def draw_mark(chrome: str, dest: Path, scratch: Path, size: int) -> None:
+    """Draw favicon.svg as a square PNG, size pixels across."""
     svg = (build.SITE / "assets/img/favicon.svg").as_uri()
     page = ("<!doctype html><style>html, body { margin: 0; background: transparent; } "
-            "img { display: block; width: 256px; height: 256px; }</style>"
+            f"img {{ display: block; width: {size}px; height: {size}px; }}</style>"
             f'<img src="{svg}" alt="">')
+    photograph(chrome, page, dest, scratch, size=(size, size))
+
+
+def draw_icon(chrome: str, scratch: Path) -> None:
+    """Draw icon.png, the Doctrina plugin's icon in Claude's plugin directory, which
+    plugin/bundle.py copies into the plugin."""
+    dest = build.SITE / "assets/img/icon.png"
+    draw_mark(chrome, dest, scratch, 512)
+    print(f"Drew {dest.relative_to(build.ROOT)}")
+
+
+def draw_favicon(chrome: str, scratch: Path) -> None:
+    """Draw favicon.ico: favicon.svg as a 256-pixel PNG inside an .ico file's header."""
     png = scratch / "favicon.png"
-    photograph(chrome, page, png, scratch, size=(256, 256))
+    draw_mark(chrome, png, scratch, 256)
     data = png.read_bytes()
     # An .ico file starts with a header (reserved, type 1 for an icon, one image), then one
     # entry per image: width and height (0 means 256), colors, reserved, planes, bits per pixel,
@@ -136,6 +149,7 @@ def main() -> None:
                    scale=BANNER_SCALE)
         print(f"Drew {dest.relative_to(build.ROOT)}")
         draw_favicon(chrome, scratch)
+        draw_icon(chrome, scratch)
 
 
 if __name__ == "__main__":

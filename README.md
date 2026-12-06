@@ -390,8 +390,89 @@ without installing any. The tool doesn't install the rules a skill relies on, so
 first, as above. It reports each install to skills.sh, which is how a skill gets listed there;
 set `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` to turn that off.
 
-Start the skill by typing `/next-task`, with a task ID if you want a particular task. Its front
+To install every skill at once in Claude Code, install the Doctrina plugin, which "Plugin," below,
+describes. Type these two commands in Claude Code:
+
+```text
+/plugin marketplace add jabbott-iii/Doctrina@plugin
+```
+
+```text
+/plugin install doctrina@doctrina
+```
+
+Claude Code installs a plugin for you alone by default, in every repository you open, rather than
+in one repository's `.claude/skills/`. A plugin can't install rules either, so adopt those first.
+
+Start the skill by typing `/next-task`, with a task ID if you want a particular task. From the
+plugin, the command starts with the plugin's name: `/doctrina:next-task`. The skill's front
 matter sets `disable-model-invocation: true`, so the LLM never starts it on its own.
+
+## Plugin
+
+`plugin/bundle.py` bundles every skill in `skills/` into one Claude Code plugin named `doctrina`,
+in `plugin/_build/doctrina/`. A plugin is a folder that Claude Code installs as one unit. Besides
+the skills, the folder holds the license, the icon from `site/assets/img/icon.png`, a README made
+from the "Skills" list above, and two manifests in `.claude-plugin/`:
+
+- `plugin.json` gives the plugin's name and version, and the details that Claude's plugin
+  directory shows on its listing.
+- `marketplace.json` makes the folder a marketplace, a catalog that Claude Code installs plugins
+  from, so `/plugin marketplace add` works on the branch that holds it.
+
+The [Plugin workflow](.github/workflows/plugin.yml) bundles the plugin on every pull request and
+push to `main` that changes a skill. It checks the result with `claude plugin validate --strict`,
+which also runs part of the plugin directory's own checks. To bundle the plugin yourself, run:
+
+```bash
+.venv/bin/python plugin/bundle.py
+```
+
+The command prints a line that starts with `Built` when it finishes.
+
+### Release a version
+
+A version tag on `main`, such as `v1.1.0`, releases the plugin at that version.
+
+1. Choose the version. The last GitHub release lists the version of each skill it holds. Raise
+   the major number if a skill was removed or renamed, or its own major number went up. Raise the
+   minor number if a skill was added or its minor number went up. Otherwise, raise the patch
+   number.
+2. Tag the commit on `main` that you want to release:
+
+   ```bash
+   git tag -a v1.1.0 -m "Doctrina v1.1.0"
+   ```
+
+3. Push the tag:
+
+   ```bash
+   git push origin v1.1.0
+   ```
+
+   The Plugin workflow bundles and validates version 1.1.0. Then it commits the plugin to the
+   `plugin` branch, as one commit whose parent is the previous release, and creates a GitHub
+   release with the plugin attached as `doctrina-v1.1.0.zip`. It refuses a tag that isn't on
+   `main` or doesn't look like `v1.1.0`.
+
+The `plugin` branch holds only the plugin, and each release replaces its files, so never edit it.
+
+### List the plugin in Claude's plugin directory
+
+Claude's plugin directory is the catalog where Claude users find and install plugins. Submit the
+plugin once, after the first release; later releases reach the directory on their own. Anthropic's
+[guide to submitting a plugin](https://claude.com/docs/plugins/submit) covers each step.
+
+1. Release `v1.0.0`, as above, so the `plugin` branch exists.
+2. Sign in to claude.ai with a paid plan, connect your GitHub account, and open the submission
+   portal at [claude.ai/directory/manage](https://claude.ai/directory/manage).
+3. Choose **Plugin bundle**. Enter `jabbott-iii/Doctrina` as the repository and `plugin` as the
+   branch, and leave the plugin path empty, because the plugin is the whole branch.
+4. Select **Validate**, then fill in the listing, data handling, and compliance steps, and submit.
+
+The directory follows the `plugin` branch, so it checks each new release when the workflow pushes
+it. Depending on the publish setting you choose when you submit, an Anthropic reviewer publishes
+each new version, or versions that pass the checks go live on their own.
 
 ## Website
 
@@ -427,10 +508,10 @@ search the web and cite what they find):
   [llmstxt.org](https://llmstxt.org/) proposes, and links to every rule's and skill's Markdown,
   which the build copies next to its page, such as `rules/writing.md`.
 
-`site/share.py` draws the link-preview images, the banner at the top of this README, and the books'
-`favicon.ico` into `site/assets/img/` with headless Chrome. The banner names each course, like
-Doctrina's own preview image. Run the script after adding a course, changing a course's title, or
-changing the icon, and commit the images:
+`site/share.py` draws the link-preview images, the banner at the top of this README, the books'
+`favicon.ico`, and the plugin's `icon.png` into `site/assets/img/` with headless Chrome. The banner
+names each course, like Doctrina's own preview image. Run the script after adding a course,
+changing a course's title, or changing the icon, and commit the images:
 
 ```bash
 .venv/bin/python site/share.py
