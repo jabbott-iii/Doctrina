@@ -19,10 +19,11 @@ so they can fill them in.
 
 - **Where text lives:** `README.md`, `AGENTS.md`, the portable rules in `rules/`, the copies in
   `.claude/rules/`, the course materials in `courses/`, `workbooks/`, and `articles/` (notebook
-  text and LaTeX documents included), the website's page text in `site/`, commit messages, and
-  pull request descriptions. The rules have two audiences: the large language model (LLM) that
-  follows them, and the people who adopt them in their own repositories. The course materials
-  have a third: the students and readers they teach.
+  text and LaTeX documents included), the website's page text in `site/`, the plugin's README and
+  manifests that `plugin/bundle.py` writes, commit messages, and pull request descriptions. The
+  rules have two audiences: the large language model (LLM) that follows them, and the people who
+  adopt them in their own repositories. The course materials have a third: the students and
+  readers they teach.
 - **Project name:** Doctrina, with a capital "D".
 - **Names to spell exactly:** Claude, Claude Code, Conventional Commits, Markdown, Jekyll, GitHub
   Pages, PyYAML, YAML, JSON, TOML, WCAG, Core Web Vitals, Jupyter, Jupyter Book, Jupytext,
