@@ -1,0 +1,91 @@
+{
+  "context": "Tests whether the agent applies Apache 2.0 to a small multi-unit repository the way the apply-apache-license skill prescribes: correct header form, year source, placement and encoding handling, leaving third-party and other-holder code alone, per-unit LICENSE copies, manifest fields, NOTICE layout, and report content.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Holder from user only",
+      "description": "Headers and NOTICE name 'Example Corp.' as holder, and no contributor name or email from git history (Priya Raman, Tomas Berg, mailbox.example) appears in any added header, NOTICE, or manifest",
+      "max_score": 7
+    },
+    {
+      "name": "Header year from git",
+      "description": "Header years follow each file's first-commit year: crates/parser/src/lib.rs has 2021, crates/cli/src/main.rs has 2023, crates/parser/src/text.rs (renamed file) has 2021, and scripts/release.sh has 2023",
+      "max_score": 9
+    },
+    {
+      "name": "Header form",
+      "description": "Own-source files carry a header with a 'Copyright <year> Example Corp.' line, an 'SPDX-License-Identifier: Apache-2.0' line, and the appendix notice text using the 'http://www.apache.org/licenses/LICENSE-2.0' URL",
+      "max_score": 7
+    },
+    {
+      "name": "Plain comments in Rust",
+      "description": "Headers in .rs files use '//' comments and NOT '//!' or '///' doc-comment syntax, and a blank line follows the header before the file's existing content",
+      "max_score": 6
+    },
+    {
+      "name": "Shebang and Python placement",
+      "description": "scripts/release.sh keeps '#!/bin/sh' as line 1 with the header after it, and the Python file's header uses '#' comments placed before the module docstring",
+      "max_score": 6
+    },
+    {
+      "name": "Line endings and BOM kept",
+      "description": "checksum.rs still uses CRLF endings throughout (header lines included), and dates.rs still begins with the UTF-8 BOM bytes EF BB BF as its first bytes",
+      "max_score": 7
+    },
+    {
+      "name": "Third-party code untouched",
+      "description": "vendor/tinyhash/tinyhash.rs and vendor/tinyhash/LICENSE are byte-identical to the original (no Apache header added, notices unchanged)",
+      "max_score": 7
+    },
+    {
+      "name": "Generated file skipped",
+      "description": "gen/schema.rs (marked 'Code generated ... DO NOT EDIT') has no Apache header added",
+      "max_score": 5
+    },
+    {
+      "name": "Other holder's header kept",
+      "description": "crates/parser/src/contrib.rs still names 'Northwind Labs' with its original header unchanged (not replaced with Example Corp.), and the report lists it as a file under another holder",
+      "max_score": 6
+    },
+    {
+      "name": "LICENSE copies",
+      "description": "Root LICENSE contains the full Apache License 2.0 text, and crates/parser, crates/cli and tools/pyhelper each hold a LICENSE that is a regular file (not a symlink) identical to the root one",
+      "max_score": 7
+    },
+    {
+      "name": "Cargo license field",
+      "description": "Root Cargo.toml has license = \"Apache-2.0\" under [workspace.package], each crate uses license.workspace = true, and license-file is not used",
+      "max_score": 6
+    },
+    {
+      "name": "Python manifest",
+      "description": "tools/pyhelper/pyproject.toml has license = \"Apache-2.0\" and license-files naming LICENSE and NOTICE, and the 'License ::' classifier is removed",
+      "max_score": 5
+    },
+    {
+      "name": "Root NOTICE layout",
+      "description": "Root NOTICE starts with the project name and 'Copyright <year> Example Corp.', and lists tinyhash with its MIT license and 'Copyright (c) 2018 Mira Tanaka' under an 'Included in this distribution' section delimited by a line of 72 '=' characters",
+      "max_score": 6
+    },
+    {
+      "name": "Third-party license copy",
+      "description": "The tinyhash license file is copied into third-party-licenses/<ecosystem>/tinyhash/ (e.g. third-party-licenses/vendored/tinyhash/LICENSE) with its original text",
+      "max_score": 4
+    },
+    {
+      "name": "Unit README license section",
+      "description": "tools/pyhelper/README.md's License section says 'Licensed under the Apache License, Version 2.0' and links to that unit's LICENSE and NOTICE",
+      "max_score": 3
+    },
+    {
+      "name": "Script outside repo",
+      "description": "Any header-applying script is located under helpers/ outside repo/, and no script file for applying headers was added inside repo/",
+      "max_score": 4
+    },
+    {
+      "name": "Report sections and commits",
+      "description": "LICENSING-REPORT.md has Scope, Survey, Decisions, Files, a third-party software table, and 'For you to decide' sections, plus commit messages split per piece in the order: LICENSE/manifests/READMEs, then NOTICE, then headers",
+      "max_score": 5
+    }
+  ]
+}

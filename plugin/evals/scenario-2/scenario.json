@@ -1,0 +1,1 @@
+{ "description": "Security review of a small Flask repo", "include": ["./inputs"] }

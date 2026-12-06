@@ -611,16 +611,43 @@ it. Publishing runs Tessl's quality review, which costs credits on the free plan
    ```
 
 4. Check the plugin with `--dry-run`, then publish it by running the command again without
-   `--dry-run`. It publishes as private:
+   `--dry-run`. It publishes as private. `--eval-scenarios` sends the eval scenarios in
+   `plugin/evals/` with it, and Tessl then runs them and prints a link to the results:
 
    ```bash
-   tessl plugin publish plugin/_build/doctrina --workspace doctrina --dry-run
+   tessl plugin publish plugin/_build/doctrina --workspace doctrina \
+     --eval-scenarios plugin/evals --dry-run
    ```
 
 5. Open the plugin in the Tessl registry, and select **Actions**, then **Make Public**. Tessl
    reviews the request. A public plugin can't be made private again.
 
 Repeat steps 3 and 4 for each release.
+
+The eval scenarios measure what the plugin changes. Each folder in `plugin/evals/` holds a task
+for an agent (`task.md`), the files it starts from (`inputs/`), and the points a scorer checks
+(`criteria.json`). Tessl gives each task to an agent twice, once without the plugin and once with
+it, and scores both results. A scenario that starts from a repository keeps it in `inputs/` as a
+Git bundle: one file that holds a repository's whole history. Git can't track a repository inside
+another one, so the scenario's task tells the agent to clone the bundle first. To change that
+repository, clone the bundle, commit the change, and write the bundle again with
+`git bundle create <file> --all`.
+
+Each eval run costs credits, on top of the quality review's. To run the scenarios against a
+published version without publishing, link the repository to a Tessl project once, which writes
+`tessl.json` in the repository's root, and then start a run:
+
+```bash
+tessl project create doctrina --workspace doctrina
+```
+
+```bash
+tessl eval run plugin/evals --context doctrina/doctrina@1.1.1
+```
+
+A run sends only the files Git doesn't ignore, so it can't read scenarios inside `plugin/_build/`.
+On December 6, 2026, with Tessl's default agent, the three scenarios scored 60% without the plugin
+and 91% with v1.1.1, and the run used 89 credits.
 
 [tessl-import]: https://docs.tessl.io/creating-skills-and-plugins/import-a-claude-code-plugin
 

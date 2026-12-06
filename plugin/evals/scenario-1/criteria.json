@@ -1,0 +1,66 @@
+{
+  "context": "Tests whether an agent planning new roadmap work follows the add-roadmap-tasks skill: ID allocation that accounts for git history, add-never-rewrite handling of ticked tasks and accepted records, backlog promotion, Proposed decision records, future-tense specs, and the required report.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Never-reused task ID",
+      "description": "The first new M3 task in project/docs/roadmap.md is numbered M3.8 or higher; no new task uses M3.7 (an ID used and removed in git history), and no new task reuses M3.1-M3.6.",
+      "max_score": 9
+    },
+    {
+      "name": "Em dash title format",
+      "description": "Every new task heading follows `M3.N — area: what the task builds` with an em dash (—) and an area name from the Task IDs list (e.g. `export:`, `dates:`).",
+      "max_score": 8
+    },
+    {
+      "name": "Ticked tasks untouched",
+      "description": "Tasks M3.4 and M3.5 remain ticked ([x]) and their existing Depends/Do/Accept/Verify lines and existing notes are unchanged; only new dated Note lines may be appended.",
+      "max_score": 9
+    },
+    {
+      "name": "Dated note on broken task",
+      "description": "M3.4 or M3.5 (the ticked task that promised the DD/MM/YYYY date handling) gains a new dated Note (a date in YYYY-MM-DD form) that names the new fixing task's ID.",
+      "max_score": 8
+    },
+    {
+      "name": "Separate fixing task",
+      "description": "The date-parsing defect (DD/MM/YYYY rejected) is planned as its own new unticked task, rather than by editing M3.4/M3.5 or by folding it silently into the CSV task.",
+      "max_score": 8
+    },
+    {
+      "name": "Backlog row promoted",
+      "description": "The `CSV export` row is removed from the Backlog table in project/docs/roadmap.md, while the `Budget alerts` row is still present.",
+      "max_score": 8
+    },
+    {
+      "name": "First note names origin",
+      "description": "The new CSV export task's first Note line is dated (YYYY-MM-DD) and says it was promoted from the backlog item / the user's request (not just a generic statement).",
+      "max_score": 8
+    },
+    {
+      "name": "Proposed decision record",
+      "description": "project/docs/decisions.md has at least one new record (D-004 or higher) for a new design choice (e.g. CSV dialect, encoding, or delimiter) whose Status is `Proposed`, not `Accepted`.",
+      "max_score": 9
+    },
+    {
+      "name": "Accepted records intact",
+      "description": "D-001, D-002 and D-003 in project/docs/decisions.md keep their text and Status `Accepted` unchanged, and the overview's goals, non-goals, budgets and assumptions in project/docs/overview.md are unchanged.",
+      "max_score": 8
+    },
+    {
+      "name": "Future-tense spec section",
+      "description": "project/docs/specs/export.md (or a new spec) gains a section for CSV export written in the future tense (e.g. 'will') that names the new task ID, and does not describe CSV export as already built; no new task is ticked.",
+      "max_score": 8
+    },
+    {
+      "name": "No code changes",
+      "description": "Files under project/src/ and project/tests/ are identical to the originals (no new or modified code).",
+      "max_score": 8
+    },
+    {
+      "name": "Report sections",
+      "description": "project/PLAN-REPORT.md contains distinct sections titled Planned, Changed, Decisions, Not planned, Checks and Next, and ends with commit messages in fenced `text` code blocks that contain no Co-Authored-By or 'Generated with' attribution lines.",
+      "max_score": 9
+    }
+  ]
+}

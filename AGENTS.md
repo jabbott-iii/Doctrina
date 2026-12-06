@@ -50,7 +50,9 @@ Codex.
   `make release VERSION=v1.1.0` checks, creates, and pushes, releases the plugin to the `plugin`
   branch, which Claude's plugin directory follows, once a reviewer approves the release in the
   `release` environment. The README's "Plugin" section explains the steps. Never edit the
-  `plugin` branch, because every release replaces its files.
+  `plugin` branch, because every release replaces its files. `plugin/evals/` holds the plugin's
+  Tessl eval scenarios, which the README's "Tessl registry" section explains; keep each scenario's
+  starting repository a Git bundle in its `inputs/` folder, never a nested `.git` folder.
 
 ## Keep each copy in sync with its source
 
