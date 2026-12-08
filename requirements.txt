@@ -12,7 +12,7 @@ nbmake==1.5.5
 pytest==9.2.0
 
 # The website (Jupyter Book 2, which runs on Node.js)
-jupyter-book==2.1.7
+jupyter-book==2.2.0
 
 # LUA101: Lua inside notebooks, the %%lua magic, and standalone Lua with LuaRocks
 lupa==2.8
