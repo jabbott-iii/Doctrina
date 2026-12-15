@@ -4,15 +4,15 @@
 #   VIRTUAL_ENV=.venv uv pip install -r requirements.txt
 
 # Notebooks, pairing, grading, and checks
-jupyterlab==4.6.6
+jupyterlab==4.6.7
 ipykernel==7.4.0
-jupytext==1.19.7
+jupytext==1.19.8
 nbgrader==0.9.6
 nbmake==1.5.5
 pytest==9.2.0
 
 # The website (Jupyter Book 2, which runs on Node.js)
-jupyter-book==2.1.7
+jupyter-book==2.2.0
 
 # LUA101: Lua inside notebooks, the %%lua magic, and standalone Lua with LuaRocks
 lupa==2.8
