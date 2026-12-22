@@ -4,15 +4,15 @@
 #   VIRTUAL_ENV=.venv uv pip install -r requirements.txt
 
 # Notebooks, pairing, grading, and checks
-jupyterlab==4.6.6
+jupyterlab==4.7.0
 ipykernel==7.4.0
-jupytext==1.19.7
+jupytext==1.19.8
 nbgrader==0.9.6
 nbmake==1.5.5
 pytest==9.2.0
 
 # The website (Jupyter Book 2, which runs on Node.js)
-jupyter-book==2.1.7
+jupyter-book==2.2.0
 
 # LUA101: Lua inside notebooks, the %%lua magic, and standalone Lua with LuaRocks
 lupa==2.8
@@ -22,9 +22,9 @@ hererocks==0.25.1
 # PE101: figures, JSON Schema validation, front matter, and the labs' offline stand-ins
 matplotlib==3.11.2
 jsonschema==4.26.0
-pyyaml==6.0.4
+pyyaml==6.0.5
 -e ./courses/pe101/promptlab
 
 # PY101: linting, formatting, and type checks for Module 18 and the capstone project
-ruff==0.17.6
+ruff==0.17.7
 mypy==2.4.1
