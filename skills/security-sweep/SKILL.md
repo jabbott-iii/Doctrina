@@ -6,7 +6,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: "Joseph Abbott III"
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # Find and patch security vulnerabilities
@@ -34,7 +34,8 @@ Bold names are values from the "Project details" of the adopted rules:
   `php.md`, `go.md`, `csharp.md`, `ruby.md`, and `perl.md`;
   **Security controls** from `android.md`, `swift.md`, and `flutter.md`; **Exported components**
   and **Permissions** from `android.md`; **Platform channels** from `flutter.md`; **Networking**
-  from `swift.md`; and **Test tools** and **Hosting** from `web-front-end.md`;
+  from `swift.md`; **Save data** from `godot.md`; and **Test tools** and **Hosting** from
+  `web-front-end.md`;
 - the **Decision log** from `roadmap-and-docs.md`, where it is adopted.
 
 Where a value doesn't exist because a rule isn't adopted, work from what the repository has, and
@@ -60,6 +61,7 @@ The language rules' own security sections are part of this sweep:
 | `csharp.md` | "Async code and concurrency", "Text for users and languages", "Untrusted input", "Native code, unsafe code, and trimming", "Style, analyzers, and the toolchain", and "Builds and dependencies" |
 | `ruby.md` | "Files, processes, and the network", "Untrusted input", "Threads, processes, and jobs", "Native code", and "Dependencies and Bundler" |
 | `perl.md` | "Context, values, and common traps", "Files, processes, and the network", "Untrusted input", "Processes, workers, and jobs", "Native code", and "Dependencies" |
+| `godot.md` | "Save data", "C# and GDExtension", "Version control", and "Export and release" |
 | `web-front-end.md` | "Security and privacy" |
 
 ## Ground rules
@@ -113,8 +115,9 @@ otherwise sketch one:
   and archives the program opens, command-line arguments and environment variables, deep links and
   intents from other apps, the clipboard, and CI event fields such as pull request titles and branch
   names. Include the **Untrusted input** modules, the **Exported components**, the
-  **Platform channels**, the **Networking** layer, and the plugins and scripts the **Sandbox**
-  loads.
+  **Platform channels**, the **Networking** layer, the plugins and scripts the **Sandbox**
+  loads, and in a game, the saves the **Save data** reads, the mods and levels that players
+  share, and the remote procedure calls (RPCs) that other players send.
 - **Trust boundaries:** each place data crosses from a less-trusted side to a more-trusted one,
   such as from the browser to the server, from another app into this one, or from a fork's pull
   request into CI.
@@ -158,10 +161,12 @@ something your work broke.
   This command lists the commits and files in the history:
   `git log --all -G '<pattern>' --format='%h %ad %s' --date=short --name-only`. This one lists
   the files and line numbers in the working tree: `grep -rnIE '<pattern>' . | cut -d: -f1,2`.
-- Check that `.gitignore` covers the files that hold secrets.
+- Check that `.gitignore` covers the files that hold secrets, such as Godot's
+  `.godot/export_credentials.cfg`, which holds export passwords and encryption keys.
 - Anything shipped in a web page or an app is public. An API key in front-end code, an Android app
-  package (APK), or an iOS app bundle is as exposed as one in the repository; the language rules say
-  where secrets belong instead.
+  package (APK), an iOS app bundle, or a Godot game's `.pck` file is as exposed as one in the
+  repository, and so is one in an encrypted `.pck`, because the key to decrypt it ships inside the
+  game's executable. The language rules say where secrets belong instead.
 - Treat a secret that was ever pushed as leaked, even if a later commit deleted it: forks,
   clones, and caches keep it. The fix is to revoke it and issue a new one, which only the user can
   do, at the provider. Rewriting the history to remove it needs a force push, is the user's
@@ -211,16 +216,16 @@ next request that worker serves. The numbers are IDs in MITRE's Common Weakness 
 | --- | --- | --- |
 | SQL injection | 89 | Queries built by joining or formatting strings with input, instead of passing parameters, including through EF Core's `FromSqlRaw` and `ExecuteSqlRaw`, Active Record's `where` with interpolation or input wrapped in `Arel.sql`, and in Perl, DBI statements with input interpolated into the SQL, and DBIx::Class literal SQL (`\"…"`) that holds input |
 | Command injection | 78 | A shell running a string built from input: `sh -c`, `os.system`, `subprocess` with `shell=True`, Node's `child_process.exec`, Lua's `os.execute` and `io.popen`, C's `system` and `popen`, PHP's `exec`, `shell_exec`, `system`, `passthru`, `popen`, backticks, and `proc_open` with a string, Go's `exec.Command("sh", "-c", …)`, C#'s `Process.Start` with `UseShellExecute` set or a `cmd.exe /c` command line, and Ruby's backticks, `%x()`, `IO.popen` with a string, the one-string forms of `system` and `spawn`, and, before Ruby 4.0, `Kernel#open` with a name that starts with `\|`; and Perl's backticks, `qx//`, the one-string forms of `system` and `exec`, `system(@cmd)` with a one-element `@cmd`, two-argument `open`, a pipe `open` with the command as one string, and `<>` or `<ARGV>` over file names that input chose |
-| Code injection | 94 | `eval`, `new Function`, Python's `exec`, Lua's `load`, `loadstring`, or `dofile`, PHP's functions and classes named by input (`$name()`, `call_user_func`, `new $class`), Ruby's `instance_eval` with a string, `send`, `public_send`, and `constantize` with input, Perl's string `eval`, `s///ee`, `do` and `require` of a file or module that input names, subs and methods called by a name that input chose, and `(?{ })` patterns under `use re 'eval'`, and scripting engines fed input |
+| Code injection | 94 | `eval`, `new Function`, Python's `exec`, Lua's `load`, `loadstring`, or `dofile`, PHP's functions and classes named by input (`$name()`, `call_user_func`, `new $class`), Ruby's `instance_eval` with a string, `send`, `public_send`, and `constantize` with input, Perl's string `eval`, `s///ee`, `do` and `require` of a file or module that input names, subs and methods called by a name that input chose, and `(?{ })` patterns under `use re 'eval'`, Godot's `Expression` parsing input, which can call methods on the base instance passed to `execute()`, `JavaScriptBridge.eval()` in a web export, and `ProjectSettings.load_resource_pack()` of a pack that players supply, whose files replace those in `res://`, scripts included, by default, and scripting engines fed input |
 | File inclusion | 98 | PHP's `include` or `require` of a path built from input, which runs any PHP file the path reaches, or a remote file where `allow_url_include` is on |
 | Template injection | 1336 | Input used as a template, instead of as a value passed to one, including Python's `str.format` called on a template from input, whose fields can read the attributes of the values passed in |
 | Cross-site scripting (XSS) | 79 | Input written into HTML without the framework's escaping, or with it turned off, as by Twig's `\|raw` or Blade's `{!! !!}`; in Go, HTML written with `text/template`, which escapes nothing, or input converted to `template.HTML`; in C#, input passed to Razor's `Html.Raw` or Blazor's `MarkupString`; in Ruby, `html_safe`, `raw`, or `<%== %>` on input; in Perl, Template Toolkit and HTML::Template output, which neither escapes unless told to, and Mojolicious' `<%== %>` on input |
 | Path traversal | 22 | File paths built from input, including archive entries named `../…` (before Python 3.14, `tarfile`'s `extractall` writes them outside the folder unless you pass `filter="data"`), and an absolute path joined with C++'s `std::filesystem::path` `/` operator, which then replaces the whole path. Go's `filepath.Join` cleans `..` but doesn't keep the result inside its first argument, and Go's `archive/zip` and `archive/tar` return entry names such as `../…` as they are by default, and `archive/tar` never checks a link's target. C#'s `Path.Combine` returns its last absolute argument and drops the root before it, and so does Ruby's `Pathname#join`; Ruby's `File.expand_path` also turns `~` into a home folder. Perl's `File::Spec->catfile` keeps `..` in its arguments, and `canonpath` doesn't remove it |
-| Unsafe deserialization | 502 | Java serialization, Python's `pickle`, PyYAML's `Loader` or `UnsafeLoader`, and `NSKeyedUnarchiver` without secure coding: each can build objects or run code while it reads. Also Lua bytecode, which `load` accepts unless its mode is `"t"`, and which can crash the interpreter when crafted. Also PHP's `unserialize`, which can create an object of any class the autoloader finds and run its magic methods, and whose manual warns against untrusted input even with `allowed_classes` set. Also Go's `encoding/gob`, whose documentation says it isn't hardened against hostile input. Also .NET's `BinaryFormatter`, which throws from .NET 9 but still runs on .NET Framework and through an unsupported compatibility package, and Newtonsoft.Json with any `TypeNameHandling` but `None`. Also Ruby's `Marshal.load`, `YAML.unsafe_load`, and, in the json gem's 2.x versions, `JSON.load`. Also Perl's Storable (`thaw` and `retrieve`), whose documentation says no setting makes it safe for untrusted data, and `eval` of Data::Dumper output |
+| Unsafe deserialization | 502 | Java serialization, Python's `pickle`, PyYAML's `Loader` or `UnsafeLoader`, and `NSKeyedUnarchiver` without secure coding: each can build objects or run code while it reads. Also Lua bytecode, which `load` accepts unless its mode is `"t"`, and which can crash the interpreter when crafted. Also PHP's `unserialize`, which can create an object of any class the autoloader finds and run its magic methods, and whose manual warns against untrusted input even with `allowed_classes` set. Also Go's `encoding/gob`, whose documentation says it isn't hardened against hostile input. Also .NET's `BinaryFormatter`, which throws from .NET 9 but still runs on .NET Framework and through an unsupported compatibility package, and Newtonsoft.Json with any `TypeNameHandling` but `None`. Also Ruby's `Marshal.load`, `YAML.unsafe_load`, and, in the json gem's 2.x versions, `JSON.load`. Also Perl's Storable (`thaw` and `retrieve`), whose documentation says no setting makes it safe for untrusted data, and `eval` of Data::Dumper output. Also Godot's `FileAccess.get_var(true)` and `bytes_to_var_with_objects()`, and a save, mod, or level loaded as a `.tres`, `.res`, or `.tscn` resource, which can carry a script that runs when it loads |
 | XML external entities (XXE) | 611 | XML parsers that resolve external entities, which can read local files. Java's `DocumentBuilderFactory` does by default, through JDK 25 at least; setting `disallow-doctype-decl` to `true` stops it. .NET's legacy `XmlTextReader` defaults to `DtdProcessing.Parse`, unlike `XmlReader.Create`. Perl's XML::LibXML does only when `expand_entities` or `load_ext_dtd` is set, both 0 by default. |
 | Server-side request forgery (SSRF) | 918 | The server fetching a URL that input chose, including internal addresses and cloud metadata services, and file functions that also open URLs, such as PHP's `file_get_contents`, given a path from input |
 | Open redirect | 601 | A redirect to a URL taken from input, without an allowlist |
-| Missing authentication or authorization | 306, 862, 639 | Actions with no sign-in check; checks made only in the client; objects looked up by an ID from the request without checking that this user may see them (an insecure direct object reference, IDOR) |
+| Missing authentication or authorization | 306, 862, 639 | Actions with no sign-in check; checks made only in the client; objects looked up by an ID from the request without checking that this user may see them (an insecure direct object reference, IDOR); in a Godot game, an `@rpc("any_peer")` method that acts on a peer's request without checking `multiplayer.get_remote_sender_id()` and every argument |
 | Cross-site request forgery (CSRF) | 352 | Requests that change state, authenticated by cookies alone, with no token and no `SameSite` cookie attribute |
 | Mass assignment | 915 | Request bodies bound straight onto models, so a caller can set a field such as `isAdmin` |
 | Prototype pollution | 1321 | JavaScript merging input objects into others, so a `__proto__` key changes every object. `Object.assign` with an object from `JSON.parse` sets the target's own prototype from such a key |
@@ -228,7 +233,7 @@ next request that worker serves. The numbers are IDs in MITRE's Common Weakness 
 | Weak cryptography | 327, 916, 338, 323 | Homemade cryptography; MD5 or SHA-1 used for security; DES or ECB mode; passwords hashed with anything but a password-hashing function; tokens from a random generator that isn't cryptographically secure, such as C's `rand`, C++'s `std::mt19937`, PHP's `rand`, `mt_rand`, and `uniqid`, Go's `math/rand` and `math/rand/v2`, C#'s `Random` and `Random.Shared`, Ruby's `rand` and `Random`, or Perl's `rand`; a nonce or initialization vector used twice with one key |
 | Timing leaks | 208 | Secrets and tokens compared with `==`, `memcmp`, Go's `bytes.Equal`, or Perl's `eq`, which can return at the first difference, instead of in constant time |
 | Loose comparison | 1024 | PHP's `==`, `in_array` without `true` as its third argument, or `switch`, comparing a token, a hash, or a role from input: `"0e123" == "0e456"` is `true`, because both strings look like the number 0 |
-| Broken Transport Layer Security (TLS) | 295, 319 | Certificate or host-name checks turned off, as by Go's `InsecureSkipVerify`, a C# `ServerCertificateCustomValidationCallback` that returns `true`, Ruby's `OpenSSL::SSL::VERIFY_NONE`, or Perl's `SSL_VERIFY_NONE` in IO::Socket::SSL and `verify_hostname => 0` in LWP; Perl's HTTP::Tiny before version 0.083, which didn't check certificates by default; trust-all certificate managers; and plain HTTP for anything sensitive |
+| Broken Transport Layer Security (TLS) | 295, 319 | Certificate or host-name checks turned off, as by Go's `InsecureSkipVerify`, a C# `ServerCertificateCustomValidationCallback` that returns `true`, Ruby's `OpenSSL::SSL::VERIFY_NONE`, or Perl's `SSL_VERIFY_NONE` in IO::Socket::SSL and `verify_hostname => 0` in LWP; Perl's HTTP::Tiny before version 0.083, which didn't check certificates by default; trust-all certificate managers; Godot's `TLSOptions.client_unsafe()`, which leaves certificate checks optional and never checks the certificate's name; and plain HTTP for anything sensitive |
 | Resource exhaustion | 770, 1333, 409 | Sizes, counts, and recursion without limits; regular expressions and Lua patterns that backtrack for exponential or polynomial time on crafted input (regular expression denial of service, ReDoS); decompression without a size limit; in Go, an `http.Server` without a `ReadHeaderTimeout`, which lets slow clients hold connections open, and `io.ReadAll` of a request body that no `http.MaxBytesReader` limits; in C#, a `Regex` with no timeout, which is the default; in Ruby, patterns that escape the match cache of Ruby 3.2 and later (those with backreferences or nested lookaround) and no `Regexp.timeout`; in Perl, which has no time limit for a match, patterns with backreferences run on input of any length, and `readline` on input that has no newline, which reads it all into memory |
 | Permissive regular expressions | 625, 777 | Validation patterns that match more than they should: a pattern without anchors, or Ruby's `^` and `$`, which match at each line break, so `/^\d+$/` accepts `"1\n<script>"` where `\A` and `\z` would not; or Perl's `$`, which matches before a final newline, so `/^\d+$/` accepts `"123\n"`, and Perl's `\d`, which matches the digits of every script |
 | Memory safety | 787, 416, 190, 134 | In `unsafe` code, foreign function interface (FFI) calls (LuaJIT's FFI, Python's `ctypes` and `cffi`, and the restricted methods of Java's FFM API included), Java Native Interface (JNI) code, Node-API addons, the Lua C API, Go's `unsafe` and cgo, C#'s `unsafe` code and P/Invoke, Perl's XS modules and FFI::Platypus, and C or C++: out-of-bounds writes, use after free, integer overflow in sizes, and a format string taken from input, as in `printf(input)`, where a `%n` in the input writes to memory |
