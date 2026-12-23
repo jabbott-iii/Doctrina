@@ -290,6 +290,19 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   out. It runs every notebook, compiles every document, and checks the website for leaked
   answers. Given an existing course's code, it continues from the plan's checklist. It relies on
   `teaching-materials.md`, `commits.md`, and `writing.md`.
+- [`skills/build-godot-game/`](skills/build-godot-game/SKILL.md):
+  `/build-godot-game [idea, feature, or milestone]` designs, builds, tests, and ships a video game
+  in Godot 4 the way a professional studio does. From an idea, it proposes a short game design
+  document for you to approve, with the core loop, design pillars, scope, budgets, and milestones
+  from prototype to release candidate, and fills in `godot.md`'s Project details from it. It
+  proves the core loop with a playable prototype before it builds any content, then builds one
+  vertical slice at a time, each one specified, grayboxed, tested, tuned for feel, and playtested,
+  with the code and scenes following `godot.md`. It sets up a test runner that needs no addon,
+  measures performance on the weakest target hardware, exports from the command line with each
+  platform's requirements, and keeps the credits and Godot's license notices complete. Creative
+  and business decisions, engine upgrades, and every addon stay yours. It relies on `godot.md`,
+  `commits.md`, and `writing.md`, and uses `testing.md`, `roadmap-and-docs.md`, and
+  `pair-programming.md` where they are adopted.
 - [`skills/build-language-packs/`](skills/build-language-packs/SKILL.md):
   `/build-language-packs [languages] [scope]` translates an app's user-facing text into Mandarin
   Chinese, Hindi, Spanish, Standard Arabic, French, Bengali, Portuguese, Indonesian, and Urdu, as
