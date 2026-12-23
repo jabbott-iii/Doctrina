@@ -6,7 +6,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: "Joseph Abbott III"
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Simplify long or convoluted code
@@ -28,9 +28,10 @@ Bold names are values from the "Project details" of the adopted rules:
   **Published gems**, or **Published distributions** from the language rules (`rust.md`,
   `kotlin.md`, `java.md`, `android.md`, `kotlin-multiplatform.md`, `swift.md`, `flutter.md`,
   `lua.md`, `python.md`, `typescript.md`, `c.md`, `cpp.md`, `php.md`, `go.md`, `csharp.md`,
-  `ruby.md`, and `perl.md`), with their
+  `ruby.md`, `perl.md`, and `godot.md`), with their
   **Lint configuration**, **Style and lint configuration**, or, in `c.md` and `cpp.md`,
-  **Build flags**, and their **Design docs**; **Static analysis** from `php.md`;
+  **Build flags**, and their **Design docs**, or **Design documents** in `godot.md`;
+  **Static analysis** from `php.md`;
   **Performance budgets** from `lua.md`; and **Test tools** and **Browser support** from
   `web-front-end.md`;
 - the **Docs folder** and the **Decision log** from `roadmap-and-docs.md`, where it is adopted.
@@ -260,4 +261,5 @@ the rest come from each tool's documentation or source.
 | C# | The .NET SDK's code metrics rules, which even `AnalysisMode` `All` leaves off, so each needs a severity in `.editorconfig`, with these default thresholds: CA1502 (cyclomatic complexity, 25), CA1505 (a maintainability index under 10), and CA1506 (class coupling, 95 for a type and 40 for a member). Change the limits in a `CodeMetricsConfig.txt` added as an `AdditionalFiles` item. SonarAnalyzer.CSharp's S3776 (cognitive complexity, 15), S107 (7 parameters), S138 (80 lines), and S1541 (cyclomatic complexity, 10), all off in the NuGet package until `.editorconfig` turns them on. IDE rules for simpler forms, such as IDE0066 (use a `switch` expression), IDE0046 (a conditional expression for a `return`), IDE0090 (simplify `new`), and IDE0300–IDE0306 (collection expressions) |
 | Ruby | RuboCop's `Metrics` cops, on by default, with these thresholds: `MethodLength` (10 lines), `AbcSize` (17), `CyclomaticComplexity` (7), `PerceivedComplexity` (8), `ClassLength` and `ModuleLength` (100 lines), `BlockLength` (25 lines), `ParameterLists` (5), and `BlockNesting` (3). Its `Style` cops for simpler forms, such as `Style/GuardClause`, `Style/SafeNavigation`, and `Style/IfUnlessModifier`. Check the **Lint configuration** for the limits the project changed, and for projects on Standard, which sets its own |
 | Perl | Perl itself reports neither. Perl::Critic's complexity policies, each at severity 3, below `perlcritic`'s default of 5, so they run only at `--severity 3` or lower, or when the **Lint configuration** turns them on, with these defaults: `Subroutines::ProhibitExcessComplexity` and `Modules::ProhibitExcessMainComplexity` (a McCabe complexity of 20, for a sub and for the code outside subs), `ControlStructures::ProhibitDeepNests` (5 levels), `Subroutines::ProhibitManyArgs` (5 arguments), `ControlStructures::ProhibitCascadingIfElse` (2 `elsif` branches), `BuiltinFunctions::ProhibitComplexMappings` (1 statement in a `map` block), and `RegularExpressions::ProhibitComplexRegexes` (60 characters in a pattern) |
+| GDScript | Godot itself reports neither. gdtoolkit's `gdlint`, from the Python Package Index (PyPI) as `gdtoolkit==4.*` for Godot 4, checks `function-arguments-number` (default 10), `max-public-methods`, `max-file-lines`, `max-line-length`, `no-elif-return`, `no-else-return`, and `duplicated-load`; `gdlint -d` writes its default configuration to `gdlintrc`. gdtoolkit's `gdradon cc` prints each function's cyclomatic complexity, with no threshold that fails a run |
 | Any language | Duplicated code: jscpd (`npx jscpd <path>`) and PMD's CPD (`pmd cpd --minimum-tokens 100 --dir <path>`), which both cover every language in this table |
