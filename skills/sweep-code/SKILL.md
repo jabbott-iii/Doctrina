@@ -6,7 +6,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: "Joseph Abbott III"
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Sweep the code for bugs and dead code
@@ -28,10 +28,10 @@ rules:
   **Published libraries**, **Published gems**, or **Published distributions** from the language
   rules (`rust.md`, `kotlin.md`, `java.md`, `android.md`, `kotlin-multiplatform.md`, `swift.md`,
   `flutter.md`, `lua.md`, `python.md`, `typescript.md`, `c.md`, `cpp.md`, `php.md`, `go.md`,
-  `csharp.md`, `ruby.md`, and `perl.md`), **Sanitizer builds** from `c.md` and `cpp.md`,
-  **Static analysis** from `php.md`, **Type checking** from `ruby.md`, **Lint configuration** from
-  `perl.md`, **Exported components** from `android.md`, and **Test tools** from
-  `web-front-end.md`;
+  `csharp.md`, `ruby.md`, `perl.md`, and `godot.md`), **Sanitizer builds** from `c.md` and
+  `cpp.md`, **Static analysis** from `php.md`, **Type checking** from `ruby.md`,
+  **Lint configuration** from `perl.md` and `godot.md`, **Exported components** from
+  `android.md`, and **Test tools** from `web-front-end.md`;
 - the **Docs folder** and the **Decision log** from `roadmap-and-docs.md`, where it is adopted.
 
 Where a value doesn't exist because a rule isn't adopted, work from what the repository has, and
@@ -81,10 +81,11 @@ symptom until a sanitizer reports it. Don't install a tool, or run a command tha
 `// phpcs:ignore`, PHP's `@` operator, `//nolint`, `//lint:ignore`, `//lint:file-ignore`, C#'s
 `#pragma warning disable`, `[SuppressMessage]`, `GlobalSuppressions.cs`, `<NoWarn>` in a project
 file, RuboCop's `# rubocop:disable` and `# rubocop:todo` comments and `.rubocop_todo.yml`, and
-Perl's `## no critic` annotations, `no warnings`, and `no strict`. Check that its reason still
-holds. In Rust, `#[expect(…)]` in place of `#[allow(…)]` makes the
-compiler warn (`unfulfilled_lint_expectations`) when the lint no longer fires, so it shows which
-suppressions hide nothing. In Python, mypy's
+Perl's `## no critic` annotations, `no warnings`, and `no strict`, and GDScript's
+`@warning_ignore` and `@warning_ignore_start` annotations and warnings set to **Ignore** in
+`project.godot`. Check that its reason still holds. In Rust, `#[expect(…)]` in place of
+`#[allow(…)]` makes the compiler warn (`unfulfilled_lint_expectations`) when the lint no longer
+fires, so it shows which suppressions hide nothing. In Python, mypy's
 `warn_unused_ignores` and Ruff's `RUF100` do the same for `# type: ignore` and `# noqa` comments. In
 TypeScript, `tsc` reports an `@ts-expect-error` with no error left to expect, and ESLint's
 `reportUnusedDisableDirectives` reports an `eslint-disable` comment that suppresses nothing. In
@@ -108,7 +109,8 @@ needs. In Perl, Perl::Critic's `Miscellanea::ProhibitUselessNoCritic` reports a 
 annotation that hides nothing, and `Miscellanea::ProhibitUnrestrictedNoCritic` one that names no
 policy. Their severities, 2 and 3, sit below `perlcritic`'s default of 5, so they run only where
 the **Lint configuration** or the command line lowers the severity, as `perlcritic --severity 2`
-does. Nothing reports a `no warnings` that hides nothing.
+does. Nothing reports a `no warnings` that hides nothing. For a GDScript `@warning_ignore`,
+remove it and check whether the warning comes back in the script editor.
 
 **Read the code.** Look for what tools miss, hardest where input enters, where errors are
 handled, and where work runs at the same time:
@@ -180,7 +182,11 @@ rule out every way code is reached without a direct call:
   name. In Perl, they include subs called through a symbolic reference (`&{"handle_$name"}`), a
   method name in a variable (`$obj->$method`), or `can`; subs that `AUTOLOAD` provides; accessors
   that Moo or Moose `has` generates; modules loaded by a name built at run time; and controller
-  actions named as strings in routes, such as Mojolicious' `to => 'users#show'`.
+  actions named as strings in routes, such as Mojolicious' `to => 'users#show'`. In Godot, they
+  include methods named as strings in `call()`, `Callable(object, "name")`, and
+  `call_group()`; properties read and written with `get()` and `set()`; the methods and
+  properties that animation tracks name; nodes reached by a path, a unique name (`%Name`), or a
+  group; and scenes and resources loaded by a path built at run time.
 - Entry points the platform calls: the components in the Android manifest (the
   **Exported components**), `Info.plist` entries on Apple platforms, `main` functions, scheduled
   jobs, command-line subcommands, the callbacks a Lua host calls by name, and in Python, the entry
@@ -210,7 +216,12 @@ rule out every way code is reached without a direct call:
   itself, such as `included`, `inherited`, and `method_missing`. In Perl, they include the scripts
   that `Makefile.PL` installs through `EXE_FILES`, the test files in `t/`, `BEGIN` and `END`
   blocks, and subs that perl calls itself: `import`, which `use` calls, `DESTROY`, `AUTOLOAD`, the
-  `FETCH` and `STORE` methods of a tied variable, and the handlers that `use overload` names.
+  `FETCH` and `STORE` methods of a tied variable, and the handlers that `use overload` names. In
+  Godot, they include the virtual methods the engine calls itself, such as `_ready`, `_process`,
+  `_physics_process`, `_unhandled_input`, and `_notification`; methods that a `[connection]` line
+  in a `.tscn` file connects to a signal; the autoloads and the main scene that `project.godot`
+  names; scripts attached to nodes and resources in `.tscn` and `.tres` files; and `@tool`
+  scripts and editor plugins, which run in the editor.
 - Symbols exported to another language: `#[no_mangle]` and `extern "C"`, Java Native Interface
   (JNI) functions, `@objc`, `@JvmStatic`, the framework API that Kotlin Multiplatform exports to
   Swift, Dart's `@pragma('vm:entry-point')`, C functions registered with Lua (a `luaL_Reg`
@@ -354,8 +365,9 @@ End with a summary that contains:
 Use the tools the project already has first. This table says what each compiler reports on its
 own, what it misses, and the tools that cover the rest. The compiler columns held for rustc 1.99,
 Kotlin 2.4.21, javac 25.0.5, Swift 6.4.3, Dart 3.14.1, TypeScript 7.0.2, Lua 5.1.5, 5.4.9, and
-5.5.1, LuaJIT 2.1, GCC 13.3, Go 1.26.9, Ruby 3.2.3, and perl 5.38.2. The PHP and C# rows, and
-the tools in the Go, Ruby, and Perl rows, come from each tool's documentation or source.
+5.5.1, LuaJIT 2.1, GCC 13.3, Go 1.26.9, Ruby 3.2.3, and perl 5.38.2. The PHP, C#, and GDScript
+rows, and the tools in the Go, Ruby, and Perl rows, come from each tool's documentation or
+source.
 
 | Language | What the compiler reports | What it misses, and the tools that find it |
 | --- | --- | --- |
@@ -373,3 +385,4 @@ the tools in the Go, Ruby, and Perl rows, come from each tool's documentation or
 | C# | Warnings for unused code that no other assembly can see: CS0168 (a variable declared and never used), CS0219 (a variable given a constant that is never read), CS0169, CS0414, and CS0649 (a private or internal field never used, never read, or never assigned), CS0067 (an event never used), CS8321 (a local function never called), and CS0162 (unreachable code). Nothing about unused private methods, unused parameters, or anything another assembly can see | IDE0051 (unused private members), IDE0052 (private members written but never read), IDE0060 (unused parameters), and IDE0005 (unneeded `using` directives), which run in a command-line build only with `EnforceCodeStyleInBuild` and a severity set in `.editorconfig`; IDE0005 also needs `GenerateDocumentationFile`. JetBrains InspectCode (`jb inspectcode`, free), whose solution-wide analysis (`--swea`) finds public members that nothing in the solution uses. NuGet's NU1510 warning for package references that the target framework already provides. For bugs: nullable warnings as errors, the .NET SDK's analyzers at a stricter `AnalysisMode`, and `dotnet list package --vulnerable --include-transitive` |
 | Ruby | Nothing by default. With `-w`, as in `ruby -wc <file>`, which checks a file without running it: unused local variables ("assigned but unused variable") and code after a `return` ("statement not reached"). Nothing about unused methods, constants, classes, or arguments | RuboCop's `Lint/UselessAssignment`, `Lint/UnreachableCode`, `Lint/UnusedMethodArgument`, and `Lint/UnusedBlockArgument`. debride for methods that nothing calls, which its README says can't be complete for a dynamic language, with `--rails` for Rails' conventions. For bugs: RuboCop's `Lint` cops, the **Type checking**, Brakeman for Rails apps, and `bundle-audit check --update` for gems with known vulnerabilities |
 | Perl | `perl -wc <file>` checks syntax without running the program, though it does run every `BEGIN` block and `use` statement. With warnings on, it reports a package variable named only once ("used only once: possible typo"), `=` in a condition ("Found = in conditional"), and a constant in void context. Nothing about unused `my` variables, unused subs, or code after a `return` | Perl::Critic's `Variables::ProhibitUnusedVariables`; `Subroutines::ProhibitUnusedPrivateSubroutines`, which reports a sub named with a leading underscore that nothing in its file calls; and `ControlStructures::ProhibitUnreachableCode`, at severities 3, 3, and 4, below `perlcritic`'s default of 5, so run `perlcritic --severity 3`. Devel::Cover (`cover -test`) shows the subs and branches that the tests never run, which points to dead code without proving it. For bugs: Perl::Critic at a lower severity, the tests with warnings on, and CPAN::Audit (`cpan-audit deps .`), which checks the `cpanfile` or Carton's `cpanfile.snapshot` for dependencies with known vulnerabilities |
+| GDScript | Parser warnings, each set in `project.godot` under `debug/gdscript/warnings/` to **Ignore**, **Warn**, or **Error**: `unused_variable`, `unused_local_constant`, `unused_parameter`, `unused_private_class_variable`, `unused_signal`, `unreachable_code`, and `unreachable_pattern` warn by default, and `return_value_discarded` is off by default. The editor shows them, and the **Lint configuration** says which stop the game | Unused public functions, variables, and signals; methods connected only in scenes; and unused files. The editor's **Project > Tools > Orphan Resource Explorer** lists resources that no scene or resource uses, so a resource that code loads by a path built at run time shows there too. gdtoolkit's `gdlint`, from the Python Package Index (PyPI) as `gdtoolkit==4.*` for Godot 4, adds `unused-argument` and `duplicated-load` |
