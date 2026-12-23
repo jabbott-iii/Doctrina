@@ -105,6 +105,15 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   `build`, layout and performance, state management, navigation, platform adaptation, accessibility,
   localization, platform channels, data and security, tests, and release. It relies on `writing.md`,
   and on `android.md`, `kotlin.md`, and `swift.md` for native code, so adopt those that apply.
+- [`rules/godot.md`](rules/godot.md): how to build games with Godot 4 as a professional game
+  developer, covering what changed from Godot 4.4 to 4.8, typed GDScript and the warnings that
+  enforce it, errors without exceptions, signals, coroutines, and lambdas, numbers and randomness,
+  scenes that run on their own, resources and autoloads, scenes edited as text, the game loop and
+  physics interpolation, input that players can rebind, menus that work with a gamepad, audio, save
+  files that never load code, accessibility, translation, performance targets measured in exported
+  builds, C# and GDExtension, headless tests, version control with `.uid` and `.import` files, and
+  exports with Godot's license notice. It relies on `writing.md`, and on `csharp.md` and `cpp.md`
+  for C# and native code, so adopt those that apply.
 - [`rules/lua.md`](rules/lua.md): how to write Lua as a senior engineer, covering the differences
   between Lua 5.1, 5.4, 5.5, and LuaJIT, locals and modules, tables and strings, numbers, errors and
   cleanup, metatables, coroutines inside a host's event loop, performance, text for users and its
