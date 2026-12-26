@@ -237,11 +237,17 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   so adopt those first.
 - [`skills/fix-doc-drift/`](skills/fix-doc-drift/SKILL.md): `/fix-doc-drift [scope]` finds
   statements in the documentation that no longer match the code, the tools, or the project's
-  records, and corrects them. The scope is a path, an area, a Git range, or, when empty, every
-  document. It decides which side is wrong before it edits, asks wherever a spec or decision may
-  be right and the code wrong, leaves the records of the past alone, and suggests checks that
-  would catch the same drift next time. It relies on `writing.md` and `commits.md`, and uses
-  `roadmap-and-docs.md` where it is adopted.
+  records, and statements that were never accurate, and corrects them. It opens the sources each
+  document rests on, such as a specification or a paper, and checks that the document says what they
+  say. It also checks the documents against the project's plans, and reports what a plan requires
+  and the documents leave out. The scope is a path, an area, a Git range, or, when empty, every
+  document. It decides which side is wrong before it edits, and asks first where the document may be
+  right and the code, the source, or the plan may be wrong. It leaves the records of the past alone,
+  and suggests checks that would catch the same error next time. To prevent mistakes, it works with
+  a swarm of agents, separate runs of the LLM with contexts of their own: finders split up the
+  documents and the plans, skeptics try to prove each finding wrong, and reviewers check each
+  corrected document against its sources. It relies on `writing.md` and `commits.md`, and uses
+  `roadmap-and-docs.md` and `teaching-materials.md` where they are adopted.
 - [`skills/draw-diagrams/`](skills/draw-diagrams/SKILL.md): `/draw-diagrams [file or view]`
   draws formal architecture diagrams of the project as Mermaid in Markdown, in `diagram/` or the
   folder `roadmap-and-docs.md` names: C4 views, UML class, component, and sequence diagrams,
