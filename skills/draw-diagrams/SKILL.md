@@ -6,7 +6,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: "Joseph Abbott III"
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Draw or rebuild the architecture diagrams
@@ -240,7 +240,7 @@ flowchart TB
     app -.->|"planned M5.2"| later
     classDef person fill:#08427b,stroke:#052e56,color:#ffffff
     classDef system fill:#1168bd,stroke:#0b4884,color:#ffffff
-    classDef external fill:#8a8a8a,stroke:#6b6b6b,color:#ffffff
+    classDef external fill:#6b6b6b,stroke:#4d4d4d,color:#ffffff
     classDef planned fill:#ffffff,stroke:#888888,stroke-dasharray: 5 5,color:#555555
     class user person
     class app system
@@ -249,8 +249,11 @@ flowchart TB
 ```
 ````
 
-- Use C4's colors for each level: people `#08427b`, systems `#1168bd`, containers `#438dd5`,
-  components `#85bbf0` with dark text, and outside systems gray.
+- Use C4's colors for each level. Put white text on people (`#08427b`), systems (`#1168bd`), and
+  outside systems (gray, `#6b6b6b`), and black text on containers (`#438dd5`) and components
+  (`#85bbf0`). White text on the container blue is too faint: every box's text needs a contrast of
+  at least 4.5:1 with its fill, the level AA minimum of the Web Content Accessibility Guidelines
+  (WCAG).
 - Put a short description under each box's name (`<br/>`), so a reader learns what it is
   without leaving the diagram.
 - Label every arrow with what it does: "reads", "calls", "depends on".
@@ -301,7 +304,8 @@ sources changed.
    images, kept outside the repository. Compare what it understood with the code. Where it was wrong
    or couldn't tell, change the label, the paragraph, or the legend.
 5. **Check accessibility.** Every block has an `accTitle` and an `accDescr`, every view has a
-   paragraph, and every legend explains every style used.
+   paragraph, every legend explains every style used, and every box's text has a contrast of at
+   least 4.5:1 with its fill.
 6. Do the checks in "Before finishing" in `writing.md`.
 
 Wait for all three roles to finish before you correct anything. Then confirm each problem they
