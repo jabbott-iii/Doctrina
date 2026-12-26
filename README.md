@@ -256,8 +256,11 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   folder `roadmap-and-docs.md` names: C4 views, UML class, component, and sequence diagrams,
   data-flow, state, data-model, and deployment diagrams. Built parts are solid and planned ones
   dashed with their task, and every file records the commit it was drawn from, so later runs
-  rebuild only the diagrams whose sources changed. It relies on `roadmap-and-docs.md`,
-  `commits.md`, and `writing.md`.
+  rebuild only the diagrams whose sources changed. To prevent mistakes, it works with a swarm of
+  agents, separate runs of the LLM with contexts of their own: mappers list every part and
+  connection in the code, skeptics try to prove each box and arrow false, surveyors look for what a
+  diagram leaves out, and a reader who sees only the diagrams says what they show. It relies on
+  `roadmap-and-docs.md`, `commits.md`, and `writing.md`.
 - [`skills/phase-gates/`](skills/phase-gates/SKILL.md): `/phase-gates [plan | phase ID]`
   clusters the roadmap's tasks into phases by dependency, risk, and deliverable, and gives each
   phase a gate of checkable criteria: integration, budgets, the full check, open work,
