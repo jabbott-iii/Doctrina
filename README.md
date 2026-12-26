@@ -213,9 +213,12 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   every decision as `Proposed` until you accept it, and records existing code as a first
   milestone whose tasks are ticked only when their tests pass. It ends with a check that every
   cited task and decision record exists and that dependencies run in order. Given one piece,
-  such as `roadmap`, it builds only that piece and what it needs. It relies on
-  `roadmap-and-docs.md`, `commits.md`, and `writing.md`, and uses `dependencies.md` and
-  `testing.md` where they are adopted.
+  such as `roadmap`, it builds only that piece and what it needs. To prevent mistakes, it works
+  with a swarm of agents, separate runs of the LLM with contexts of their own: surveyors read the
+  code, skeptics look for gaps in the plan before you see it, reviewers check each document
+  against the code and what you approved, and a newcomer tries to follow the finished documents.
+  It relies on `roadmap-and-docs.md`, `commits.md`, and `writing.md`, and uses `dependencies.md`
+  and `testing.md` where they are adopted.
 - [`skills/add-roadmap-tasks/`](skills/add-roadmap-tasks/SKILL.md): `/add-roadmap-tasks [work]`
   extends `/build-roadmap-and-docs` to work that comes up once the roadmap exists: a feature, a
   bug, an issue, or a backlog item whose trigger has happened. It first checks whether a task, the
