@@ -6,7 +6,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: "Joseph Abbott III"
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Build the roadmap and the documents
@@ -297,8 +297,8 @@ The pieces, in order:
       `Verify` commands pass in this session; otherwise leave it unticked, and note what fails.
    3. Then the approved milestones. Each task's `Do` points to a spec section, its `Accept`
       lists results someone can observe, and its `Verify` gives exact commands with their
-      expected results. A `Verify` command exists now, or a task in its `Depends` builds it.
-      A task depends only on tasks listed above it.
+      expected results. Each `Verify` command exists now, or the task itself or one in its
+      `Depends` builds it. A task depends only on tasks listed above it.
    4. Add the tasks for missing checks where they are first needed.
    5. End each milestone with its gate where the **Gate evidence** isn't "none", and with exit
       criteria otherwise. `/phase-gates plan` can regroup the tasks into phases later.
