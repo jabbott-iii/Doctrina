@@ -230,8 +230,12 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   feature list, the milestone's gate, the agent guide, and the status counts. It proposes every
   change before it writes, and never ticks a task or rewrites a finished one. With `backlog:`, it
   adds a backlog item with its trigger instead, and given nothing, it finds work the documents
-  promise that no task covers. It relies on `roadmap-and-docs.md`, `commits.md`, and
-  `writing.md`, and runs the roadmap check from `build-roadmap-and-docs`, so adopt that skill too.
+  promise that no task covers. To prevent mistakes, it works with a small swarm of agents, separate
+  runs of the LLM with contexts of their own: searchers look for the work under other names,
+  skeptics look for what is wrong with the plan before you see it, newcomers try to follow the new
+  tasks, and reviewers compare the old documents with the new ones. It relies on
+  `roadmap-and-docs.md`, `commits.md`, and `writing.md`, and runs the roadmap check from
+  `build-roadmap-and-docs`, so adopt that skill too.
 - [`skills/next-task/`](skills/next-task/SKILL.md): `/next-task [task-id]` works through the
   roadmap one task at a time. It picks the next unblocked task (or the one named), asks the
   questions and checks the decisions the task depends on, makes the smallest complete change,
