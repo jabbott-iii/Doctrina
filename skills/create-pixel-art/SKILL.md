@@ -1,12 +1,12 @@
 ---
 name: create-pixel-art
-description: "Create original 2D pixel art at a professional level: characters, animations, tilesets, backgrounds, interface art, icons, and effects, drawn in code, judged by eye, and exported for a game engine or the web."
+description: "Create original 2D pixel art at a professional level: characters, animations, tilesets, backgrounds, interface art, icons, and effects, drawn in code, judged by eye, and exported to a pixel/ folder for a game engine or the web."
 argument-hint: "[the assets to make or change, such as \"a slime that idles and hops\"; or empty to continue the asset list]"
 disable-model-invocation: true
 license: MIT
 metadata:
   author: "Joseph Abbott III"
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Create pixel art
@@ -15,7 +15,8 @@ Requested: `$ARGUMENTS`
 
 - **A description of the art,** such as "a slime that idles and hops" or "a forest tileset": make
   it.
-- **An asset that exists,** such as `hero.png`: change what the user asks, and keep the rest.
+- **An asset that exists,** such as `hero.png`: change what the user asks, keep the rest, and save
+  the new version in `pixel/`.
 - **Empty:** make the next assets on the project's asset list, or start a list with the user.
 
 This skill makes pixel art the way a professional artist does. It agrees on a style, proves the
@@ -28,7 +29,21 @@ reviewed as text, and built again. A person can still take over at any point, be
 export includes a file for Aseprite, a widely used pixel art editor, which opens the PNG of a
 tileset too. You draw; the user owns the art direction.
 
-Paths below start at this skill's folder. Read each page when its step says so:
+Everything you make goes in one folder, `pixel/`, at the root of the user's repository:
+
+```text
+pixel/
+├── STYLE.md          the style guide
+├── ASSETS.md         the asset list
+├── slime.png         the finished art: a sheet for each asset,
+├── slime.json        the place and timing of its frames,
+├── slime.aseprite    and a version to edit in Aseprite
+├── review/           review pages, mock screens, and GIF previews
+└── source/           the drawing tool, the palette, and a script for each asset
+```
+
+Paths that start with `pixel/` are in that repository, and every command runs from its root. The
+files below are in this skill's folder. Read each page when its step says so:
 
 | File | What it holds |
 | --- | --- |
@@ -54,6 +69,9 @@ These hold for the whole run, and override anything a later step seems to allow:
 - **The user owns the art direction.** The style, the palette, the look of each character, and what
   gets made are the user's decisions. Propose them with a picture, and make no batch of assets in a
   style that the user hasn't approved.
+- **Keep the art in `pixel/`.** Create and export it there, even if the project keeps its other
+  images somewhere else, unless the user names another place. A game that can't load files from
+  `pixel/` needs copies, as step 7 explains.
 - **Look at everything you draw.** Code that runs can still draw a bad picture. Open each review
   page as an image, and judge what you see, not what you meant. If your tools can't show you an
   image, say so before you start, and have the user look at each stage.
@@ -75,19 +93,27 @@ These hold for the whole run, and override anything a later step seems to allow:
 
 1. Run `git status`. If there are uncommitted changes that you didn't make, leave them alone, and
    tell the user.
-2. Look for a style guide, an asset list, and any art direction: in the art folder, such as
-   `art/STYLE.md`, in the **Design documents**, and in the **Docs folder**.
+2. Look for a style guide, an asset list, and any art direction: in `pixel/`, in the **Design
+   documents**, and in the **Docs folder**.
 3. Find how the game uses art: the engine, the resolution it draws at, its tile size, where its
    images are, and how it loads them.
-4. Copy `scripts/pixel_art.py` into the folder that holds the art's sources, such as `art/`, unless
-   it's there already. The project can then build its art without this skill. The commands below run
-   from the project's root, with sources in `art/` and exports in `sprites/`, so change the paths to
-   match the project. In a Godot project, put an empty file named `.gdignore` in that folder, so the
-   engine doesn't import what is in it.
+4. Go to the repository's root, which `git rev-parse --show-toplevel` prints. If the project doesn't
+   use Git, go to its top folder. In two cases, ask the user before you make anything there:
+   - **`pixel/` holds something else,** such as a code package. Agree on another name, and use it
+     wherever this skill says `pixel/`.
+   - **An earlier run kept its files in other folders,** such as `art/` and `sprites/`. Offer to
+     move them to `pixel/`, and say that the paths in the scripts and in the game have to change
+     with them. If the user would rather not, go on in those folders.
+
+   Then copy `scripts/pixel_art.py` to `pixel/source/`, so the project can build its art without
+   this skill. If a copy that differs is there already, ask the user before you replace it, because
+   it may be older, or someone may have changed it. If `pixel/` is inside a Godot project, also put
+   an empty file named `.gdignore` in `pixel/source/` and in `pixel/review/`, so the engine doesn't
+   import what is in them.
 5. Look at the art that exists. Line several files up on one page, and open the page:
 
    ```bash
-   python3 art/pixel_art.py review sprites/hero.png sprites/coin.png -o art/review/lineup.png
+   python3 pixel/source/pixel_art.py review img/hero.png img/coin.png -o pixel/review/lineup.png
    ```
 
    New art has to match its pixel size, colors, light, outlines, and proportions. A sheet with no
@@ -99,8 +125,8 @@ These hold for the whole run, and override anything a later step seems to allow:
 ## 2. Agree on the style
 
 If the project has a style guide, follow it, and skip to step 3. If it has art but no guide, write
-the guide from that art. Otherwise, propose one. Keep it to about a page in `art/STYLE.md`, or where
-the **Design documents** keep the art direction:
+the guide from that art. Otherwise, propose one. Keep it to about a page in `pixel/STYLE.md`, or
+where the **Design documents** keep the art direction:
 
 | Decision | A place to start |
 | --- | --- |
@@ -113,7 +139,7 @@ the **Design documents** keep the art direction:
 | Outline | A dark line around everything the player can touch, and none on the background |
 | Shading | Two to four flat shades for each material, and dithering (a checkered mix of two colors) only on large, calm areas |
 | Animation | The actions each character needs, with frames and timing from `references/animation.md` |
-| Export | The folder, one sheet for each asset, and the pivot (the point that the engine places), such as between the feet |
+| Export | One sheet for each asset, and the pivot (the point that the engine places), such as between the feet |
 
 If the user wants the look of an old console, take its limits from `references/platforms.md`.
 
@@ -131,15 +157,15 @@ view in a sentence, and go on without the guide or the mock screen.
 For more than a few assets, propose a list, in the order that the game needs them: the player's
 character first, then what they touch, then the world, then decoration. Give each one its name, its
 frame size, its animations with frames and timing, and where the game uses it. Ask the user to
-approve the list, keep it beside the style guide, and mark each asset as it is finished.
+approve the list, keep it in `pixel/ASSETS.md`, and mark each asset as it is finished.
 
 ## 4. Draw
 
 Read `references/drawing.md`, and for tiles, backgrounds, interface art, or effects,
-`references/world.md`. `python3 art/pixel_art.py api` lists what a drawing script can call.
+`references/world.md`. `python3 pixel/source/pixel_art.py api` lists what a drawing script can call.
 
-Give the palette one file, and each asset a script of its own. In the palette, each color gets a
-one-character key, and `.` is transparent:
+In `pixel/source/`, give the palette one file, and each asset a script of its own. In the palette,
+each color gets a one-character key, and `.` is transparent:
 
 ```python
 from pathlib import Path
@@ -158,8 +184,8 @@ if __name__ == "__main__":
 Run it, and then measure the colors, as "Color" in `references/drawing.md` explains:
 
 ```bash
-python3 art/palette.py
-python3 art/pixel_art.py palette art/palette.hex -o art/review/palette.png
+python3 pixel/source/palette.py
+python3 pixel/source/pixel_art.py palette pixel/source/palette.hex -o pixel/review/palette.png
 ```
 
 Write the asset as a function that draws one pose, so each frame is the same body in a new position:
@@ -170,7 +196,7 @@ from pathlib import Path
 from palette import PALETTE
 from pixel_art import Canvas, Sprite
 
-HERE = Path(__file__).parent  # so the script writes to the same place, wherever it is run from
+PIXEL = Path(__file__).parents[1]  # the pixel/ folder, wherever the script is run from
 
 
 def slime(width=16, height=11, lift=0):
@@ -189,11 +215,13 @@ if __name__ == "__main__":
     sprite = Sprite("slime", PALETTE, pivot=(12, 22))
     sprite.add("hop", [slime(), slime(18, 9), slime(13, 14, 2), slime(14, 13, 6), slime(16, 11, 4),
                        slime(19, 8)], ms=[160, 120, 60, 120, 60, 100])
-    sprite.save(HERE.parent / "sprites", previews=HERE / "review")
+    sprite.save(PIXEL, previews=PIXEL / "review")
 ```
 
-To change art that exists, change its script. If it has none, `Canvas.from_png` reads the PNG, with
-a palette that holds all its colors. The `palette` command lists them if you give it the PNG.
+To change art that exists, change its script. If it has none, copy the PNG to `pixel/source/`, so
+the script doesn't depend on a file that the game may replace, and read the copy with
+`Canvas.from_png`. The palette has to hold all its colors, which the `palette` command lists if you
+give it the PNG. Leave an original outside `pixel/` as it is, until the user asks you to replace it.
 
 Every animation of a sprite shares one frame size, so choose it from the largest pose, with its
 weapon, its effects, and the outline. Keep the art clear of the frame's edges.
@@ -217,7 +245,7 @@ Work from large to small, and look at the review page at the end of each stage:
 faults you see, with their coordinates. Fix them, and look again:
 
 ```bash
-python3 art/pixel_art.py review sprites/slime.png -o art/review/slime.png
+python3 pixel/source/pixel_art.py review pixel/slime.png -o pixel/review/slime.png
 ```
 
 The page shows the art enlarged with coordinates, at small sizes on three backgrounds, as a
@@ -249,7 +277,8 @@ First run the tool's checks, with the style guide's palette and a color that the
 front of:
 
 ```bash
-python3 art/pixel_art.py check sprites/slime.png --palette art/palette.hex --background 7fa6bd
+python3 pixel/source/pixel_art.py check pixel/slime.png \
+  --palette pixel/source/palette.hex --background 7fa6bd
 ```
 
 It exits with an error if it finds a problem: a pixel that is partly transparent, a color outside
@@ -295,24 +324,39 @@ down before it opens the style guide.
 
 ## 7. Export, and try it in the game
 
-`Sprite.save` writes the sheet as a PNG, a JSON file with each frame's place and timing, an Aseprite
-file, and a GIF preview for each animation. Follow `references/platforms.md` for the engine, and set
-its import settings before you judge anything in the game: most engines blur pixel art until they
-are told not to.
+`Sprite.save` writes three files to `pixel/`: the sheet as a PNG, a JSON file with each frame's
+place and timing, and an Aseprite file. It also writes a GIF preview of each animation to
+`pixel/review/`. For a still image, such as an icon, `Canvas.save` writes only the PNG. Follow
+`references/platforms.md` for the engine, and set its import settings before you judge anything in
+the game: most engines blur pixel art until they are told not to.
 
 In a Godot project, turn each sheet into a resource that the engine loads, with its animations and
 their timing, or with its tiles and their terrain:
 
 ```bash
-python3 art/pixel_art.py godot sprites/slime.json --texture res://sprites/slime.png
+python3 pixel/source/pixel_art.py godot pixel/slime.json --texture res://pixel/slime.png
 ```
 
 The resource points to places in the sheet, so when only the pixels change, leave it as it is. Make
-it again only when frames, timing, or tiles change. A tileset that got collision shapes in Godot's
-editor then needs them added again, so tell the user before you write a new one.
+it again only when frames, timing, or tiles change, or when the sheet moves to another folder. A
+tileset that got collision shapes in Godot's editor then needs them added again, so tell the user
+before you write a new one.
 
-Putting the art into the game's scenes changes the game, so do it only if the user asked for that.
-Otherwise, name in the report the scenes that should use it, and judge it in the mock screen.
+Some projects can't load files from `pixel/`. For example, Unity imports only what is in its
+`Assets/` folder, a website may publish only one folder, such as `public/`, and a Godot project in a
+subfolder of the repository can't reach the folders above it. They need copies:
+
+1. If there is a copy already, compare it with the file in `pixel/` before you export a new version.
+   If they differ, someone may have changed the copy, so show the user before you replace it.
+2. Export to `pixel/`.
+3. Copy only the files that the game or the page loads, to the folder where the project keeps its
+   images. The **Project layout** may name that folder. For Godot, make the resource with the copy's
+   path after `--texture`, and copy the resource too.
+
+Copying art into the game or the website, replacing one of its images, and using the art in a scene
+or on a page all change it, so do them only if the user asked for that. Otherwise, name in the
+report the files to copy and what should use them, and judge the art in the mock screen, if you made
+one.
 
 If a scene uses the art, run the game, and look at each asset where the player will see it: at its
 real size, on the real background, moving. Take a screenshot if your tools can, and look at that
@@ -322,14 +366,18 @@ player can find the character at once.
 ## 8. Commit, if allowed, and report
 
 If **Git access** allows committing and the user asked for it, commit each asset's script, its
-exports, and its line in the asset list together, because they are **Changes that travel together**.
-Leave out the review pages, the previews, and the `__pycache__` folder that Python makes, unless the
-project keeps them. Otherwise, leave the changes for the user to commit.
+exports, any copies that the game loads, and its line in the asset list together, because they are
+**Changes that travel together**. The style guide, the palette, and the drawing tool go with the
+first asset. Leave out the `__pycache__` folder that Python makes, and everything in `pixel/review/`
+but its `.gdignore`, unless the project keeps them. Otherwise, leave the changes for the user to
+commit.
 
 Lead the report with the pictures, not with a description of them: show each finished asset's review
 page and GIF previews if your tools can, and otherwise give their paths. Then say:
 
 - **Made:** each asset, with its size, its colors, its animations and their timing, and its files.
+- **To use it:** the path that the game loads, such as `res://pixel/slime.tres`, or the files to
+  copy and the folder that they go in.
 - **Checks:** each command you ran, with its real result, and what the viewer, the critic, and the
   animator found that you fixed.
 - **Not checked:** motion that nobody has watched, an engine or an editor that you didn't open the

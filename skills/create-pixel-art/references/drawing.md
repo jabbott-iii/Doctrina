@@ -88,9 +88,9 @@ A ramp is a row of shades of one material, from dark to light. Good ramps make p
   deficiency, most often between red and green. Give friend and foe, or health and poison, a
   different shape or lightness as well.
 
-`python3 art/pixel_art.py palette art/palette.hex -o art/review/palette.png` prints each color's
-lightness, colorfulness, and hue, and names pairs that look the same. Read the ramps from that list:
-lightness should rise in even steps, and the hue should move in one direction.
+The tool's `palette` command, which step 4 of `SKILL.md` shows, prints each color's lightness,
+colorfulness, and hue, and names pairs that look the same. Read the ramps from that list: lightness
+should rise in even steps, and the hue should move in one direction.
 
 Keep the strongest contrast and the purest colors for what the player acts on. Backgrounds use
 lighter or duller colors that lie close together.

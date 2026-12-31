@@ -15,7 +15,7 @@ Import it to draw. Each color has a one-character key, and "." is transparent:
 
     sprite = Sprite("gem", palette)
     sprite.add("idle", [gem], ms=1000)
-    sprite.save("export")  # gem.png, gem.json, gem.aseprite, and preview/gem-idle.gif
+    sprite.save("pixel")  # gem.png, gem.json, gem.aseprite, and review/gem-idle.gif
 
 Run it to work on any PNG, whoever drew it:
 
@@ -810,7 +810,7 @@ class Sprite:
 
         The sheet has one row for each animation. The JSON file is in the shape that Aseprite
         exports, which many engines and tools read. The previews go in `previews`, or in a folder
-        named preview beside the sheet. If someone changed one of the other files since the last
+        named review beside the sheet. If someone changed one of the other files since the last
         export, this stops rather than replace their work.
         """
         if not self.animations:
@@ -849,7 +849,7 @@ class Sprite:
             f"{self.name}.png": sheet.image(self.palette).png(),
             f"{self.name}.aseprite": self._aseprite(),
         }, {"frames": entries, "meta": meta}, overwrite)
-        shown = Path(previews or folder / "preview")
+        shown = Path(previews or folder / "review")
         shown.mkdir(parents=True, exist_ok=True)
         for file, content in gifs.items():
             (shown / file).write_bytes(content)

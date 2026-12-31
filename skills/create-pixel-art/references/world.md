@@ -18,7 +18,7 @@ Read the part that matches the asset. Everything in `drawing.md` applies here to
   itself, and read what the command says about seams:
 
   ```bash
-  python3 art/pixel_art.py tile sprites/dirt.png -o art/review/dirt.png
+  python3 pixel/source/pixel_art.py tile pixel/dirt.png -o pixel/review/dirt.png
   ```
 
 - Keep the ground calmer and darker, or duller, than the characters who stand on it.
@@ -41,14 +41,14 @@ the rest from their quarters:
 from pixel_art import blob_tiles, save_tiles, tile_map
 
 ground = blob_tiles(alone, row, column, cross, full)          # five canvases of one size
-save_tiles(HERE.parent / "sprites/ground.png", ground, PALETTE)
+save_tiles(PIXEL / "ground.png", ground, PALETTE)
 plan = ["....####....",
         ".##..####...",
         "############"]                                  # "#" is ground
-tile_map(ground, plan).save(HERE / "review/ground.png", PALETTE, zoom=4)
+tile_map(ground, plan).save(PIXEL / "review/ground.png", PALETTE, zoom=4)
 ```
 
-- `HERE` is the script's folder, as in the example in `SKILL.md`.
+- `PIXEL` is the `pixel/` folder, as in the example in `SKILL.md`.
 - Give all five tiles the same `full` texture under their edges, so the pattern runs on from tile to
   tile.
 - Edges can differ: grass on top, a rim at the sides, and shadow below.
