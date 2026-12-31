@@ -317,7 +317,11 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   module, interactive Jupyter labs, LaTeX problem sets and exams whose answer keys come from the
   same source, graded notebooks through nbgrader, and a Jupyter Book website that leaves the keys
   out. It runs every notebook, compiles every document, and checks the website for leaked
-  answers. Given an existing course's code, it continues from the plan's checklist. It relies on
+  answers. To keep the course accurate, it works with a swarm of agents, separate runs of the LLM
+  with contexts of their own: skeptics question the plan before you see it, fact checkers find what
+  settles each statement, solvers work every exercise without seeing its answer, and testers try to
+  get wrong answers past each check. Given an existing course's code, it continues from the plan's
+  checklist, and offers to check any module that a swarm hasn't checked yet. It relies on
   `teaching-materials.md`, `commits.md`, and `writing.md`.
 - [`skills/build-godot-game/`](skills/build-godot-game/SKILL.md):
   `/build-godot-game [idea, feature, or milestone]` designs, builds, tests, and ships a video game

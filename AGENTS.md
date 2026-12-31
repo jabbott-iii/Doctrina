@@ -88,9 +88,9 @@ for d in .claude/skills/*/; do
 done
 ```
 
-When you update an imported skill in `.claude/skills/`, copy its `SKILL.md` to the matching
-folder in `.agents/skills/` in the same commit. Each Codex skill keeps its explicit-invocation
-setting in `agents/openai.yaml` inside its skill folder.
+When you update an imported skill in `.claude/skills/`, copy its `SKILL.md`, and any `references/`
+or `scripts/` folder it has, to the matching folder in `.agents/skills/` in the same commit. Each
+Codex skill keeps its explicit-invocation setting in `agents/openai.yaml` inside its skill folder.
 
 ## Write a portable rule
 
