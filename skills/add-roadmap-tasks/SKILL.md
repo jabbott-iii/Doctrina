@@ -1,12 +1,12 @@
 ---
 name: add-roadmap-tasks
-description: "Add new work to an existing roadmap as checkable tasks or backlog items, and update the specs, decision records, and feature list the work affects."
+description: "Add new work to an existing roadmap as checkable tasks or backlog items, put the tasks in the order they can be done, and update the documents the work affects."
 argument-hint: "[a description of the work, \"backlog: <item>\", or an issue such as #42; empty finds promised work that no task covers]"
 disable-model-invocation: true
 license: MIT
 metadata:
   author: "Joseph Abbott III"
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Add tasks to the roadmap
@@ -24,9 +24,9 @@ Requested: `$ARGUMENTS`
 
 This skill extends `/build-roadmap-and-docs`. That skill builds the roadmap and the documents
 around it; this one adds work to them afterward, in the same shapes. It places each new task
-where the work is to be done, and updates every document the work touches in the same change, so
-the plan and the documents keep agreeing. You survey and draft; the user decides what is planned,
-where, and in what order.
+where the work is to be done, and moves the unfinished tasks that now have to come earlier or later.
+It updates every document the work touches in the same change, so the plan and the documents keep
+agreeing. You survey and draft; the user decides what is planned, where, and in what order.
 
 Bold names are values from the "Project details" of the adopted rules:
 
@@ -51,7 +51,8 @@ These hold for the whole run, and override anything a later step seems to allow:
 - **Add; never rewrite.** Keep every task ID and record number that exists, and remove a
   backlog item only when the work promotes it. Never change a finished task's text, an accepted
   record's decision, or a passed gate. When new work touches one of them, add a dated `Note:` or a
-  new record instead.
+  new record instead. An unticked task may move to another place in its milestone, with its ID and
+  its text unchanged.
 - **Never reuse an ID.** A new task takes the next number its milestone has never used, even
   when the task that used the highest number was later removed.
 - **Draft decisions as `Proposed`.** A record is `Accepted` only when the user makes or approves
@@ -89,8 +90,9 @@ Give each skeptic the whole plan and these questions:
 - Do the pieces of work overlap, contradict each other, or need each other in a different order?
 - Does a task, a backlog item, or the code already cover any of this work, or does a non-goal or an
   accepted record rule it out?
-- Can each task be done where it is listed? Look for a dependency that `Depends` leaves out, a task
-  that needs something built later, and a task too large for one `/next-task` run.
+- Can each task be done where it is listed? Check the milestone's whole new order, not only the new
+  tasks. Look for a dependency that `Depends` leaves out, a task that needs something built later, a
+  task moved for no reason, and a task too large for one `/next-task` run.
 - Can each task be checked? Look for an `Accept` result that nobody could observe, and a `Verify`
   command that doesn't exist and that no task builds in time.
 - What else would the work change or break that the plan doesn't list, such as another task, a spec,
@@ -214,10 +216,7 @@ Write each task in the shape that `roadmap-and-docs.md` gives:
   task takes the next number, `M3.10`. It prints nothing for a milestone with no tasks yet, whose
   first task is `M3.1`. Number several new tasks in the order they are listed.
 - **Title:** the area and what the task builds, as in `M3.10 — input: gamepad buttons`.
-- **Position:** list the task where it is to be done, even if that breaks numerical order: after
-  every task in its `Depends`, and before the tasks that will need it. When an unticked task must
-  now wait for the new one, propose adding the new ID to that task's `Depends`. Never add one to
-  a ticked task.
+- **Position:** where the task is to be done, as "Put the tasks in sequence," below, works out.
 - **`Note`:** a dated first note that says where the work came from: the issue, the backlog
   item and the trigger that happened, or the user's request.
 - **`Depends`:** every task whose result this one uses, including the task that builds a command
@@ -237,6 +236,33 @@ Write each task in the shape that `roadmap-and-docs.md` gives:
 
 For work that goes to the backlog, draft one row: what would be built and what the gap is today,
 and a trigger someone could observe. "When needed" isn't a trigger.
+
+### Put the tasks in sequence
+
+New work can change when the other work can be done. `/next-task` starts at the top of the roadmap
+and takes the first task that isn't blocked, so the order of the list decides what gets built next.
+Put each milestone that the new work touches in the order its tasks can be done:
+
+1. **Update `Depends`.** When an unticked task now uses a new task's result, propose adding the new
+   ID to its `Depends`, even if it already waits for that task through another one. Never add one to
+   a ticked task.
+2. **Place each new task** at the end of its milestone, before the gate. If its purpose calls for an
+   earlier place, such as a fix for lost saves, or the **Environments** do, propose that place and
+   say why.
+3. **Move what has to come first.** Leave the ticked tasks where they are, and go through the
+   milestone's unticked ones from the top. If a task waits for one that is listed below it, move
+   that one directly above it, and go on from the one you moved, which may wait for others in turn.
+   This also corrects tasks that were out of order before this run.
+4. **Otherwise, keep the order,** because the user chose it.
+5. **Ask before a task changes milestones.** If a task waits for one that a later milestone holds,
+   one of the two has to move, which is the user's decision. Recommend the move that keeps each
+   milestone's goal.
+6. **Break a circle.** If two tasks wait for each other, directly or through other tasks, no order
+   works. Split one of them, so the part that the other needs comes first.
+
+A task that moves keeps its ID, because commits, records, and notes cite it. The numbers can then
+run out of order, such as M3.1, M3.10, M3.2. The place in the list is what counts. A move within a
+milestone needs no dated note, because the plan and the commit message show it.
 
 ## 4. Find the documents the work changes
 
@@ -264,12 +290,15 @@ Show the user the whole plan in one message before you write anything:
 1. **Where it fits:** the milestone and why, or the backlog and why, and any planned task, backlog
    item, or built code that overlaps the work.
 2. **New tasks:** each one in full, in the roadmap's shape, with the task it comes after.
-3. **Changes to existing tasks:** each `Depends`, `Do`, or `Accept` line added, each dated note, and
+3. **The new order:** for each milestone that gains a task or whose order changes, all its unticked
+   tasks by ID and title, in their new order. Mark each one that is new or moved, and give the
+   reason for each move.
+4. **Changes to existing tasks:** each `Depends`, `Do`, or `Accept` line added, each dated note, and
    each backlog row removed. If a new task relies on a statement that is already out of date, name
    the right fact in the task, and ask whether to correct the statement in this change.
-4. **Documents:** each document to change, with the change in a line or two. For a decision record,
+5. **Documents:** each document to change, with the change in a line or two. For a decision record,
    give its title, its decision in one line, and its status.
-5. **Decisions for the user:** a new milestone, a task moved to another milestone, a change to the
+6. **Decisions for the user:** a new milestone, a task moved to another milestone, a change to the
    overview's goals, non-goals, budgets, or assumptions, a change to a milestone's exit criteria,
    each record to accept, and each `Decide first` question, with a recommended answer for each.
 
@@ -277,7 +306,7 @@ Show the user the whole plan in one message before you write anything:
 answers so far, and the paths of the documents and the code. For an empty request, give each item
 the user picked and the place it came from. Confirm each problem they report, and correct the plan.
 If your corrections are more than wording, have one new skeptic check the result, once. Where the
-answer is the user's to give, add the problem to the decisions in item 5.
+answer is the user's to give, add the problem to the decisions in item 6.
 
 Ask the user to approve the plan or change it, and write nothing until they approve. If they ask for
 a change, make it. If it is more than wording, have one new skeptic check the changed plan. Then
@@ -303,10 +332,12 @@ complete documents:
    existing code against the code.
 3. **The roadmap:**
    1. Insert each new task in its approved position.
-   2. Add the approved `Depends` entries, `Do` and `Accept` lines, and dated notes to existing
+   2. Move each task whose move the user approved: its title line, and every line indented under it.
+      The move itself changes nothing in the task.
+   3. Add the approved `Depends` entries, `Do` and `Accept` lines, and dated notes to existing
       tasks.
-   3. Remove each promoted backlog row, and add each new backlog row at the end of the table.
-   4. Add the approved gate criteria, unticked.
+   4. Remove each promoted backlog row, and add each new backlog row at the end of the table.
+   5. Add the approved gate criteria, unticked.
 4. **The overview and the other core documents,** with the approved changes.
 5. **The feature list,** unless the **Feature list** is "none".
 6. **The guide and the status:** add each new document to the **Agent guide**, add a row to the
@@ -319,25 +350,53 @@ complete documents:
    the tasks that need them, milestones that list no tasks, backlog items with no trigger, records
    out of order, and cited tasks or records that don't exist. If that skill isn't there, check those
    things by hand, and say so in the report.
-2. Check that every spec section a new `Do` line points to exists, and that every link you added
+2. Check that nothing was lost. Replace the first path with the old version of the roadmap, and the
+   second with the roadmap:
+
+   ```bash
+   before=/tmp/roadmap-before.md after=docs/roadmap.md
+   tasks() { awk '/^## / {m = $2} sub(/^ *- \[[ x]\] \*\*/, "") {print m, $1}' "$1"; }
+   echo "$(tasks "$before" | wc -l) tasks before, $(tasks "$after" | wc -l) after"
+   echo "New, moved, or missing:"; diff <(tasks "$before") <(tasks "$after") | grep '^[<>]'
+   echo "Lines lost or changed:"; diff <(sort "$before") <(sort "$after") | grep '^<'
+   ```
+
+   It prints something like this:
+
+   ```text
+   23 tasks before, 24 after
+   New, moved, or missing:
+   > M3 M3.10
+   < M3 M3.4
+   > M3 M3.4
+   Lines lost or changed:
+   <   - Depends: M3.1
+   ```
+
+   Each task comes after the milestone that holds it. One that is listed only with `>` is new, one
+   with both signs moved, and one with only `<` is missing, which is always a mistake. When two
+   tasks trade places, either one can be listed as moved. The last part covers the whole file, with
+   its gates and its backlog, and shows the old wording of each line. Everything listed must match
+   something the user approved.
+3. Check that every spec section a new `Do` line points to exists, and that every link you added
    resolves.
-3. Check that each command in a new `Verify` line exists now, or that the task itself or one in its
+4. Check that each command in a new `Verify` line exists now, or that the task itself or one in its
    `Depends` builds it.
-4. Run the **Feature list**'s check if you changed the list, and the checks for any **Checked
+5. Run the **Feature list**'s check if you changed the list, and the checks for any **Checked
    documents** you edited.
-5. Send the new and extended tasks to the newcomers. Where one had to guess, add what is missing if
+6. Send the new and extended tasks to the newcomers. Where one had to guess, add what is missing if
    you can confirm it, or point to where it is written. Put anything only the user can answer in the
    task's `Decide first` line. If an addition would change what the user approved, ask first. If you
-   changed a document, repeat checks 1–4.
-6. Send the changed documents to the reviewers, with their old versions, the paths of the other
+   changed a document, repeat checks 1–5.
+7. Send the changed documents to the reviewers, with their old versions, the paths of the other
    documents and of the code, the approved plan, the user's answers, the questions still open, and
    the output of the checks. Confirm each problem they report. Correct each one that this run
    caused, but ask first if that would change what the user approved. If the old version already had
    the problem, leave it, and list it in the report for `/fix-doc-drift`. After a correction that is
    more than wording, have one new agent review the passages that changed, with the copy from before
    the correction. After three rounds, counting the first, stop, and ask the user about each passage
-   still in question. Repeat checks 1–4 after the last edit.
-7. Do the steps in "Before finishing" in `roadmap-and-docs.md` and `writing.md`, including the
+   still in question. Repeat checks 1–5 after the last edit.
+8. Do the steps in "Before finishing" in `roadmap-and-docs.md` and `writing.md`, including the
    two-reader check.
 
 ## 8. Commit only as the project allows
@@ -357,7 +416,8 @@ End with a summary that contains:
 
 - **Planned:** each new task's ID, title, milestone, and `Depends`, and each backlog item added or
   promoted.
-- **Changed:** each existing task, record, and document you changed, and how.
+- **Changed:** each existing task, record, and document you changed, and how, and each task you
+  moved, with its old and new place.
 - **Decisions:** each question you asked, the user's answer, and where you recorded it; each
   record left `Proposed`; and each `Decide first` line left for `/next-task`.
 - **Not planned:** anything in the request you left out, and why: planned already, built already,

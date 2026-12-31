@@ -237,6 +237,9 @@ Write every task in the same shape, so people and tools can read it:
 
 - Task IDs never change and are never reused. A new task takes the next free number in its
   milestone and is listed where it is to be done, even if that breaks numerical order.
+- Keep each milestone's unticked tasks in the order they are to be done, each one after every task
+  in its `Depends`. When new work changes that order, move the tasks it affects. Moving a
+  task within its milestone changes neither its ID nor its text.
 - When a task is split, the part that finishes what it promised keeps its ID, and the rest
   becomes a new task.
 - Never rewrite a finished task's text. Add a `Note:` with the date instead, saying what changed
