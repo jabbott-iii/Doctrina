@@ -273,54 +273,59 @@ on.
 1. With `Vector` from the reading, what does `a * 3` call, with which arguments, and what does
    `3 * a * a` give for `a = vec(1, 2)`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `Vector.__mul(a, 3)`, which returns `vec(3, 6)`. `3 * a * a` is `(3 * a) * a`: first
-   `__mul(3, a)` gives `vec(3, 6)`, then `__mul(vec(3, 6), a)` gives the dot product,
-   3 · 1 + 6 · 2 = 15.
-   </details>
+`Vector.__mul(a, 3)`, which returns `vec(3, 6)`. `3 * a * a` is `(3 * a) * a`: first
+`__mul(3, a)` gives `vec(3, 6)`, then `__mul(vec(3, 6), a)` gives the dot product,
+3 · 1 + 6 · 2 = 15.
+
+</details>
 
 2. `local t = setmetatable({}, { __index = function(t, k) return k .. "!" end })`. What are `t.hi`,
    `rawget(t, "hi")`, and `t[1]`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `"hi!"`, `nil`, and `"1!"`. The function runs for every missing key, and `..` converts the
-   number 1 to a string. Nothing is stored, so `rawget` finds nothing.
-   </details>
+`"hi!"`, `nil`, and `"1!"`. The function runs for every missing key, and `..` converts the
+number 1 to a string. Nothing is stored, so `rawget` finds nothing.
+
+</details>
 
 3. Why does a read-only table need to be an empty proxy rather than the real table with a
    `__newindex` metamethod?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `__newindex` runs only for keys the table doesn't have. On the real table, assigning to an
-   existing key, such as `t[1] = "x"`, would change it without a call. In an empty proxy every key
-   is missing, so every assignment reaches `__newindex`.
-   </details>
+`__newindex` runs only for keys the table doesn't have. On the real table, assigning to an
+existing key, such as `t[1] = "x"`, would change it without a call. In an empty proxy every key
+is missing, so every assignment reaches `__newindex`.
+
+</details>
 
 4. A weak-value table holds `{ a = {}, b = "text", c = saved }`, where `saved` is a local still in
    use. Which entries remain after `collectgarbage()`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `b` and `c`. The table at `a` is reachable only through the weak table, so it is collected and
-   the entry removed. The string at `b` is never removed, and `saved` is still reachable.
-   </details>
+`b` and `c`. The table at `a` is reachable only through the weak table, so it is collected and
+the entry removed. The string at `b` is never removed, and `saved` is still reachable.
+
+</details>
 
 5. When would you use a weak-key table rather than a field stored in the object itself?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   When the objects aren't yours to change, such as tables another module created, or when the
-   data shouldn't be visible to `pairs` over the object. The weak keys let the objects be
-   collected as if the extra data weren't there.
-   </details>
+When the objects aren't yours to change, such as tables another module created, or when the
+data shouldn't be visible to `pairs` over the object. The weak keys let the objects be
+collected as if the extra data weren't there.
+
+</details>
 
 ## Further reading
 

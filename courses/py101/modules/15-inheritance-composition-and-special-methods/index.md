@@ -470,67 +470,72 @@ readers and type checkers what kind of duck is expected.
 1. A `Sensor` subclass, `Hygrometer`, measures humidity from 0 to 100 percent. Write it with
    `unit = "%"` and a `check` that extends the base's check.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   ```python
-   class Hygrometer(Sensor):
-       """A sensor for relative humidity."""
+```python
+class Hygrometer(Sensor):
+    """A sensor for relative humidity."""
 
-       unit = "%"
+    unit = "%"
 
-       def check(self, value):
-           super().check(value)
-           if not 0 <= value <= 100:
-               raise ValueError(f"humidity must be from 0 to 100 %, not {value}")
-   ```
+    def check(self, value):
+        super().check(value)
+        if not 0 <= value <= 100:
+            raise ValueError(f"humidity must be from 0 to 100 %, not {value}")
+```
 
-   It needs no `__init__`: `Sensor`'s is enough. Calling `super().check(value)` first keeps the
-   number check, so `"50"` raises `TypeError` before the comparison could fail.
-   </details>
+It needs no `__init__`: `Sensor`'s is enough. Calling `super().check(value)` first keeps the
+number check, so `"50"` raises `TypeError` before the comparison could fail.
+
+</details>
 
 2. A `Garden` has a `name` and a set of plants, and must never hold more than 20. Should it inherit
    from `set`, or hold one? Why?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Hold one. A garden isn't a set in every way a set can be used: `set` offers `add`, `update`,
-   `|=`, and more, and each would have to be overridden to keep the limit of 20. Composition
-   offers only `plant(name)` and whatever else the garden needs, each with its check.
-   </details>
+Hold one. A garden isn't a set in every way a set can be used: `set` offers `add`, `update`,
+`|=`, and more, and each would have to be overridden to keep the limit of 20. Composition
+offers only `plant(name)` and whatever else the garden needs, each with its check.
+
+</details>
 
 3. With `Vector` as above, what does `2 * Vector(1, 1) + Vector(0, 3)` give, and which special
    methods run, in order?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `Vector(2, 5)`. `int.__mul__(2, vector)` returns `NotImplemented`, so Python calls
-   `Vector.__rmul__`, which calls `__mul__` and gives `Vector(2, 2)`. Then `__add__` adds
-   `Vector(0, 3)`.
-   </details>
+`Vector(2, 5)`. `int.__mul__(2, vector)` returns `NotImplemented`, so Python calls
+`Vector.__rmul__`, which calls `__mul__` and gives `Vector(2, 2)`. Then `__add__` adds
+`Vector(0, 3)`.
+
+</details>
 
 4. Why does a `for` loop over a `RainLog` work twice in a row, while one over a `Days` object
    works only once?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `RainLog.__iter__` returns a new iterator over its list each time a loop starts. `Days.__iter__`
-   returns `self`, which keeps its place; after one loop, its `next_day` is past `last`, so the
-   next loop stops at once.
-   </details>
+`RainLog.__iter__` returns a new iterator over its list each time a loop starts. `Days.__iter__`
+returns `self`, which keeps its place; after one loop, its `next_day` is past `last`, so the
+next loop stops at once.
+
+</details>
 
 5. A function `longest(items)` returns the item with the largest `len`. Which of these can it take,
    by duck typing: a list of strings, a list of `RainLog` objects, a list of `Days` objects?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The strings and the rain logs, which both define `__len__`. `Days` has no `__len__`, so
-   `len(days)` raises `TypeError: object of type 'Days' has no len()`.
-   </details>
+The strings and the rain logs, which both define `__len__`. `Days` has no `__len__`, so
+`len(days)` raises `TypeError: object of type 'Days' has no len()`.
+
+</details>
 
 ## Further reading
 

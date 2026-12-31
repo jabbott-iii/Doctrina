@@ -893,19 +893,20 @@ which it checks for twice a second.
 1. A table `readings` has the columns `station`, `day`, and `rain_mm`. Write the call that returns
    the total rainfall at the station whose name is in the variable `name`, as one number.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   ```python
-   connection.execute(
-       "SELECT SUM(rain_mm) FROM readings WHERE station = ?", (name,)
-   ).fetchone()[0]
-   ```
+```python
+connection.execute(
+    "SELECT SUM(rain_mm) FROM readings WHERE station = ?", (name,)
+).fetchone()[0]
+```
 
-   `SUM` adds a column over the matching rows, as `COUNT(*)` counts them. The value goes through a
-   placeholder, in a tuple of one item. `fetchone()` returns the one result row, and `[0]` its
-   only column. With no matching rows, `SUM` returns `NULL`, which arrives as `None`.
-   </details>
+`SUM` adds a column over the matching rows, as `COUNT(*)` counts them. The value goes through a
+placeholder, in a tuple of one item. `fetchone()` returns the one result row, and `[0]` its
+only column. With no matching rows, `SUM` returns `NULL`, which arrives as `None`.
+
+</details>
 
 2. What does this print, if `books.db` holds the five books from `make_books.py`?
 
@@ -916,49 +917,53 @@ which it checks for twice a second.
        connection.execute("UPDATE books SET author = NULL WHERE id = ?", (3,))
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It prints nothing and stops with `sqlite3.IntegrityError: NOT NULL constraint failed:
-   books.author`. The second update breaks the `NOT NULL` constraint, and the `with` block rolls
-   back both updates, so book 2's year is still 1958.
-   </details>
+It prints nothing and stops with `sqlite3.IntegrityError: NOT NULL constraint failed:
+books.author`. The second update breaks the `NOT NULL` constraint, and the `with` block rolls
+back both updates, so book 2's year is still 1958.
+
+</details>
 
 3. A colleague's function removes every apostrophe from `name` with `name.replace("'", "")`, and
    then builds its query with an f-string. They say this makes it safe. What is wrong with the
    approach, even if no attack gets through?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It changes the data: no user named O'Brian can ever be found, because the query looks for
-   "OBrian". And it depends on knowing every character that is special in SQL, which differs
-   between databases; one forgotten case is an injection. A placeholder sends the value apart from
-   the SQL, so the name stays as it is and nothing in it is read as SQL.
-   </details>
+It changes the data: no user named O'Brian can ever be found, because the query looks for
+"OBrian". And it depends on knowing every character that is special in SQL, which differs
+between databases; one forgotten case is an injection. A placeholder sends the value apart from
+the SQL, so the name stays as it is and nothing in it is read as SQL.
+
+</details>
 
 4. A program calls `get_json` with a URL whose server has crashed, and nothing at that address
    answers. Which exception does it get, and what should a command-line program do?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `URLError`, with a `ConnectionRefusedError` as its `reason`, because no connection could be made.
-   A command-line program should print a short message that says the service didn't answer and
-   suggests trying again later, and exit with a nonzero status, as `main` does. A traceback would
-   tell the user nothing they can act on.
-   </details>
+`URLError`, with a `ConnectionRefusedError` as its `reason`, because no connection could be made.
+A command-line program should print a short message that says the service didn't answer and
+suggests trying again later, and exit with a nonzero status, as `main` does. A traceback would
+tell the user nothing they can act on.
+
+</details>
 
 5. `weather_client.py` began with `import urllib.request` and called `urllib.request.urlopen(...)`
    in `get_json`. Which name should a test patch to make `get_json` raise, and why?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `"urllib.request.urlopen"`. Now `get_json` looks `urlopen` up in the `urllib.request` module
-   each time it runs, so that is the name to replace. The rule is the same as before: patch the
-   name where the code looks it up.
-   </details>
+`"urllib.request.urlopen"`. Now `get_json` looks `urlopen` up in the `urllib.request` module
+each time it runs, so that is the name to replace. The rule is the same as before: patch the
+name where the code looks it up.
+
+</details>
 
 ## Further reading
 

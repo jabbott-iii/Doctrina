@@ -281,52 +281,57 @@ Answer each question before you open its answer.
 1. **(LO-4.1)** Where does the final question go when the prompt contains a long collection of
    documents?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   After the document collection and the task instructions. Anthropic's best-practices page
-   puts long documents at the top and the query at the end, and says that in tests a query at the
-   end can improve response quality by up to 30%.
-   </details>
+After the document collection and the task instructions. Anthropic's best-practices page
+puts long documents at the top and the query at the end, and says that in tests a query at the
+end can improve response quality by up to 30%.
+
+</details>
 
 2. **(LO-4.2)** What should a parser recover after you insert `Cables & pads`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It should recover the original string, including the literal ampersand. The prompt holds
-   `Cables &amp; pads`, and parsing turns `&amp;` back into `&`. If the parse fails, the value
-   wasn't escaped; if it gives back `&amp;`, the value was escaped twice.
-   </details>
+It should recover the original string, including the literal ampersand. The prompt holds
+`Cables &amp; pads`, and parsing turns `&amp;` back into `&`. If the parse fails, the value
+wasn't escaped; if it gives back `&amp;`, the value was escaped twice.
+
+</details>
 
 3. **(LO-4.2)** Why not escape the whole template once it is filled?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Escaping the whole template also escapes its own tags, so `<ticket>` becomes `&lt;ticket&gt;`
-   and the prompt loses its structure. By then the data's markup and the template's markup can't
-   be told apart either, which is why escaping happens per value, at insertion.
-   </details>
+Escaping the whole template also escapes its own tags, so `<ticket>` becomes `&lt;ticket&gt;`
+and the prompt loses its structure. By then the data's markup and the template's markup can't
+be told apart either, which is why escaping happens per value, at insertion.
+
+</details>
 
 4. **(LO-4.3)** What should happen when the template needs a question and the values lack it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Rendering should fail so the caller can supply the required field. `substitute` raises
-   `KeyError` for it; a renderer can turn that into a clearer error that names the field.
-   </details>
+Rendering should fail so the caller can supply the required field. `substitute` raises
+`KeyError` for it; a renderer can turn that into a clearer error that names the field.
+
+</details>
 
 5. **(LO-4.3)** A diff between two prompt versions shows one changed line. What else do you need
    before the evaluation switches to the new version?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A note of why the line changed, and the results of the same test cases run on both versions.
-   The diff says what changed, and only the comparison says whether the change helped.
-   </details>
+A note of why the line changed, and the results of the same test cases run on both versions.
+The diff says what changed, and only the comparison says whether the change helped.
+
+</details>
 
 ## Further reading
 

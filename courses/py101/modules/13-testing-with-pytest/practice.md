@@ -161,8 +161,8 @@ throws the comparison away. `test_zero_total` is a real test, and passes.
 
 ### Exercise 13.2 (LO-13.1, ★★, about 10 minutes)
 
-A science museum charges by age in whole years: under 5 is free, 5 to 17 is $6.50, 18 to 64 is
-$12.00, and 65 and over is $7.00. A negative age is a mistake. Save this as `tickets.py`:
+A science museum charges by age in whole years: under 5 is free, 5 to 17 is `$6.50`, 18 to 64 is
+`$12.00`, and 65 and over is `$7.00`. A negative age is a mistake. Save this as `tickets.py`:
 
 ```python
 """Ticket prices at the science museum."""

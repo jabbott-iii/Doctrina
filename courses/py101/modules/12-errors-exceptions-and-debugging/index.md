@@ -644,13 +644,14 @@ Answer each question before you open its answer.
    KeyError: 'pears'
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A `KeyError`, raised on line 9 of `shop.py`, in the function `cost`: `'pears'` isn't a key in
-   `prices`. `total` called `cost` on line 15. The traceback doesn't say whether the mistake is
-   a missing price or an item that shouldn't be in the basket; that is for you to decide.
-   </details>
+A `KeyError`, raised on line 9 of `shop.py`, in the function `cost`: `'pears'` isn't a key in
+`prices`. `total` called `cost` on line 15. The traceback doesn't say whether the mistake is
+a missing price or an item that shouldn't be in the basket; that is for you to decide.
+
+</details>
 
 2. What is wrong with this code, and how would you fix it?
 
@@ -663,24 +664,24 @@ Answer each question before you open its answer.
        print("Please type a whole number.")
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The bare `except:` catches every exception, so any bug in `place_order`, and even Ctrl+C,
-   would be reported as "Please type a whole number." Put only the conversion in the `try`
-   block, name `ValueError`, and move the rest into `else` or after the statement:
+The bare `except:` catches every exception, so any bug in `place_order`, and even Ctrl+C,
+would be reported as "Please type a whole number." Put only the conversion in the `try`
+block, name `ValueError`, and move the rest into `else` or after the statement:
 
-   ```python
-   try:
-       count = int(input("How many? "))
-   except ValueError:
-       print("Please type a whole number.")
-   else:
-       print(f"Ordering {count} boxes, {count * 6} eggs")
-       place_order(count)
-   ```
+```python
+try:
+    count = int(input("How many? "))
+except ValueError:
+    print("Please type a whole number.")
+else:
+    print(f"Ordering {count} boxes, {count * 6} eggs")
+    place_order(count)
+```
 
-   </details>
+</details>
 
 3. What does this print?
 
@@ -699,45 +700,48 @@ Answer each question before you open its answer.
    print(check("four"))
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   ```text
-   checked 4
-   5
-   checked four
-   bad
-   ```
+```text
+checked 4
+5
+checked four
+bad
+```
 
-   `finally` runs before the function returns, even when the `return` is in the `except`
-   clause, so each `checked` line comes before the value it returns.
-   </details>
+`finally` runs before the function returns, even when the `return` is in the `except`
+clause, so each `checked` line comes before the value it returns.
+
+</details>
 
 4. Which should raise an exception, and which should return `None`: `find_station(stations,
    name)`, which looks up a station that the user may have misspelled, and
    `read_config(path)`, which reads a settings file that the program can't run without?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `find_station` can return `None`: "no such station" is a normal result, and its caller will
-   check for it to tell the user. `read_config` should raise: without its settings the program
-   can't do its job, and a `None` that a caller forgot to check would fail later, far from the
-   cause. Either answer needs a docstring that says what happens.
-   </details>
+`find_station` can return `None`: "no such station" is a normal result, and its caller will
+check for it to tell the user. `read_config` should raise: without its settings the program
+can't do its job, and a `None` that a caller forgot to check would fail later, far from the
+cause. Either answer needs a docstring that says what happens.
+
+</details>
 
 5. A program's report shows the wrong total for a file of 10,000 rows. What are your first two
    steps, and why that order?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   First reproduce it: run the program on the file and write down the total you expected and the
-   one you got. Then shrink the input: cut the file down, for example by halves, until you find
-   the fewest rows that still give a wrong total. A bug you can't reproduce can't be confirmed as
-   fixed, and a 3-row input is far easier to trace by hand, by print, or in a debugger than
-   10,000 rows.
-   </details>
+First reproduce it: run the program on the file and write down the total you expected and the
+one you got. Then shrink the input: cut the file down, for example by halves, until you find
+the fewest rows that still give a wrong total. A bug you can't reproduce can't be confirmed as
+fixed, and a 3-row input is far easier to trace by hand, by print, or in a debugger than
+10,000 rows.
+
+</details>
 
 ## Further reading
 

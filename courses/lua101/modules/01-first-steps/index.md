@@ -460,50 +460,55 @@ Answer each question before you open its answer.
 
 1. What do `7 // 2`, `7 / 2`, and `-7 // 2` evaluate to, and what is each one's subtype?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `3` (integer), `3.5` (float), and `-4` (integer). `//` gives an integer when both operands
-   are integers, and it rounds down, so `-3.5` becomes `-4`.
-   </details>
+`3` (integer), `3.5` (float), and `-4` (integer). `//` gives an integer when both operands
+are integers, and it rounds down, so `-3.5` becomes `-4`.
+
+</details>
 
 2. A script prints `lua: report.lua:8: attempt to call a nil value (global 'formatt')`. What is
    the most likely cause, and where do you look?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Line 8 of `report.lua` calls `formatt`, which no code ever assigned, most likely a
-   misspelling of a function's name. Look at line 8 first.
-   </details>
+Line 8 of `report.lua` calls `formatt`, which no code ever assigned, most likely a
+misspelling of a function's name. Look at line 8 first.
+
+</details>
 
 3. What does `print(0 and "zero" or "none")` print, and why?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `zero`. `0` is truthy, so `0 and "zero"` is `"zero"`, which is truthy, so the `or` returns it.
-   </details>
+`zero`. `0` is truthy, so `0 and "zero"` is `"zero"`, which is truthy, so the `or` returns it.
+
+</details>
 
 4. Why does `print(0.1 + 0.2)` print `0.3` when `0.1 + 0.2 == 0.3` is `false`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The sum is 0.30000000000000004, because floats can't represent 0.1, 0.2, or 0.3 exactly.
-   `print` shows only 14 significant digits, which rounds the sum to `0.3`.
-   </details>
+The sum is 0.30000000000000004, because floats can't represent 0.1, 0.2, or 0.3 exactly.
+`print` shows only 14 significant digits, which rounds the sum to `0.3`.
+
+</details>
 
 5. A function assigns `count = 0` without `local`. The function's own tests pass. What can still
    go wrong, and where would you see it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The assignment creates or overwrites a global `count`. Any other code that uses a global
-   named `count` now sees the function's value, so the failure shows up in that other code, not
-   in the function.
-   </details>
+The assignment creates or overwrites a global `count`. Any other code that uses a global
+named `count` now sees the function's value, so the failure shows up in that other code, not
+in the function.
+
+</details>
 
 ## Further reading
 

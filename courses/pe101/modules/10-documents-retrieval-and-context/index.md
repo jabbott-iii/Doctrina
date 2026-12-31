@@ -254,50 +254,55 @@ Answer each question before you open its answer.
 
 1. Where does the final question go?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   After the tagged documents and the instructions, at the end of the prompt. Anthropic reports
-   better responses with the query at the end of a long prompt, and the documents then form a
-   stable prefix that can be cached.
-   </details>
+After the tagged documents and the instructions, at the end of the prompt. Anthropic reports
+better responses with the query at the end of a long prompt, and the documents then form a
+stable prefix that can be cached.
+
+</details>
 
 2. Two sections are required, and only one is in the first four results. What is recall at 4?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   0.5, because one of the two required sections was retrieved. Full coverage for that question
-   is zero, because a required section is missing.
-   </details>
+0.5, because one of the two required sections was retrieved. Full coverage for that question
+is zero, because a required section is missing.
+
+</details>
 
 3. A quote exists in the section. Does that establish the claim?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. Exact match shows only where the text came from. Check separately whether the quote
-   supports the claim, and whether evidence the answer needs was left out.
-   </details>
+No. Exact match shows only where the text came from. Check separately whether the quote
+supports the claim, and whether evidence the answer needs was left out.
+
+</details>
 
 4. What gets charged on a cache hit?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The matching prefix at the cache read rate, `$0.20` per million tokens on Opus 5.5. The rest of
-   the input pays the input rate, or the write rate for any part being written to the cache, and
-   the output is charged as usual.
-   </details>
+The matching prefix at the cache read rate, `$0.20` per million tokens on Opus 5.5. The rest of
+the input pays the input rate, or the write rate for any part being written to the cache, and
+the output is charged as usual.
+
+</details>
 
 5. Why does "the" add so little to a BM25 score in the handbook?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It appears in all 10 sections, so $df = N = 10$ and its IDF is $\log(1 + 0.5/10.5) \approx
-   0.047$. A word that every section contains can't tell the sections apart.
-   </details>
+It appears in all 10 sections, so df = N = 10 and its IDF is log(1 + 0.5/10.5) ≈ 0.047. A word
+that every section contains can't tell the sections apart.
+
+</details>
 
 ## Further reading
 

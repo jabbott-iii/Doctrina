@@ -232,51 +232,56 @@ Answer each question before you open its answer.
 
 1. Which pattern suits independent price and labor lookups?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Parallel calls, with each result kept under its job's name. The lookups don't need each other's
-   answers, so they can overlap. Running them one after the other gives the same results, only
-   more slowly.
-   </details>
+Parallel calls, with each result kept under its job's name. The lookups don't need each other's
+answers, so they can overlap. Running them one after the other gives the same results, only
+more slowly.
+
+</details>
 
 2. What happens when 4 credits are spent, the next call reserves 3, and the budget is 6?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The loop stops before the call, with `cost_limit`. 4 + 3 = 7 is over 6, so the call might take
-   spending past the budget, and the loop can't know in advance that it wouldn't.
-   </details>
+The loop stops before the call, with `cost_limit`. 4 + 3 = 7 is over 6, so the call might take
+spending past the budget, and the loop can't know in advance that it wouldn't.
+
+</details>
 
 3. Would you give a model control over queue routing for three well-defined labels and no tools?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. One classifying call, or plain code, handles a single decision among three labels. An agent
-   loop would add calls, cost, and ways to fail without making the decision better.
-   </details>
+No. One classifying call, or plain code, handles a single decision among three labels. An agent
+loop would add calls, cost, and ways to fail without making the decision better.
+
+</details>
 
 4. An orchestrator returns `["labor", "parts"]` for a ticket. How many model calls does the
    workflow make, and how many would a fixed parallel workflow make for the same two jobs?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Three: the planner and two workers. The fixed parallel workflow makes two, because it needs no
-   planner. The extra call buys the ability to choose different jobs for a different ticket.
-   </details>
+Three: the planner and two workers. The fixed parallel workflow makes two, because it needs no
+planner. The extra call buys the ability to choose different jobs for a different ticket.
+
+</details>
 
 5. An agent's log has three entries, each with `"stop": "tool_use"`, and the turn limit is 3. How
    did the run end?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   With `turn_limit`. Every turn asked for more tools, and none ended with `end_turn`, so the loop
-   stopped after its third call without an answer.
-   </details>
+With `turn_limit`. Every turn asked for more tools, and none ended with `end_turn`, so the loop
+stopped after its third call without an answer.
+
+</details>
 
 ## Further reading
 

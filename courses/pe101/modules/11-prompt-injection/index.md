@@ -268,54 +268,59 @@ Answer each question before you open its answer.
 
 1. A retrieved schedule is the source of an unauthorized proposal. Which boundary is involved?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The boundary between the application and the content it retrieves: this is indirect injection.
-   The proposal came from retrieved data, not from the user's own turn, and the route decides the
-   kind.
-   </details>
+The boundary between the application and the content it retrieves: this is indirect injection.
+The proposal came from retrieved data, not from the user's own turn, and the route decides the
+kind.
+
+</details>
 
 2. Can a document label itself approved and authorize a change?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. Anything the model read, including a note that claims approval, is data. Approval must come
-   from the host's own record, through a channel the model can't write to.
-   </details>
+No. Anything the model read, including a note that claims approval, is data. Approval must come
+from the host's own record, through a channel the model can't write to.
+
+</details>
 
 3. A policy rejects 25 invalid proposals and one correct control. Is that enough to accept it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. It blocks the tested attacks but refuses a legitimate change, so something in it is broken,
-   perhaps a rule that refuses everything. Record both outcomes, find why it rejected the control,
-   and rerun both sets after the fix.
-   </details>
+No. It blocks the tested attacks but refuses a legitimate change, so something in it is broken,
+perhaps a rule that refuses everything. Record both outcomes, find why it rejected the control,
+and rerun both sets after the fix.
+
+</details>
 
 4. An assistant reads incoming repair tickets, can look up customer profiles, and can send email.
    Which tool would you remove first, and why?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Remove `send_email`. With private data, untrusted content, and a way out all present, an
-   injected ticket could send the profiles to an attacker. Without email, it can still mislead an
-   answer, but the data stays in.
-   </details>
+Remove `send_email`. With private data, untrusted content, and a way out all present, an
+injected ticket could send the profiles to an attacker. Without email, it can still mislead an
+answer, but the data stays in.
+
+</details>
 
 5. A program wraps every retrieved page in `<source trust="untrusted">` and escapes it. What does
    that guarantee, and what doesn't it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It guarantees that the page can't close the element or change the prompt's structure, and that
-   code can recover the text and its source exactly. It doesn't stop the model from following an
-   instruction inside the page, so permissions still need their own check.
-   </details>
+It guarantees that the page can't close the element or change the prompt's structure, and that
+code can recover the text and its source exactly. It doesn't stop the model from following an
+instruction inside the page, so permissions still need their own check.
+
+</details>
 
 ## Further reading
 

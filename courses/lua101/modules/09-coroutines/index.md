@@ -267,54 +267,59 @@ or a network must use the host's functions that yield while they wait, not ones 
    print(coroutine.status(co))
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `true  6`, then `true  14`, then `dead`. The first `resume` passes 5 as `x`, and the `yield`
-   hands out 6. The second passes 7 as `yield`'s result, and the function returns 14.
-   </details>
+`true  6`, then `true  14`, then `dead`. The first `resume` passes 5 as `x`, and the `yield`
+hands out 6. The second passes 7 as `yield`'s result, and the function returns 14.
+
+</details>
 
 2. When would you use `coroutine.create` and `resume` rather than `coroutine.wrap`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   When the caller must check a coroutine's status or catch its errors, as a scheduler must. A
-   wrapped coroutine raises its errors in the caller, and gives no way to ask whether it has
-   finished except calling it.
-   </details>
+When the caller must check a coroutine's status or catch its errors, as a scheduler must. A
+wrapped coroutine raises its errors in the caller, and gives no way to ask whether it has
+finished except calling it.
+
+</details>
 
 3. Why does a coroutine make an in-order tree walk easier to write as an iterator than a closure
    does?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The walk is naturally recursive, and the coroutine keeps every paused recursive call on its own
-   stack between values. A closure-based iterator must return after each value, so it would have
-   to keep its own explicit stack of the nodes still to visit.
-   </details>
+The walk is naturally recursive, and the coroutine keeps every paused recursive call on its own
+stack between values. A closure-based iterator must return after each value, so it would have
+to keep its own explicit stack of the nodes still to visit.
+
+</details>
 
 4. In the reading's scheduler, two tasks are due at time 4. Which one runs first, and why?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The one that was put back into `waiting` first, because the search takes the first entry with
-   the smallest wake time, and entries are added at the end. Ties go to the task that has waited
-   longest.
-   </details>
+The one that was put back into `waiting` first, because the search takes the first entry with
+the smallest wake time, and entries are added at the end. Ties go to the task that has waited
+longest.
+
+</details>
 
 5. A task in the scheduler computes a large report for 10 seconds without calling `sleep`. What
    happens to the other tasks, and how would you fix it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   None of them runs for those 10 seconds, whatever their wake times, because only `yield` returns
-   control to the scheduler. Split the report into parts, and call `sleep(0)` between them, which
-   yields and lets every task that is due run before the report continues.
-   </details>
+None of them runs for those 10 seconds, whatever their wake times, because only `yield` returns
+control to the scheduler. Split the report into parts, and call `sleep(0)` between them, which
+yields and lets every task that is due run before the report continues.
+
+</details>
 
 ## Further reading
 

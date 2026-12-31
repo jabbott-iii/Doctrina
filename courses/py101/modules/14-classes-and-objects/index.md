@@ -444,67 +444,72 @@ the right methods as you type.
    print(a.click(), b.click(), a.count)
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `3 1 3`. Each instance has its own `count`. `a` is clicked three times in all, and the third
-   call returns 3; `b` is clicked once.
-   </details>
+`3 1 3`. Each instance has its own `count`. `a` is clicked three times in all, and the third
+call returns 3; `b` is clicked once.
+
+</details>
 
 2. A `Countdown` has a `length` in seconds and the seconds `remaining`, which start at `length`.
    Its methods are `tick(seconds)`, which counts down, `reset()`, and `is_done()`. State its
    invariant, and say which methods must check something.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Invariant: `length > 0`, and `0 <= remaining <= length`. `__init__` must check `length`.
-   `tick` must refuse a negative `seconds`, and must not take `remaining` below 0: it either
-   raises or stops at 0, a choice its docstring should state. `reset` sets `remaining` to
-   `length`, which keeps the invariant without a check, and `is_done` only reads.
-   </details>
+Invariant: `length > 0`, and `0 <= remaining <= length`. `__init__` must check `length`.
+`tick` must refuse a negative `seconds`, and must not take `remaining` below 0: it either
+raises or stops at 0, a choice its docstring should state. `reset` sets `remaining` to
+`length`, which keeps the invariant without a check, and `is_done` only reads.
+
+</details>
 
 3. Why does `RainGauge.__eq__` return `NotImplemented` for an `other` that isn't a `RainGauge`,
    instead of `False`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `NotImplemented` lets Python ask the other object, which may know how to compare itself with a
-   `RainGauge`. If neither knows, Python falls back to identity, so the result is still `False`
-   for `gauge == 50.0`. Returning `False` would answer for the other type without asking it.
-   </details>
+`NotImplemented` lets Python ask the other object, which may know how to compare itself with a
+`RainGauge`. If neither knows, Python falls back to identity, so the result is still `False`
+for `gauge == 50.0`. Returning `False` would answer for the other type without asking it.
+
+</details>
 
 4. Write a frozen dataclass `Point` with float fields `x` and `y`, and say what
    `Point(1, 2) == Point(1.0, 2.0)` and `{Point(0, 0), Point(0, 0)}` give.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   ```python
-   from dataclasses import dataclass
+```python
+from dataclasses import dataclass
 
 
-   @dataclass(frozen=True)
-   class Point:
-       x: float
-       y: float
-   ```
+@dataclass(frozen=True)
+class Point:
+    x: float
+    y: float
+```
 
-   `Point(1, 2) == Point(1.0, 2.0)` is `True`, because `1 == 1.0` and `2 == 2.0`. The set holds
-   one point: the two are equal and, being frozen, have equal hashes.
-   </details>
+`Point(1, 2) == Point(1.0, 2.0)` is `True`, because `1 == 1.0` and `2 == 2.0`. The set holds
+one point: the two are equal and, being frozen, have equal hashes.
+
+</details>
 
 5. `def area(width: float, height: float) -> float: return width * height`. What does
    `area("ab", 3)` do when it runs, and what would mypy say?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It runs and returns `"ababab"`, because Python doesn't check hints and `"ab" * 3` repeats the
-   string. mypy reports that argument 1 to `area` has incompatible type `str`; expected `float`,
-   without running anything.
-   </details>
+It runs and returns `"ababab"`, because Python doesn't check hints and `"ab" * 3` repeats the
+string. mypy reports that argument 1 to `area` has incompatible type `str`; expected `float`,
+without running anything.
+
+</details>
 
 ## Further reading
 

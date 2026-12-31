@@ -11,6 +11,12 @@ tell whether the version you used had the error.
 
 ## The 2026-11-26 edition
 
+- **December 31, 2026.** On the website, the self-check answers at the end of each reading now stay
+  collapsed until you open them; they had shown below an empty box. The answers to Questions S1.4
+  and S3.5 show their prices again; the website had dropped some of the dollar signs.
+  [Module 1](modules/01-how-models-produce-text/index.md) through
+  [Module 13](modules/13-configuring-a-coding-agent/index.md),
+  [Self-test 1](self-tests/self-test-1.md), and [Self-test 3](self-tests/self-test-3.md)
 - **November 29, 2026, later the same day.** The readings and practice pages for Modules 3–13
   now follow the course's module shape: a worked example for each idea, common misconceptions, a
   summary, self-check answers that explain their reasoning, and sources cited in the text. Each

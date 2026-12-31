@@ -416,50 +416,55 @@ Answer each question before you open its answer.
 
 1. What are the values of `5 > 3 and 3 > 5`, `not 5 > 3 or 3 > 5`, and `2 < 3 < 1`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `False`, `False`, and `False`. In the second, `not` applies to `5 > 3` alone, giving `False`,
-   and `3 > 5` is `False` too. The third means `2 < 3 and 3 < 1`.
-   </details>
+`False`, `False`, and `False`. In the second, `not` applies to `5 > 3` alone, giving `False`,
+and `3 > 5` is `False` too. The third means `2 < 3 and 3 < 1`.
+
+</details>
 
 2. Which of these count as true: `0`, `"0"`, `""`, `" "`, `-2`, `None`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `"0"`, `" "`, and `-2`. Zero, the empty string, and `None` count as false.
-   </details>
+`"0"`, `" "`, and `-2`. Zero, the empty string, and `None` count as false.
+
+</details>
 
 3. A program sets `size` to `"small"` when `weight < 1`, `"medium"` when `weight < 5`, and
    `"large"` otherwise. In what order must the `if` and `elif` check `weight < 1` and
    `weight < 5`, and why?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `weight < 1` first. Every weight below 1 is also below 5, so checking `weight < 5` first would
-   catch the small weights too, and the `small` branch could never run.
-   </details>
+`weight < 1` first. Every weight below 1 is also below 5, so checking `weight < 5` first would
+catch the small weights too, and the `small` branch could never run.
+
+</details>
 
 4. Which inputs would you use to test a decision that says a score of 50 or more passes?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   49 and 50, on both sides of the boundary, plus any others you need to reach every branch,
-   such as 0 and 100. 49 should fail and 50 should pass.
-   </details>
+49 and 50, on both sides of the boundary, plus any others you need to reach every branch,
+such as 0 and 100. 49 should fail and 50 should pass.
+
+</details>
 
 5. Why does `if answer == "y" or "Y":` accept every answer, and how do you fix it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It means `(answer == "y") or "Y"`. When the comparison is false, `or` gives back `"Y"`, a
-   non-empty string, which counts as true. Write the comparison in full on both sides:
-   `if answer == "y" or answer == "Y":`.
-   </details>
+It means `(answer == "y") or "Y"`. When the comparison is false, `or` gives back `"Y"`, a
+non-empty string, which counts as true. Write the comparison in full on both sides:
+`if answer == "y" or answer == "Y":`.
+
+</details>
 
 ## Further reading
 

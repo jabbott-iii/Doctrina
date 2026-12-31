@@ -617,12 +617,13 @@ Answer each question before you open its answer.
    print(a, b)
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `[1, 2, 3, 4] [0]`. `a.append(4)` changes the list both names refer to; then `b = [0]` moves
-   `b` to a new list and leaves `a` where it was.
-   </details>
+`[1, 2, 3, 4] [0]`. `a.append(4)` changes the list both names refer to; then `b = [0]` moves
+`b` to a new list and leaves `a` where it was.
+
+</details>
 
 2. Rewrite this loop as a list comprehension.
 
@@ -633,40 +634,44 @@ Answer each question before you open its answer.
            lengths.append(len(word))
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `lengths = [len(word) for word in words if word != ""]`. Because an empty string counts as
-   false, `if word` works too.
-   </details>
+`lengths = [len(word) for word in words if word != ""]`. Because an empty string counts as
+false, `if word` works too.
+
+</details>
 
 3. Why does `numbers = numbers.sort()` lose your list, and what should you write instead?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `sort` changes the list in place and returns `None`, and the assignment points `numbers` at that
-   `None`. Write `numbers.sort()` on its own line, or `numbers = sorted(numbers)`.
-   </details>
+`sort` changes the list in place and returns `None`, and the assignment points `numbers` at that
+`None`. Write `numbers.sort()` on its own line, or `numbers = sorted(numbers)`.
+
+</details>
 
 4. After `x, y, z = "abc"`, what is `y`? What does `x, y = "abc"` do?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `y` is `"b"`: unpacking works on any sequence. `x, y = "abc"` stops with
-   `ValueError: too many values to unpack (expected 2)`.
-   </details>
+`y` is `"b"`: unpacking works on any sequence. `x, y = "abc"` stops with
+`ValueError: too many values to unpack (expected 2)`.
+
+</details>
 
 5. Would you store each of these as a tuple or a list? (a) a student's name, ID, and year of
    entry; (b) the scores one student earns over a term.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   (a) A tuple: three fields of fixed number, each with its own meaning. (b) A list: scores of the
-   same kind, added one at a time as the term goes on.
-   </details>
+(a) A tuple: three fields of fixed number, each with its own meaning. (b) A list: scores of the
+same kind, added one at a time as the term goes on.
+
+</details>
 
 ## Further reading
 

@@ -239,54 +239,59 @@ client reached a rate limit, and HTTP 529 means the service is overloaded. Anthr
 1. A request's `messages` ends with an assistant turn holding `"{"`. What happens on Claude Opus
    5.5, and what should the program do instead?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The API returns an error, because current models reject prefills. To get JSON, say so in the
-   prompt and check the output in code (Module 3), or use structured outputs (Module 8).
-   </details>
+The API returns an error, because current models reject prefills. To get JSON, say so in the
+prompt and check the output in code (Module 3), or use structured outputs (Module 8).
+
+</details>
 
 2. A response from Sonnet 5.5 reports 2,000 input tokens and 500 output tokens, with no caching.
    What did it cost?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   (2,000 × 2 + 500 × 10) / 1,000,000 = 9,000 / 1,000,000 = 0.009 dollars, almost a cent.
-   </details>
+(2,000 × 2 + 500 × 10) / 1,000,000 = 9,000 / 1,000,000 = 0.009 dollars, almost a cent.
+
+</details>
 
 3. A prompt is 990,000 tokens, and the request sets `max_tokens` to 16,000. Will the answer have
    room in a 1M-token window?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. 990,000 + 16,000 = 1,006,000, more than 1,000,000. If the answer runs long, it fills the
-   window and stops with `model_context_window_exceeded`. Shorten the prompt or lower
-   `max_tokens`.
-   </details>
+No. 990,000 + 16,000 = 1,006,000, more than 1,000,000. If the answer runs long, it fills the
+window and stops with `model_context_window_exceeded`. Shorten the prompt or lower
+`max_tokens`.
+
+</details>
 
 4. Why does a 40-turn conversation cost far more than four 10-turn conversations of the same
    messages?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Each request resends the whole history, so turn k pays again for all k − 1 turns before it,
-   and the total grows with the square of the number of turns. Four short conversations each start
-   over with an empty history.
-   </details>
+Each request resends the whole history, so turn k pays again for all k − 1 turns before it,
+and the total grows with the square of the number of turns. Four short conversations each start
+over with an empty history.
+
+</details>
 
 5. A response has `stop_reason` `"max_tokens"`. Name two things the program could do, and say
    when each is right.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Retry with a larger `max_tokens`, when the answer is legitimately long. Or change the prompt to
-   ask for less, when the answers are longer than they should be. In both cases, don't show the
-   cut-off text as complete.
-   </details>
+Retry with a larger `max_tokens`, when the answer is legitimately long. Or change the prompt to
+ask for less, when the answers are longer than they should be. In both cases, don't show the
+cut-off text as complete.
+
+</details>
 
 ## Further reading
 

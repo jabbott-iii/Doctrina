@@ -354,54 +354,59 @@ not, and Lua 5.5 makes it a compile error.
    print(peek())
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   12. `bump` and `peek` were created in the same call of `make`, so they share one `n`.
-   </details>
+12. `bump` and `peek` were created in the same call of `make`, so they share one `n`.
+
+</details>
 
 2. A program builds buttons in a `while` loop and gives each one
    `function() print("button", i) end`. Every button prints the same number. Why, and how do you
    fix it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   All the closures capture the one variable `i`, which the loop changes, so they print its value
-   after the loop. Declare `local n = i` inside the loop body and print `n`, or use a numeric
-   `for`, which gives each pass its own variable.
-   </details>
+All the closures capture the one variable `i`, which the loop changes, so they print its value
+after the loop. Declare `local n = i` inside the loop body and print `n`, or use a numeric
+`for`, which gives each pass its own variable.
+
+</details>
 
 3. Why does `memoize` above recompute `f(x)` on every call when `f(x)` is `nil`, and what would
    fix it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It tests `cache[n] == nil` to decide whether to compute, and storing `nil` in a table stores
-   nothing, so the test is true every time. Store a special value in the cache in place of `nil`,
-   such as a table created once for the purpose, and turn it back into `nil` when you return it.
-   </details>
+It tests `cache[n] == nil` to decide whether to compute, and storing `nil` in a table stores
+nothing, so the test is true every time. Store a special value in the cache in place of `nil`,
+such as a table created once for the purpose, and turn it back into `nil` when you return it.
+
+</details>
 
 4. What three values does `ipairs(t)` return, and what does the loop do with each?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   An iterator function, the table `t` as the state, and 0 as the first control value. The loop
-   calls the function with `t` and the control value, assigns the results to its variables, and
-   uses the first result, the index, as the next control value, until it is `nil`.
-   </details>
+An iterator function, the table `t` as the state, and 0 as the first control value. The loop
+calls the function with `t` and the control value, assigns the results to its variables, and
+uses the first result, the index, as the next control value, until it is `nil`.
+
+</details>
 
 5. When would you write a stateful iterator instead of a stateless one?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   When the iterator must remember more than one value between calls, such as positions in two
-   lists, or a running total, so the position doesn't fit in the one control value the loop
-   passes back. A stateless iterator is cheaper, because it needs no closure.
-   </details>
+When the iterator must remember more than one value between calls, such as positions in two
+lists, or a running total, so the position doesn't fit in the one control value the loop
+passes back. A stateless iterator is cheaper, because it needs no closure.
+
+</details>
 
 ## Further reading
 

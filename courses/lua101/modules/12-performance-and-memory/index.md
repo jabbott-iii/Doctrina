@@ -178,55 +178,60 @@ and measures each change.
 1. A benchmark gives 0.31 s, 0.29 s, 0.52 s, and 0.30 s. Which number do you report, and what else
    do you say?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   0.29 s, the minimum, perhaps with the median, 0.305 s. Report the processor, the operating
-   system, the Lua version and build, and how busy the machine was. The 0.52 s run was interrupted
-   by something else and says nothing about the code.
-   </details>
+0.29 s, the minimum, perhaps with the median, 0.305 s. Report the processor, the operating
+system, the Lua version and build, and how busy the machine was. The 0.52 s run was interrupted
+by something else and says nothing about the code.
+
+</details>
 
 2. Why does `t = {}; t[1] = 1; t[3] = 3` put the key 3 in the hash part, while `{ 1, nil, 3 }`
    puts it in the array part?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The constructor sizes the array part for three items before storing anything. Assignment one
-   key at a time grows the array part only when the keys from 1 up are dense enough; with 2
-   missing, Lua keeps 3 in the hash part. That is also why `#` gave 3 and 1 in module 3.
-   </details>
+The constructor sizes the array part for three items before storing anything. Assignment one
+key at a time grows the array part only when the keys from 1 up are dense enough; with 2
+missing, Lua keeps 3 in the hash part. That is also why `#` gave 3 and 1 in module 3.
+
+</details>
 
 3. A function sums its arguments with `for i = 1, select("#", ...) do s = s + select(i, ...) end`.
    Why is it slow for many arguments, and what is the fix?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Each `select(i, ...)` returns, and so copies, every argument from `i` to the end, so the loop
-   copies about $n^2/2$ values. Pack them once with `local t = table.pack(...)`, and loop over
-   `t[1]` to `t[t.n]`.
-   </details>
+Each `select(i, ...)` returns, and so copies, every argument from `i` to the end, so the loop
+copies about n²/2 values. Pack them once with `local t = table.pack(...)`, and loop over
+`t[1]` to `t[t.n]`.
+
+</details>
 
 4. A program keeps a cache with a million entries keyed by strings such as `"user:" .. id`. How
    could it use less memory?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Key the cache by the integer `id` itself. Integer keys from 1 up go in the array part, at about
-   16 bytes each, and the program no longer creates a million strings.
-   </details>
+Key the cache by the integer `id` itself. Integer keys from 1 up go in the array part, at about
+16 bytes each, and the program no longer creates a million strings.
+
+</details>
 
 5. Caching `table.insert` in a local made a loop 3% faster in one run. Should you keep the change?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Only if repeated measurements show the gain is larger than the noise; 3% is within the noise
-   of a busy machine. A larger gain is available anyway: replace `table.insert(t, v)` with
-   `t[n] = v` and a counter.
-   </details>
+Only if repeated measurements show the gain is larger than the noise; 3% is within the noise
+of a busy machine. A larger gain is available anyway: replace `table.insert(t, v)` with
+`t[n] = v` and a counter.
+
+</details>
 
 ## Further reading
 

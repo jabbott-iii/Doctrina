@@ -158,10 +158,9 @@ The *i*-th concatenation builds a string of $20i$ bytes.
 <details>
 <summary>Answer</summary>
 
-The *i*-th step copies about $20i$ bytes, so the total is
-$20 \cdot (1 + 2 + \cdots + n) = 20 \cdot n(n+1)/2$. For $n = 100{,}000$, that is about
-$10^{11}$ bytes, 100 GB, to build a 2 MB file. `table.concat` copies each row once into the
-result, about 2,000,000 bytes, so the work grows in proportion to $n$ instead of $n^2$.
+The *i*-th step copies about 20i bytes, so the total is 20 · (1 + 2 + … + n) = 20 · n(n+1)/2. For
+n = 100,000, that is about 10¹¹ bytes, 100 GB, to build a 2 MB file. `table.concat` copies each row
+once into the result, about 2,000,000 bytes, so the work grows in proportion to n instead of n².
 </details>
 
 ### Exercise 4.7 (LO-4.4, ★★, about 15 minutes)

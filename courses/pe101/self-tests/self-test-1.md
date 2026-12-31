@@ -75,8 +75,8 @@ tokens?
 
 The messages are `user`, `assistant`, and `user`: the earlier question, the earlier answer, and
 the new question. Instructions go in the separate `system` field, not in a message. The input
-costs 500 × $4 / 1,000,000 = `$0.002`, and the output costs 50 × $20 / 1,000,000 = `$0.001`,
-for a total of `$0.003`.
+costs 500 × `$4` / 1,000,000 = `$0.002`, and the output costs 50 × `$20` / 1,000,000 =
+`$0.001`, for a total of `$0.003`.
 
 **Scoring:** 1 point for the three roles in order, with the system prompt outside them. 1 more for
 `$0.003` with both parts.

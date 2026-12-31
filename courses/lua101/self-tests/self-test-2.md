@@ -136,8 +136,8 @@ of?
 <details>
 <summary>Answer</summary>
 
-(a) `1  4  24`: `total` becomes $0 + 1 \cdot 1 = 1$, then $1 + 3 \cdot 1 = 4$, then $4 + 2 \cdot 10
-= 24$. Two points for all three values; one point for two of them.
+(a) `1  4  24`: `total` becomes 0 + 1 · 1 = 1, then 1 + 3 · 1 = 4, then 4 + 2 · 10 = 24. Two points
+for all three values; one point for two of them.
 
 (b) They share `total`, one local declared outside the loop. Each has its own `i`, because each pass
 of a numeric `for` creates a new local `i`. One point for each.

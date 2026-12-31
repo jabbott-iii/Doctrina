@@ -360,54 +360,59 @@ doesn't test that error. Lab 6 checks your tests this way.
 1. A function `load_config(name)` reads a settings file. Should a missing file raise an error or
    return `nil, message`? Should a `name` that isn't a string?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A missing file should return `nil, message`: it is an expected outcome, and the caller may
-   want to fall back to the defaults. A `name` that isn't a string is a bug in the calling code,
-   so it should raise an error, at level 2.
-   </details>
+A missing file should return `nil, message`: it is an expected outcome, and the caller may
+want to fall back to the defaults. A `name` that isn't a string is a bug in the calling code,
+so it should raise an error, at level 2.
+
+</details>
 
 2. What does `print(pcall(error, "boom"))` print, and what does `print(pcall(error("boom")))` do?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The first prints `false  boom`: `pcall` calls `error` directly, from C, so there is no Lua line
-   to name. The second calls `error("boom")` before `pcall` runs, so the error isn't caught, and
-   the program stops.
-   </details>
+The first prints `false  boom`: `pcall` calls `error` directly, from C, so there is no Lua line
+to name. The second calls `error("boom")` before `pcall` runs, so the error isn't caught, and
+the program stops.
+
+</details>
 
 3. A notebook cell runs `local m = require("stats")` after you fixed a bug in `stats.lua`, but the
    bug is still there. Why, and what is the fix?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `require` found `stats` in `package.loaded` and returned the module it loaded before the fix.
-   Run `package.loaded.stats = nil` first, then `require` loads the file again.
-   </details>
+`require` found `stats` in `package.loaded` and returned the module it loaded before the fix.
+Run `package.loaded.stats = nil` first, then `require` loads the file again.
+
+</details>
 
 4. With `package.path` set to `"./lib/?.lua;./?.lua"`, which files does `require("text.wrap")`
    try, and in what order?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `./lib/text/wrap.lua`, then `./text/wrap.lua`. The dot becomes a directory separator, and the
-   templates are tried from left to right. (`package.preload` is checked before either.)
-   </details>
+`./lib/text/wrap.lua`, then `./text/wrap.lua`. The dot becomes a directory separator, and the
+templates are tried from left to right. (`package.preload` is checked before either.)
+
+</details>
 
 5. A test suite for `mean` checks `mean({ 2, 4 }) == 3` and nothing else. Give a broken version of
    `mean` that still passes, and the test that would catch it.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A version that returns 0 for an empty list, instead of raising an error, passes. So does one
-   that returns `list[1] + 1`. Add `assert.has_error(function() mean({}) end, "…")`, and a second
-   case such as `mean({ 1, 2, 6 }) == 3`.
-   </details>
+A version that returns 0 for an empty list, instead of raising an error, passes. So does one
+that returns `list[1] + 1`. Add `assert.has_error(function() mean({}) end, "…")`, and a second
+case such as `mean({ 1, 2, 6 }) == 3`.
+
+</details>
 
 ## Further reading
 

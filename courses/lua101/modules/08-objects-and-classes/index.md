@@ -254,53 +254,58 @@ operators.
 1. Rewrite `function Shape:area() return self.w * self.h end` and the call `box:area()` without
    colons.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `function Shape.area(self) return self.w * self.h end`, and `box.area(box)`.
-   </details>
+`function Shape.area(self) return self.w * self.h end`, and `box.area(box)`.
+
+</details>
 
 2. An object `c` of class `Counter` gives `nil` for `rawget(c, "increment")`, yet `c:increment()`
    works. Trace the lookup.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `c` has no `increment`, so Lua takes `c`'s metatable, `Counter`, and reads its `__index`,
-   which is `Counter`, where `increment` is stored. The method lives once, in the class.
-   </details>
+`c` has no `increment`, so Lua takes `c`'s metatable, `Counter`, and reads its `__index`,
+which is `Counter`, where `increment` is stored. The method lives once, in the class.
+
+</details>
 
 3. A class has `Queue.items = {}` as a default, and `function Queue:push(v) self.items[#self.items
    + 1] = v end`. What goes wrong with two queues?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Neither queue has its own `items`, so both read `Queue.items` through `__index`, and push into
-   that one shared table. Give each object its own table in the constructor:
-   `setmetatable({ items = {} }, Queue)`.
-   </details>
+Neither queue has its own `items`, so both read `Queue.items` through `__index`, and push into
+that one shared table. Give each object its own table in the constructor:
+`setmetatable({ items = {} }, Queue)`.
+
+</details>
 
 4. `Savings` inherits from `Account`. Why does `s1 + s2` fail for two savings accounts when
    `Account` defines `__add`, and how do you fix it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Lua reads `__add` from the operands' metatable, `Savings`, with a raw access, and doesn't
-   follow `Savings`'s own `__index` to `Account`. Copy it: `Savings.__add = Account.__add`.
-   </details>
+Lua reads `__add` from the operands' metatable, `Savings`, with a raw access, and doesn't
+follow `Savings`'s own `__index` to `Account`. Copy it: `Savings.__add = Account.__add`.
+
+</details>
 
 5. A game has 200,000 bullets on screen, each with a position, a speed, and three methods. Would
    you build them with metatables or with closures? Why?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   With metatables. The measurement above found closures cost about 270 more bytes per object for
-   four methods; even for three, that is tens of megabytes for 200,000 bullets. Bullets don't
-   need private state, so the closures would buy nothing.
-   </details>
+With metatables. The measurement above found closures cost about 270 more bytes per object for
+four methods; even for three, that is tens of megabytes for 200,000 bullets. Bullets don't
+need private state, so the closures would buy nothing.
+
+</details>
 
 ## Further reading
 

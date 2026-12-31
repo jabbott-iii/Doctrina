@@ -902,67 +902,72 @@ Guide's tutorial walks through it, starting with a practice version of PyPI call
 1. A project's `pyproject.toml` has `wordtally = "wordtally.cli:run"` under `[project.scripts]`.
    What does a user type to start it once it's installed, and what does that do?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   They type `wordtally`, with its arguments. The command imports the module `wordtally.cli` and
-   calls its function `run`, and the command's exit status is whatever `run` returns. (pip writes
-   a small program that calls `sys.exit(run())`.)
-   </details>
+They type `wordtally`, with its arguments. The command imports the module `wordtally.cli` and
+calls its function `run`, and the command's exit status is whatever `run` returns. (pip writes
+a small program that calls `sys.exit(run())`.)
+
+</details>
 
 2. With rainkit installed in editable mode, you change `total_by_station` to round to two decimal
    places, and change `description` in `pyproject.toml`. Which change shows up without installing
    again?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Only the change to `total_by_station`. An editable install points at the code in `src`, so the
-   next run uses it; the description is part of the package's details, which pip recorded when it
-   installed the package.
-   </details>
+Only the change to `total_by_station`. An editable install points at the code in `src`, so the
+next run uses it; the description is part of the package's details, which pip recorded when it
+installed the package.
+
+</details>
 
 3. Ruff reports `B006` for `def add(item, basket=[]):`, whose body runs `basket.append(item)` and
    returns `basket`. What goes wrong, and how do you fix it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The default list is made once, when Python defines the function, so every call without a
-   `basket` appends to the same list: `add(1)` returns `[1]`, and a second `add(2)` returns
-   `[1, 2]`. Use `None` as the default, and make a new list in the body:
+The default list is made once, when Python defines the function, so every call without a
+`basket` appends to the same list: `add(1)` returns `[1]`, and a second `add(2)` returns
+`[1, 2]`. Use `None` as the default, and make a new list in the body:
 
-   ```python
-   def add(item, basket=None):
-       if basket is None:
-           basket = []
-       basket.append(item)
-       return basket
-   ```
-   </details>
+```python
+def add(item, basket=None):
+    if basket is None:
+        basket = []
+    basket.append(item)
+    return basket
+```
+
+</details>
 
 4. rainkit is at version 1.4.2. The next release adds a `--json` option and fixes a bug in reading
    files with blank lines. What is its version, and under which changelog headings do the two
    changes go?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   1.5.0: the new option is a new feature that breaks nothing, which raises MINOR and sets PATCH to
-   zero; the bug fix alone would have made 1.4.3. The option goes under `### Added`, and the bug fix
-   under `### Fixed`.
-   </details>
+1.5.0: the new option is a new feature that breaks nothing, which raises MINOR and sets PATCH to
+zero; the bug fix alone would have made 1.4.3. The option goes under `### Added`, and the bug fix
+under `### Fixed`.
+
+</details>
 
 5. Why does `requirements-dev.txt` pin `ruff==0.17.6` instead of listing `ruff`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A new Ruff release can add rules or change how it formats code, so an unpinned workflow could
-   start failing on code nobody changed, and two developers could get different results. With the
-   pin, everyone runs the same checks, and upgrading Ruff is a deliberate change, made and reviewed
-   in its own commit.
-   </details>
+A new Ruff release can add rules or change how it formats code, so an unpinned workflow could
+start failing on code nobody changed, and two developers could get different results. With the
+pin, everyone runs the same checks, and upgrading Ruff is a deliberate change, made and reviewed
+in its own commit.
+
+</details>
 
 ## Further reading
 

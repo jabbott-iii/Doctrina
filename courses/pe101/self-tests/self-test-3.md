@@ -89,9 +89,9 @@ requests with one write and three hits. Ignore the suffix and output.
 <details>
 <summary>Answer and scoring notes</summary>
 
-Uncached, each request pays 1,000 × $4 / 1,000,000 = `$0.004`, so four cost `$0.016`. Cached, the
-first request writes the prefix for 1,000 × $5 / 1,000,000 = `$0.005`, and the next three read it
-for 3 × 1,000 × $0.20 / 1,000,000 = `$0.0006`, for a total of `$0.0056`, about a third of the
+Uncached, each request pays 1,000 × `$4` / 1,000,000 = `$0.004`, so four cost `$0.016`. Cached, the
+first request writes the prefix for 1,000 × `$5` / 1,000,000 = `$0.005`, and the next three read it
+for 3 × 1,000 × `$0.20` / 1,000,000 = `$0.0006`, for a total of `$0.0056`, about a third of the
 uncached cost. The write costs more than ordinary input, so caching pays only when the prefix is
 read again.
 

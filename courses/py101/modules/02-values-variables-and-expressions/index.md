@@ -455,50 +455,55 @@ Answer each question before you open its answer.
 
 1. What are the type and value of `17 // 5`, `17 % 5`, `17 / 5`, and `17.0 // 5`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `3` (int), `2` (int), `3.4` (float), and `3.0` (float). `//` and `%` give integers when both
-   sides are integers, `/` always gives a float, and one float operand makes `//` give a float.
-   </details>
+`3` (int), `2` (int), `3.4` (float), and `3.0` (float). `//` and `%` give integers when both
+sides are integers, `/` always gives a float, and one float operand makes `//` give a float.
+
+</details>
 
 2. After `x = 3`, `y = x`, `x = x * 10`, and `y = y + x`, what are `x` and `y`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `x` is `30` and `y` is `33`. `y = x` makes `y` refer to 3. Changing `x` to 30 doesn't change
-   `y`. Then `y + x` is `3 + 30`.
-   </details>
+`x` is `30` and `y` is `33`. `y = x` makes `y` refer to 3. Changing `x` to 30 doesn't change
+`y`. Then `y + x` is `3 + 30`.
+
+</details>
 
 3. A script runs `n = input("How many? ")` and then `print(n * 2)`, and the user types `4`. What
    does it print, and how do you make it print `8`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It prints `44`: `n` is the string `"4"`, and `*` repeats a string. Converting the input,
-   `n = int(input("How many? "))`, makes it print `8`.
-   </details>
+It prints `44`: `n` is the string `"4"`, and `*` repeats a string. Converting the input,
+`n = int(input("How many? "))`, makes it print `8`.
+
+</details>
 
 4. Write an f-string that prints the float `price` with exactly two decimal places, after the text
    `Price: `.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `f"Price: {price:.2f}"`. For `price = 3.5`, it gives `Price: 3.50`.
-   </details>
+`f"Price: {price:.2f}"`. For `price = 3.5`, it gives `Price: 3.50`.
+
+</details>
 
 5. Why is `0.1 + 0.2 == 0.3` `False`, and what should a program do instead?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   0.1, 0.2, and 0.3 have no exact binary form, so the stored floats are slightly off, and the sum
-   comes out as `0.30000000000000004`. Compare floats with `math.isclose(0.1 + 0.2, 0.3)`, which
-   is `True`.
-   </details>
+0.1, 0.2, and 0.3 have no exact binary form, so the stored floats are slightly off, and the sum
+comes out as `0.30000000000000004`. Compare floats with `math.isclose(0.1 + 0.2, 0.3)`, which
+is `True`.
+
+</details>
 
 ## Further reading
 

@@ -281,65 +281,71 @@ Answer each question before you open its answer.
 
 1. **LO-7.1.** What should you store about a two-topic case?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Store the text, expected label, applicable priority rule, case category, and split. The rule
-   lets a reviewer check the label, and the category groups failures by kind. The split keeps the
-   case on one side of the held-out divide.
-   </details>
+Store the text, expected label, applicable priority rule, case category, and split. The rule
+lets a reviewer check the label, and the category groups failures by kind. The split keeps the
+case on one side of the held-out divide.
+
+</details>
 
 2. **LO-7.2.** What does high observed agreement with both graders always passing say about
    kappa?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Kappa is undefined because chance agreement is also one. Graders that pass everything agree on
-   everything, whatever the outputs, so the denominator 1 − expected is 0. Report the raw
-   agreement, and add cases that should fail.
-   </details>
+Kappa is undefined because chance agreement is also one. Graders that pass everything agree on
+everything, whatever the outputs, so the denominator 1 − expected is 0. Report the raw
+agreement, and add cases that should fail.
+
+</details>
 
 3. **LO-7.3.** What is the sample unit for the paired bootstrap?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The test case, including scores for both prompts and all repeated runs. Cases are the
-   independent draws; a case's runs share its ticket and both prompts share its difficulty, so
-   they all travel together.
-   </details>
+The test case, including scores for both prompts and all repeated runs. Cases are the
+independent draws; a case's runs share its ticket and both prompts share its difficulty, so
+they all travel together.
+
+</details>
 
 4. **LO-7.4.** When does a held-out case become development data?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   As soon as you use its result to choose or revise the prompt. From then on the prompt is fitted
-   to it, so its score no longer predicts how the prompt does on new tickets.
-   </details>
+As soon as you use its result to choose or revise the prompt. From then on the prompt is fitted
+to it, so its score no longer predicts how the prompt does on new tickets.
+
+</details>
 
 5. **LO-7.3.** A prompt passes all 12 of 12 independent cases. What do the textbook interval and
    Wilson's interval say?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The textbook interval is 1 ± 0, claiming certainty from 12 cases. Wilson's center is
-   (1 + 3.8416 / 24) / (1 + 3.8416 / 12) ≈ 0.879, and its half-width is about 0.121. So it runs
-   from about 0.757 to 1: the true rate could plausibly be as low as 76%.
-   </details>
+The textbook interval is 1 ± 0, claiming certainty from 12 cases. Wilson's center is
+(1 + 3.8416 / 24) / (1 + 3.8416 / 12) ≈ 0.879, and its half-width is about 0.121. So it runs
+from about 0.757 to 1: the true rate could plausibly be as low as 76%.
+
+</details>
 
 6. **LO-7.3.** Twenty cases, each run three times, give 51 of 60 passing runs. Why is a Wilson
    interval for 51 of 60 the wrong report?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Each ticket's three runs tend to pass or fail together, so there are 20 independent cases, not
-   60. Give each case one verdict and compute the interval over 20, or describe the run rate and
-   resample cases for its interval.
-   </details>
+Each ticket's three runs tend to pass or fail together, so there are 20 independent cases, not
+60. Give each case one verdict and compute the interval over 20, or describe the run rate and
+resample cases for its interval.
+
+</details>
 
 ## Further reading
 

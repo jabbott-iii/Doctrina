@@ -687,42 +687,44 @@ something you do: a file you never committed, or a package missing from `require
    test_rain.py:7: AssertionError
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It checks that `total([2.4, 0, 12.0])` is 14.4, within `pytest.approx`'s tolerance: one part
-   in a million of 14.4, which is the `± 1.4e-05`. The function returned 12.0, which is 0 plus
-   12.0, so it seems to leave out the first value. The test is on line 7 of `test_rain.py`.
-   </details>
+It checks that `total([2.4, 0, 12.0])` is 14.4, within `pytest.approx`'s tolerance: one part
+in a million of 14.4, which is the `± 1.4e-05`. The function returned 12.0, which is 0 plus
+12.0, so it seems to leave out the first value. The test is on line 7 of `test_rain.py`.
+
+</details>
 
 2. `parse_time("7:05")` returns `(7, 5)`, and raises `ValueError` with a message that contains
    `HH:MM` for text without a colon. Write one test that checks three good inputs, and one that
    checks the error.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   ```python
-   @pytest.mark.parametrize(
-       "text, expected",
-       [
-           ("7:05", (7, 5)),
-           ("00:00", (0, 0)),
-           ("23:59", (23, 59)),
-       ],
-   )
-   def test_parse_time(text, expected):
-       assert parse_time(text) == expected
+```python
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("7:05", (7, 5)),
+        ("00:00", (0, 0)),
+        ("23:59", (23, 59)),
+    ],
+)
+def test_parse_time(text, expected):
+    assert parse_time(text) == expected
 
 
-   def test_parse_time_without_colon_raises():
-       with pytest.raises(ValueError, match="HH:MM"):
-           parse_time("705")
-   ```
+def test_parse_time_without_colon_raises():
+    with pytest.raises(ValueError, match="HH:MM"):
+        parse_time("705")
+```
 
-   The three good cases cover a typical time and both ends of the day. Other good choices work
-   too, as long as they include the edges.
-   </details>
+The three good cases cover a typical time and both ends of the day. Other good choices work
+too, as long as they include the edges.
+
+</details>
 
 3. This test passes, although `mean([1, 2])` is 1.5. Why?
 
@@ -731,36 +733,39 @@ something you do: a file you never committed, or a package missing from `require
        mean([1, 2]) == 2
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It has no `assert`. The comparison gives `False`, which the test throws away, and a test that
-   raises nothing passes. Seeing each new test fail first, with the code broken or not written
-   yet, catches a test like this one.
-   </details>
+It has no `assert`. The comparison gives `False`, which the test throws away, and a test that
+raises nothing passes. Seeing each new test fail first, with the code broken or not written
+yet, catches a test like this one.
+
+</details>
 
 4. Why does `test_write_report` use `tmp_path` instead of writing `report.txt` in the current
    folder?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `tmp_path` is a new, empty folder for each test, so the test can't overwrite a real file, and
-   can't pass because of a `report.txt` that an earlier run left behind. The folder is also the
-   same kind of object, a `pathlib.Path`, that the code under test expects.
-   </details>
+`tmp_path` is a new, empty folder for each test, so the test can't overwrite a real file, and
+can't pass because of a `report.txt` that an earlier run left behind. The folder is also the
+same kind of object, a `pathlib.Path`, that the code under test expects.
+
+</details>
 
 5. A workflow run's **Run the tests** step shows a red X, and the step after it, which builds a
    report, shows no check mark either. What happened, and where do you look first?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   pytest found a failing test and ended with exit status 1, so GitHub marked the step failed
-   and skipped the steps after it. Expand **Run the tests** and read pytest's report, as you
-   would on your computer: the `FAILURES` section names the test, the line, and the values. Then
-   run the tests on your computer, fix the cause, and push again.
-   </details>
+pytest found a failing test and ended with exit status 1, so GitHub marked the step failed
+and skipped the steps after it. Expand **Run the tests** and read pytest's report, as you
+would on your computer: the `FAILURES` section names the test, the line, and the values. Then
+run the tests on your computer, fix the cause, and push again.
+
+</details>
 
 ## Further reading
 

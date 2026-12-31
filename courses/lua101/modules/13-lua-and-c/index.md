@@ -297,51 +297,56 @@ way to release it explicitly, with `__gc` as the safety net.
 1. The stack holds `1 2 3` (bottom first). What does it hold after `lua_pushvalue(L, 1)`, then
    `lua_remove(L, -2)`, then `lua_insert(L, 2)`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `1 2 3 1`, then `1 2 1` (the value at -2, 3, is removed), then `1 1 2` (the top, 1, moves to
-   index 2).
-   </details>
+`1 2 3 1`, then `1 2 1` (the value at -2, 3, is removed), then `1 1 2` (the top, 1, moves to
+index 2).
+
+</details>
 
 2. A C function pushes a string and a number, then returns 1. What does the Lua caller receive?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Only the number: Lua takes the top `n` values as the results, so with `return 1` it takes the
-   number, the last value pushed, and discards the string.
-   </details>
+Only the number: Lua takes the top `n` values as the results, so with `return 1` it takes the
+number, the last value pushed, and discards the string.
+
+</details>
 
 3. Why does a host call scripts with `lua_pcall` and not `lua_call`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   An error in a script called with `lua_call`, outside any protected call, goes to the panic
-   function, which aborts the host. `lua_pcall` catches it and returns a status with the message on
-   the stack, so the host can report it and go on.
-   </details>
+An error in a script called with `lua_call`, outside any protected call, goes to the panic
+function, which aborts the host. `lua_pcall` catches it and returns a status with the message on
+the stack, so the host can report it and go on.
+
+</details>
 
 4. A host calls a script's function in a loop. The stack top is one slot higher after every
    iteration. What is the likely bug?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It leaves a value on the stack each pass, typically a result or an error message it never pops.
-   Each pass should end with `lua_gettop(L)` where it started.
-   </details>
+It leaves a value on the stack each pass, typically a result or an error message it never pops.
+Each pass should end with `lua_gettop(L)` where it started.
+
+</details>
 
 5. A userdata wraps a file handle from a C library. Why isn't `__gc` enough to close the file?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The collector runs `__gc` at some later collection, which may be long after the program stopped
-   using the file, or only at `lua_close`. Give the type a `close` method, and `__close` for
-   `<close>` variables, and make `__gc` a safety net that closes only what is still open.
-   </details>
+The collector runs `__gc` at some later collection, which may be long after the program stopped
+using the file, or only at `lua_close`. Give the type a `close` method, and `__close` for
+`<close>` variables, and make `__gc` a safety net that closes only what is still open.
+
+</details>
 
 ## Further reading
 

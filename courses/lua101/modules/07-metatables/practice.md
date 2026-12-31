@@ -44,9 +44,13 @@ Which metamethod does each line call, with which argument types?
 <details>
 <summary>Answer</summary>
 
-1. `__add(table, number)`. 2. `__add(number, table)`. 3. `__concat(string, table)`.
-4. `__concat(table, table)`. In every case the operands keep their order, so each metamethod must
-check which of its arguments is the table.
+1. `__add(table, number)`
+2. `__add(number, table)`
+3. `__concat(string, table)`
+4. `__concat(table, table)`
+
+In every case the operands keep their order, so each metamethod must check which of its arguments
+is the table.
 </details>
 
 ### Exercise 7.2 (LO-7.1, ★★, about 20 minutes)

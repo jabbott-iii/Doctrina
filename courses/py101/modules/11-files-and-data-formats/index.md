@@ -487,12 +487,13 @@ Answer each question before you open its answer.
 1. Your terminal is in `py101`, and you run `python m11/report.py`. `report.py` opens
    `Path("data.csv")`. Where does Python look for the file, and how do you make it look in `m11`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   In `py101`, the current working directory. `Path(__file__).parent / "data.csv"` looks in the
-   script's own folder, `m11`, wherever the terminal is.
-   </details>
+In `py101`, the current working directory. `Path(__file__).parent / "data.csv"` looks in the
+script's own folder, `m11`, wherever the terminal is.
+
+</details>
 
 2. What does this print, and why?
 
@@ -504,31 +505,34 @@ Answer each question before you open its answer.
    print(Path("log.txt").read_text(encoding="utf-8"))
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `two` and a blank line. The second `open` with `"w"` empties the file before writing. Mode
-   `"a"` would keep `one` and add `two` after it.
-   </details>
+`two` and a blank line. The second `open` with `"w"` empties the file before writing. Mode
+`"a"` would keep `one` and add `two` after it.
+
+</details>
 
 3. A CSV row is read as `['Oslo', '-3.5', '12']`. Write the line that turns it into
    `('Oslo', -3.5, 12)`.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `row = (row[0], float(row[1]), int(row[2]))`, or with unpacking,
-   `city, temp, rain = row` and then `(city, float(temp), int(rain))`.
-   </details>
+`row = (row[0], float(row[1]), int(row[2]))`, or with unpacking,
+`city, temp, rain = row` and then `(city, float(temp), int(rain))`.
+
+</details>
 
 4. What is `json.loads(json.dumps({"days": ("Mon", "Tue"), 7: True}))`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `{'days': ['Mon', 'Tue'], '7': True}`. The tuple became a JSON array and comes back as a list,
-   and the key `7` became the string `"7"`.
-   </details>
+`{'days': ['Mon', 'Tue'], '7': True}`. The tuple became a JSON array and comes back as a list,
+and the key `7` became the string `"7"`.
+
+</details>
 
 5. This function should return the deepest level of nesting in a list: 0 for a value that isn't
    a list, and 1 more than its deepest item for a list. Name its base case, and find the bug.
@@ -543,14 +547,15 @@ Answer each question before you open its answer.
        return 0
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The base case is `return 0`, for a value that isn't a list. The bug is `depth(data)`, which
-   calls the function on the same list again instead of on `item`, so it never reaches the base
-   case and raises `RecursionError` for any non-empty list. With `depth(item)`,
-   `depth([1, [2, [3]]])` is 3.
-   </details>
+The base case is `return 0`, for a value that isn't a list. The bug is `depth(data)`, which
+calls the function on the same list again instead of on `item`, so it never reaches the base
+case and raises `RecursionError` for any non-empty list. With `depth(item)`,
+`depth([1, [2, [3]]])` is 3.
+
+</details>
 
 ## Further reading
 

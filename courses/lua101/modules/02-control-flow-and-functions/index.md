@@ -365,51 +365,56 @@ table. For booleans, compare with `nil`.
 
 1. How many times does `for i = 1, 3 do i = 10 end` run in Lua 5.4, and what happens in Lua 5.5?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Three times: the count is fixed before the first pass, and assigning to `i` changes only that
-   pass's copy. In Lua 5.5 the assignment is a compile error, so the loop doesn't run at all.
-   </details>
+Three times: the count is fixed before the first pass, and assigning to `i` changes only that
+pass's copy. In Lua 5.5 the assignment is a compile error, so the loop doesn't run at all.
+
+</details>
 
 2. With `local function two() return 1, 2 end`, what does `print(two(), "x", two())` print?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `1  x  1  2`. The first call isn't last, so it gives one result; the second is last, so it
-   gives both.
-   </details>
+`1  x  1  2`. The first call isn't last, so it gives one result; the second is last, so it
+gives both.
+
+</details>
 
 3. With no `<close>` local in scope, which form is a proper tail call? Choose from
    `return f(x)`, `return (f(x))`, and `return f(x), 1`.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Only `return f(x)`. The parentheses and the extra value both leave the caller work to do after
-   `f` returns.
-   </details>
+Only `return f(x)`. The parentheses and the extra value both leave the caller work to do after
+`f` returns.
+
+</details>
 
 4. Why does `local fact = function(n) … fact(n - 1) … end` fail, and what is the fix?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The local `fact` exists only after the whole declaration, so inside the function `fact` is the
-   global, which is `nil`. Write `local function fact(n)`, which declares the local before it
-   assigns the function.
-   </details>
+The local `fact` exists only after the whole declaration, so inside the function `fact` is the
+global, which is `nil`. Write `local function fact(n)`, which declares the local before it
+assigns the function.
+
+</details>
 
 5. A function reads `local verbose = opts.verbose or true`. What goes wrong, and how do you fix
    it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A caller can't turn `verbose` off: `false or true` is `true`. Read `opts.verbose`, and set it
-   to `true` only if it is `nil`.
-   </details>
+A caller can't turn `verbose` off: `false or true` is `true`. Read `opts.verbose`, and set it
+to `true` only if it is `nil`.
+
+</details>
 
 ## Further reading
 

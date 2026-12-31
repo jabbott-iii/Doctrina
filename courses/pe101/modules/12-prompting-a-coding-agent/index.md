@@ -243,52 +243,57 @@ Answer each question before you open its answer.
 
 1. In Lab 12's session, where did the agent learn that underscore labels already worked?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   From reading the code and tests through a tool. The task asked only for hyphen support; the
-   current underscore behavior came from a tool result, which is why the next model turn's origin
-   is `tool_result`.
-   </details>
+From reading the code and tests through a tool. The task asked only for hyphen support; the
+current underscore behavior came from a tool result, which is why the next model turn's origin
+is `tool_result`.
+
+</details>
 
 2. What makes the task verifiable?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A concrete change, an example of the expected output, a constraint that names the behavior to
-   keep, and a test command that returns pass or fail. Together they let both the agent and you
-   check the result without guessing what "done" means.
-   </details>
+A concrete change, an example of the expected output, a constraint that names the behavior to
+keep, and a test command that returns pass or fail. Together they let both the agent and you
+check the result without guessing what "done" means.
+
+</details>
 
 3. The code handles both separators but also changes prices. Do you accept it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. Request a revision, or isolate the label change. Prices are out of scope, and passing tests
-   don't change that, because the tests may never check the changed price.
-   </details>
+No. Request a revision, or isolate the label change. Prices are out of scope, and passing tests
+don't change that, because the tests may never check the changed price.
+
+</details>
 
 4. An agent reports "all tests pass," and the transcript shows `Ran 3 tests` and `OK` from
    `python -m unittest discover -v`. The task asked for a new test. What else do you check?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The test file in the diff. The starter already has three test methods, so a new assertion in an
-   existing method keeps the count at three, and a missing one does too. Only the diff shows
-   whether the new case exists. Then rerun the command on a copy yourself.
-   </details>
+The test file in the diff. The starter already has three test methods, so a new assertion in an
+existing method keeps the count at three, and a missing one does too. Only the diff shows
+whether the new case exists. Then rerun the command on a copy yourself.
+
+</details>
 
 5. Why should a task ask the agent to add a failing test before it fixes the code?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A test that fails first proves that it detects the problem. If it passes before the fix, it
-   tests something else, and its later pass shows nothing about the fix.
-   </details>
+A test that fails first proves that it detects the problem. If it passes before the fix, it
+tests something else, and its later pass shows nothing about the fix.
+
+</details>
 
 ## Further reading
 

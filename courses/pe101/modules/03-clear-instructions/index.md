@@ -307,50 +307,55 @@ Answer each question before you open its answer.
 
 1. **(LO-3.1)** Why include queue definitions when the labels look obvious?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   They fix the boundaries between queues. Without them, a receipt for a repair, such as T14,
-   could be routed by the word "repair." The definitions send receipts to billing whatever else
-   the ticket mentions.
-   </details>
+They fix the boundaries between queues. Without them, a receipt for a repair, such as T14,
+could be routed by the word "repair." The definitions send receipts to billing whatever else
+the ticket mentions.
+
+</details>
 
 2. **(LO-3.1)** A prompt scores 2 on every rubric criterion. Does that show it works?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. The rubric records how clearly the prompt specifies the task. Only an evaluation over test
-   cases (Module 7) shows how often a model meets the specification.
-   </details>
+No. The rubric records how clearly the prompt specifies the task. Only an evaluation over test
+cases (Module 7) shows how often a model meets the specification.
+
+</details>
 
 3. **(LO-3.2)** Where do you put an account-specific message?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   In the per-request user content, because it applies to this request only. The system field
-   holds the stable routing rules, which are the same for every request.
-   </details>
+In the per-request user content, because it applies to this request only. The system field
+holds the stable routing rules, which are the same for every request.
+
+</details>
 
 4. **(LO-3.3)** Does matching the output format prove the routing was right?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. Compare the parsed label with a reference label separately. The format check sees only the
-   shape: `Label: repair` is valid for a receipt ticket and still wrong.
-   </details>
+No. Compare the parsed label with a reference label separately. The format check sees only the
+shape: `Label: repair` is valid for a receipt ticket and still wrong.
+
+</details>
 
 5. **(LO-3.3)** A response reads `Label: billing`, and its `stop_reason` is `"max_tokens"`. Should
    an audit count it as a valid answer?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No, report it as incomplete. The model was cut off, so the text isn't the whole answer. Check
-   the stop reason first, and parse only responses that ended normally (Module 2).
-   </details>
+No, report it as incomplete. The model was cut off, so the text isn't the whole answer. Check
+the stop reason first, and parse only responses that ended normally (Module 2).
+
+</details>
 
 ## Further reading
 

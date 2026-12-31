@@ -787,19 +787,20 @@ builds a context manager that `open` can't replace.
    print(list(p), list(p))
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   ```text
-   made
-   start
-   [(1, 2), (2, 3)] []
-   ```
+```text
+made
+start
+[(1, 2), (2, 3)] []
+```
 
-   Calling `pairs` runs nothing, so `made` comes first. The first `list` runs the body, which
-   prints `start` and yields two pairs; the second `list` gets nothing, because the generator is
-   used up.
-   </details>
+Calling `pairs` runs nothing, so `made` comes first. The first `list` runs the body, which
+prints `start` and yields two pairs; the second `list` gets nothing, because the generator is
+used up.
+
+</details>
 
 2. Rewrite this function as a generator function, so that it can filter a file of any size:
 
@@ -812,72 +813,76 @@ builds a context manager that `open` can't replace.
        return result
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   ```python
-   def long_words(words, n):
-       for word in words:
-           if len(word) > n:
-               yield word
-   ```
+```python
+def long_words(words, n):
+    for word in words:
+        if len(word) > n:
+            yield word
+```
 
-   `list(long_words(["to", "iterate", "is", "human"], 3))` gives `['iterate', 'human']`. A
-   generator expression does the same: `(word for word in words if len(word) > n)`.
-   </details>
+`list(long_words(["to", "iterate", "is", "human"], 3))` gives `['iterate', 'human']`. A
+generator expression does the same: `(word for word in words if len(word) > n)`.
+
+</details>
 
 3. What does `[key for key, group in groupby(["b", "a", "b"])]` give, and how do you get one group
    for each letter?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `['b', 'a', 'b']`: the two `"b"` items aren't neighbors, so they form two groups. Sort first:
-   `groupby(sorted(["b", "a", "b"]))` gives the keys `'a'` and `'b'`.
-   </details>
+`['b', 'a', 'b']`: the two `"b"` items aren't neighbors, so they form two groups. Sort first:
+`groupby(sorted(["b", "a", "b"]))` gives the keys `'a'` and `'b'`.
+
+</details>
 
 4. Write a decorator, `logged`, that prints the name of the function and the arguments of each
    call before making it. What does `area(3, height=4)` print, where `area` returns
    `width * height` and is decorated with `@logged`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   ```python
-   import functools
+```python
+import functools
 
 
-   def logged(function):
-       """Print each call of function and its arguments."""
+def logged(function):
+    """Print each call of function and its arguments."""
 
-       @functools.wraps(function)
-       def wrapper(*args, **kwargs):
-           print(f"calling {function.__name__} with {args} {kwargs}")
-           return function(*args, **kwargs)
+    @functools.wraps(function)
+    def wrapper(*args, **kwargs):
+        print(f"calling {function.__name__} with {args} {kwargs}")
+        return function(*args, **kwargs)
 
-       return wrapper
-   ```
+    return wrapper
+```
 
-   With `print(area(3, height=4))`, it prints:
+With `print(area(3, height=4))`, it prints:
 
-   ```text
-   calling area with (3,) {'height': 4}
-   12
-   ```
+```text
+calling area with (3,) {'height': 4}
+12
+```
 
-   `args` is a tuple of one item, which Python writes as `(3,)`.
-   </details>
+`args` is a tuple of one item, which Python writes as `(3,)`.
+
+</details>
 
 5. A context manager made with `contextlib.contextmanager` releases a resource on the line after
    its `yield`, with no `try`. What happens when the `with` block raises an exception?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The exception is raised inside the generator at the `yield`, and leaves it at once, so the line
-   after `yield` never runs and the resource is never released. Put the release in a `finally`
-   block around the `yield`.
-   </details>
+The exception is raised inside the generator at the `yield`, and leaves it at once, so the line
+after `yield` never runs and the resource is never released. Put the release in a `finally`
+block around the `yield`.
+
+</details>
 
 ## Further reading
 

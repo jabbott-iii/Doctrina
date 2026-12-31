@@ -557,60 +557,65 @@ Answer each question before you open its answer.
 1. Your terminal is in `py101/m09`. Which command runs the script `py101/tools/clean.py` with the
    environment's Python, on your operating system?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   On Windows, `..\.venv\Scripts\python ..\tools\clean.py`; on macOS and Linux,
-   `../.venv/bin/python ../tools/clean.py`. Both paths go up to `py101` first. Running
-   `cd ..` and then `.venv/bin/python tools/clean.py` works too.
-   </details>
+On Windows, `..\.venv\Scripts\python ..\tools\clean.py`; on macOS and Linux,
+`../.venv/bin/python ../tools/clean.py`. Both paths go up to `py101` first. Running
+`cd ..` and then `.venv/bin/python tools/clean.py` works too.
+
+</details>
 
 2. What does `sys.argv` hold for `python total.py 4 "5 6" --round`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `['total.py', '4', '5 6', '--round']`. Every item is a string, and the quotes keep `5 6`
-   together as one argument.
-   </details>
+`['total.py', '4', '5 6', '--round']`. Every item is a string, and the quotes keep `5 6`
+together as one argument.
+
+</details>
 
 3. `shapes.py` defines `area(width, height)` and ends with `print(area(2, 3))`. Another script
    runs `from shapes import area`. What happens, and how do you stop the `print` from running on
    import?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The import runs `shapes.py`, so it prints `6` before the other script continues. Move the
-   `print` into a `main` function and call it under `if __name__ == "__main__":`.
-   </details>
+The import runs `shapes.py`, so it prints `6` before the other script continues. Move the
+`print` into a `main` function and call it under `if __name__ == "__main__":`.
+
+</details>
 
 4. Write the `argparse` lines for a script that takes a file name, an option `--limit` that is a
    whole number with a default of 10, and a flag `--verbose`.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   ```python
-   parser = argparse.ArgumentParser(description="...")
-   parser.add_argument("filename")
-   parser.add_argument("--limit", type=int, default=10)
-   parser.add_argument("--verbose", action="store_true")
-   args = parser.parse_args()
-   ```
+```python
+parser = argparse.ArgumentParser(description="...")
+parser.add_argument("filename")
+parser.add_argument("--limit", type=int, default=10)
+parser.add_argument("--verbose", action="store_true")
+args = parser.parse_args()
+```
 
-   Help text for each argument, with `help="…"`, makes `-h` useful.
-   </details>
+Help text for each argument, with `help="…"`, makes `-h` useful.
+
+</details>
 
 5. Why does a project keep a `requirements.txt` instead of sharing its `.venv` folder?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `.venv` is large, holds paths that work only on the computer that made it, and contains
-   programs built for that operating system. `requirements.txt` is a short text file from which
-   anyone can build an equivalent environment with `pip install -r requirements.txt`.
-   </details>
+`.venv` is large, holds paths that work only on the computer that made it, and contains
+programs built for that operating system. `requirements.txt` is a short text file from which
+anyone can build an equivalent environment with `pip install -r requirements.txt`.
+
+</details>
 
 ## Further reading
 

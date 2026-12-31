@@ -308,54 +308,59 @@ Answer each question before you open its answer.
 
 1. **LO-6.1.** What would rule out the high level in the worked example?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Any requirement it misses: a latency ceiling below 5.2 seconds, an accuracy floor above 96%, or
-   a cost cap below `$10.60` per 1,000 requests. Each would leave no level at all, because `high`
-   is the only one that met both original requirements. The right report is then "no level
-   qualifies", not the nearest miss.
-   </details>
+Any requirement it misses: a latency ceiling below 5.2 seconds, an accuracy floor above 96%, or
+a cost cap below `$10.60` per 1,000 requests. Each would leave no level at all, because `high`
+is the only one that met both original requirements. The right report is then "no level
+qualifies", not the nearest miss.
+
+</details>
 
 2. **LO-6.2.** What if there are two final answer tags?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Reject the result as ambiguous by raising an exception. The two sections may disagree, and code
-   can't know which one the model meant, so taking the first would hide the problem.
-   </details>
+Reject the result as ambiguous by raising an exception. The two sections may disagree, and code
+can't know which one the model meant, so taking the first would hide the problem.
+
+</details>
 
 3. **LO-6.3.** If a two-stage chain has conditional success rates 0.9 and 0.8, what is its
    all-correct rate?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   0.9 × 0.8 = 0.72. Multiplying is right because 0.8 is the second stage's rate on runs where the
-   first stage was right.
-   </details>
+0.9 × 0.8 = 0.72. Multiplying is right because 0.8 is the second stage's rate on runs where the
+first stage was right.
+
+</details>
 
 4. **LO-6.1.** A response from Opus 5.5 shows a one-word answer but reports 400 output tokens. Is
    the count wrong?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. Thinking tokens are billed as output even when the thinking text is omitted, so most of the
-   400 are thinking. To spend fewer, lower the effort.
-   </details>
+No. Thinking tokens are billed as output even when the thinking text is omitted, so most of the
+400 are thinking. To spend fewer, lower the effort.
+
+</details>
 
 5. **LO-6.2, LO-6.3.** A prompt for Sonnet 5.5 asks the model to fill in a `<reasoning>` section
    before answering, and a chain's review step sees only the draft. What would you change?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Ask for the evidence behind the answer instead of its reasoning, because the model may refuse
-   with the category `"reasoning_extraction"`. Give the review step the original input too: only
-   the input shows what the draft should have said.
-   </details>
+Ask for the evidence behind the answer instead of its reasoning, because the model may refuse
+with the category `"reasoning_extraction"`. Give the review step the original input too: only
+the input shows what the draft should have said.
+
+</details>
 
 ## Further reading
 

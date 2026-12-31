@@ -61,7 +61,7 @@ error, write "error" and the kind of error.
 |  | Expression | Value | Type |
 | :- | :- | :- | :- |
 | (a) | `7 / 2` | 3.5 | `float` |
-| (b) | `-7 // 2` | $-4$ | `int` |
+| (b) | `-7 // 2` | −4 | `int` |
 | (c) | `-7 % 3` | 2 | `int` |
 | (d) | `2 ** 3 ** 2` | 512 | `int` |
 | (e) | `1 + 2 * 3 ** 2` | 19 | `int` |
@@ -70,11 +70,11 @@ error, write "error" and the kind of error.
 | (h) | `"3" + 4` | error | `TypeError` |
 
 One point for each row, for the value and the type together. `/` always gives a float. `//`
-rounds down, toward the lower number, so $-3.5$ becomes $-4$. The remainder follows from the same
-rounding: $-7 / 3$ is about $-2.33$, which rounds down to $-3$, and $-7 - 3 \times (-3) = 2$.
-`**` runs from right to left, so (d) is $2^9$, and it runs before `*`, which runs before `+`, so
-(e) is $1 + 2 \times 9$. A float on either side of `//` makes the result a float. `+` can't join a
-string and a number. Common mistakes: $-3$ for (b), from
+rounds down, toward the lower number, so −3.5 becomes −4. The remainder follows from the same
+rounding: −7 / 3 is about −2.33, which rounds down to −3, and −7 − 3 × (−3) = 2.
+`**` runs from right to left, so (d) is 2⁹, and it runs before `*`, which runs before `+`, so
+(e) is 1 + 2 × 9. A float on either side of `//` makes the result a float. `+` can't join a
+string and a number. Common mistakes: −3 for (b), from
 rounding toward zero, and 64 for (d), from working left to right.
 </details>
 

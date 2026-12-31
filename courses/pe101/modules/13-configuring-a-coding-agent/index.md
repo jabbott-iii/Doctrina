@@ -351,60 +351,66 @@ Answer each question before you open its answer.
 
 1. Where should the integer-cents convention apply?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Put it in `CLAUDE.md` if all changes must follow it, since that file loads in every session.
-   Put fine-grained fixture conventions in a rule scoped to the relevant paths, so they cost
-   context only when Claude works on those files.
-   </details>
+Put it in `CLAUDE.md` if all changes must follow it, since that file loads in every session.
+Put fine-grained fixture conventions in a rule scoped to the relevant paths, so they cost
+context only when Claude works on those files.
+
+</details>
 
 2. A task edits only `repair_shop.py`. Does the rule with `paths: ["data/**"]` load?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. A path-scoped rule loads only when Claude reads, writes, or edits a file under `data/`, and
-   `repair_shop.py` isn't one.
-   </details>
+No. A path-scoped rule loads only when Claude reads, writes, or edits a file under `data/`, and
+`repair_shop.py` isn't one.
+
+</details>
 
 3. Which part of the diff review is a bounded subagent task?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Reviewing whether a named diff covers the specified test cases: it is self-contained, and a
-   summary of the gaps is all the main task needs back. Keep the decision to accept the diff with
-   the main task, which holds the context and your judgment.
-   </details>
+Reviewing whether a named diff covers the specified test cases: it is self-contained, and a
+summary of the gaps is all the main task needs back. Keep the decision to accept the diff with
+the main task, which holds the context and your judgment.
+
+</details>
 
 4. Does an empty hook result authorize a command?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. It gives no decision, so the permission rules, the permission mode, and any other controls
-   still apply.
-   </details>
+No. It gives no decision, so the permission rules, the permission mode, and any other controls
+still apply.
+
+</details>
 
 5. A deny-only hook raises an exception on an event it can't parse. Is the tool call blocked?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. Hooks fail open: an error lets the call through. Catch the error in the hook and print a
-   deny decision instead.
-   </details>
+No. Hooks fail open: an error lets the call through. Catch the error in the hook and print a
+deny decision instead.
+
+</details>
 
 6. A settings file denies `Bash(git push *)`, and your personal settings allow
    `Bash(git push origin feature-x)`. Can Claude run `git push origin feature-x` without asking?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. Deny rules from every settings file are checked before allow rules, and the first match
-   decides, so the broad deny blocks the push. An allow can't carve an exception out of a deny.
-   </details>
+No. Deny rules from every settings file are checked before allow rules, and the first match
+decides, so the broad deny blocks the push. An allow can't carve an exception out of a deny.
+
+</details>
 
 ## Further reading
 

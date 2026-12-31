@@ -226,51 +226,56 @@ Answer each question before you open its answer.
 
 1. **(LO-5.1)** What makes a brake receipt a useful example?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It shares repair vocabulary while requesting a billing action. Next to a brake repair
-   ticket, it shows that the label follows the request, not the part the ticket names.
-   </details>
+It shares repair vocabulary while requesting a billing action. Next to a brake repair
+ticket, it shows that the label follows the request, not the part the ticket names.
+
+</details>
 
 2. **(LO-5.1)** Why put the real ticket in a different tag from the examples' inputs?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   So the model, and any code that checks the prompt, can tell the case to answer from the cases
-   already answered. Anthropic's page gives a related reason for the example tags themselves:
-   they let Claude tell the examples from the instructions.
-   </details>
+So the model, and any code that checks the prompt, can tell the case to answer from the cases
+already answered. Anthropic's page gives a related reason for the example tags themselves:
+they let Claude tell the examples from the instructions.
+
+</details>
 
 3. **(LO-5.2)** Every account example begins with “Hi.” How do you test a shortcut based on the
    greeting?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Try account tickets without that greeting and repair and billing tickets with it. If the
-   greeting decides the label, the first group gets other labels and the second gets account.
-   </details>
+Try account tickets without that greeting and repair and billing tickets with it. If the
+greeting decides the label, the first group gets other labels and the second gets account.
+
+</details>
 
 4. **(LO-5.3)** What is the Jaccard score for two identical nonempty word sets?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   One. Their intersection equals their union, so the fraction is a number divided by itself.
-   </details>
+One. Their intersection equals their union, so the fraction is a number divided by itself.
+
+</details>
 
 5. **(LO-5.3)** A dynamic policy picks the three nearest examples for every ticket. Name one way
    its choices can be worse than a fixed, balanced set's.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It can choose examples of one label only, as for the brake-and-chain ticket once common words
-   are dropped, so the prompt never shows the other labels. It can also rank examples high for
-   shared common words, as T12 was.
-   </details>
+It can choose examples of one label only, as for the brake-and-chain ticket once common words
+are dropped, so the prompt never shows the other labels. It can also rank examples high for
+shared common words, as T12 was.
+
+</details>
 
 ## Further reading
 

@@ -318,52 +318,57 @@ Answer each question before you open its answer.
 
 1. A response parses as JSON, but its `queue` field is missing. Which layer catches it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The schema check, if `queue` is in the schema's `required` list. JSON Schema treats a property
-   as optional unless `required` names it, so a schema without that list accepts the record.
-   </details>
+The schema check, if `queue` is in the schema's `required` list. JSON Schema treats a property
+as optional unless `required` names it, so a schema without that list accepts the record.
+
+</details>
 
 2. Why do service names need a domain check after schema validation?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The input schema says only that `service` is a string, so `"chain"` passes. Only the menu knows
-   which services exist, so the host looks the name up and returns an error result for an unknown
-   one.
-   </details>
+The input schema says only that `service` is a string, so `"chain"` passes. Only the menu knows
+which services exist, so the host looks the name up and returns an error result for an unknown
+one.
+
+</details>
 
 3. Where do the two results for one assistant turn go?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Together in the next user message, as two `tool_result` blocks before any text. Each carries
-   the `tool_use_id` of its call, which matches the result to the call it answers.
-   </details>
+Together in the next user message, as two `tool_result` blocks before any text. Each carries
+the `tool_use_id` of its call, which matches the result to the call it answers.
+
+</details>
 
 4. A structured-output response for the dispatch schema holds `"queue": "Billing"`. What happened,
    and what should the code do?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Structured outputs don't guarantee the case of enum values, so this can arrive with no error,
-   and `jsonschema` rejects it. The labels differ in more than case, so the code can lowercase
-   `queue` before validating, as the guide recommends.
-   </details>
+Structured outputs don't guarantee the case of enum values, so this can arrive with no error,
+and `jsonschema` rejects it. The labels differ in more than case, so the code can lowercase
+`queue` before validating, as the guide recommends.
+
+</details>
 
 5. A program sends `tool_choice: {"type": "tool", "name": "find_service"}` to Claude Opus 5.5.
    What happens, and what should it send instead?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A 400 error, because Opus 5.5 rejects forced tool use. Send `auto`, or leave `tool_choice` out,
-   and say in the description and system prompt when to use `find_service`.
-   </details>
+A 400 error, because Opus 5.5 rejects forced tool use. Send `auto`, or leave `tool_choice` out,
+and say in the description and system prompt when to use `find_service`.
+
+</details>
 
 ## Further reading
 

@@ -467,53 +467,58 @@ whether the code-point count answers your question. For example, `utf8.len("é")
 1. What do `("lua"):rep(2, " ")`, `("pattern"):sub(-4, -2)`, and
    `string.format("%-6s|%3d", "ab", 7)` give?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `"lua lua"`, `"ter"`, and `"ab    |  7"`. Position -4 is the `t` of `tern`, and -2 the `r`;
-   `%-6s` pads `ab` on the right to six characters, and `%3d` pads 7 on the left to three.
-   </details>
+`"lua lua"`, `"ter"`, and `"ab    |  7"`. Position -4 is the `t` of `tern`, and -2 the `r`;
+`%-6s` pads `ab` on the right to six characters, and `%3d` pads 7 on the left to three.
+
+</details>
 
 2. Write a pattern that matches a time such as `08:15:02` and captures the hours, minutes, and
    seconds.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `(%d%d):(%d%d):(%d%d)`. The captures are strings, such as `"08"`; pass them to `tonumber` to
-   compute with them.
-   </details>
+`(%d%d):(%d%d):(%d%d)`. The captures are strings, such as `"08"`; pass them to `tonumber` to
+compute with them.
+
+</details>
 
 3. What do `("<b>bold</b>"):match("<(.*)>")` and `("<b>bold</b>"):match("<(.-)>")` give, and
    why do they differ?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `"b>bold</b"` and `"b"`. `.*` is greedy, so it runs to the last `>`; `.-` is lazy, so it stops
-   at the first.
-   </details>
+`"b>bold</b"` and `"b"`. `.*` is greedy, so it runs to the last `>`; `.-` is lazy, so it stops
+at the first.
+
+</details>
 
 4. How would you match lines that start with `GET` or `HEAD`, which a regular expression writes
    as `^(GET|HEAD) `?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Capture the word with `^(%u+) `, then test it against a set:
-   `local methods = { GET = true, HEAD = true }` and `methods[word]`. Lua patterns have no
-   alternation.
-   </details>
+Capture the word with `^(%u+) `, then test it against a set:
+`local methods = { GET = true, HEAD = true }` and `methods[word]`. Lua patterns have no
+alternation.
+
+</details>
 
 5. `name` holds `"Zoë"`. What are `#name` and `utf8.len(name)`, and what does `name:reverse()`
    give?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   4 and 3: `ë` takes two bytes. `reverse` reverses the four bytes, which splits `ë` into its two
-   bytes in the wrong order, so the result isn't valid UTF-8 and `utf8.len` of it is `nil`.
-   </details>
+4 and 3: `ë` takes two bytes. `reverse` reverses the four bytes, which splits `ë` into its two
+bytes in the wrong order, so the result isn't valid UTF-8 and `utf8.len` of it is `nil`.
+
+</details>
 
 ## Further reading
 

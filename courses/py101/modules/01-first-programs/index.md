@@ -470,52 +470,57 @@ Answer each question before you open its answer.
 1. You want to know whether Python's `/` rounds `7 / 2` down. Which of the three ways of running
    Python is the quickest way to find out, and why?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The interactive interpreter: type `7 / 2` at the `>>>` prompt and read the answer, `3.5`. You
-   don't need to keep the code, and the interpreter shows the value without `print`.
-   </details>
+The interactive interpreter: type `7 / 2` at the `>>>` prompt and read the answer, `3.5`. You
+don't need to keep the code, and the interpreter shows the value without `print`.
+
+</details>
 
 2. A script holds two lines, `10 * 3` and `print(10 - 3)`. What does it print? What would a
    notebook cell holding the same two lines show?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The script prints `7` only; the value of `10 * 3` is worked out and thrown away. The notebook
-   cell also shows `7` only: the `print` shows `7`, and the cell's last line is a `print`, not a
-   bare calculation, so there is no value to show.
-   </details>
+The script prints `7` only; the value of `10 * 3` is worked out and thrown away. The notebook
+cell also shows `7` only: the `print` shows `7`, and the cell's last line is a `print`, not a
+bare calculation, so there is no value to show.
+
+</details>
 
 3. What does `print("Sum:", 2 + 3 * 2)` print?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `Sum: 8`. Multiplication comes first, so `3 * 2` is `6`, and `2 + 6` is `8`. `print` puts a
-   space between the string and the number.
-   </details>
+`Sum: 8`. Multiplication comes first, so `3 * 2` is `6`, and `2 + 6` is `8`. `print` puts a
+space between the string and the number.
+
+</details>
 
 4. A script prints `NameError: name 'totl' is not defined` and names line 6. What is the most
    likely cause, and did lines 1 to 5 run?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Line 6 uses the name `totl`, most likely a misspelling of another name. Lines 1 to 5 ran: a
-   name error stops the script at the line where it happens.
-   </details>
+Line 6 uses the name `totl`, most likely a misspelling of another name. Lines 1 to 5 ran: a
+name error stops the script at the line where it happens.
+
+</details>
 
 5. A script prints only an error message ending in `SyntaxError: '(' was never closed`, naming line
    4, and none of the output from lines 1 to 3. Why didn't lines 1 to 3 print anything?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Python reads the whole file before it runs any of it. A syntax error means it couldn't read the
-   file, so it ran no line at all. The fix is a closing parenthesis on line 4.
-   </details>
+Python reads the whole file before it runs any of it. A syntax error means it couldn't read the
+file, so it ran no line at all. The fix is a closing parenthesis on line 4.
+
+</details>
 
 ## Further reading
 

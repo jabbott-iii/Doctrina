@@ -719,13 +719,14 @@ Answer each question before you open its answer.
 1. You edit `dice.py` and save it, then run `git add dice.py`, then edit and save `dice.py`
    again. What does `git commit -m "…"` record?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The file as it was when you ran `git add`: the first edit only. The second edit stays in the
-   working tree, and `git status` still reports it as not staged. Run `git add dice.py` again to
-   include it.
-   </details>
+The file as it was when you ran `git add`: the first edit only. The second edit stays in the
+working tree, and `git status` still reports it as not staged. Run `git add dice.py` again to
+include it.
+
+</details>
 
 2. In a diff, what do these lines mean?
 
@@ -734,44 +735,48 @@ Answer each question before you open its answer.
    +    print("Sum:", sum(results))
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The line `print("Total:", sum(results))` was replaced by `print("Sum:", sum(results))`. A
-   changed line shows as the old line, removed (`-`), followed by the new one, added (`+`).
-   </details>
+The line `print("Total:", sum(results))` was replaced by `print("Sum:", sum(results))`. A
+changed line shows as the old line, removed (`-`), followed by the new one, added (`+`).
+
+</details>
 
 3. Rewrite the commit message `changed some stuff in the scoring` so it follows the conventions,
    for a commit that makes a game give 2 points for a draw instead of 1.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   For example, `Give 2 points for a draw`, in the imperative and specific about the change. If
-   the reason isn't obvious, add a body, such as "The rules say a draw is worth 2 points; 1 was a
-   typo." Other wordings that say what changed are fine.
-   </details>
+For example, `Give 2 points for a draw`, in the imperative and specific about the change. If
+the reason isn't obvious, add a body, such as "The rules say a draw is worth 2 points; 1 was a
+typo." Other wordings that say what changed are fine.
+
+</details>
 
 4. You pushed a commit that broke the program, and a classmate has already cloned your
    repository. Which command undoes the commit, and why that one?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `git revert <hash>`. It undoes the commit with a new commit, so the history only grows, and
-   the classmate's copy still agrees with yours; they get the fix with `git pull`. A command that
-   removed the commit from the history would leave the two copies disagreeing.
-   </details>
+`git revert <hash>`. It undoes the commit with a new commit, so the history only grows, and
+the classmate's copy still agrees with yours; they get the fix with `git pull`. A command that
+removed the commit from the history would leave the two copies disagreeing.
+
+</details>
 
 5. A merge stops with a conflict in `game.py`. What are the steps to finish it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Edit `game.py` so it holds the version you want, deleting the `<<<<<<<`, `=======`, and
-   `>>>>>>>` lines; run the program to check it; `git add game.py`; and `git commit`. Or run
-   `git merge --abort` to go back to how things were before the merge.
-   </details>
+Edit `game.py` so it holds the version you want, deleting the `<<<<<<<`, `=======`, and
+`>>>>>>>` lines; run the program to check it; `git add game.py`; and `git commit`. Or run
+`git merge --abort` to go back to how things were before the merge.
+
+</details>
 
 ## Further reading
 

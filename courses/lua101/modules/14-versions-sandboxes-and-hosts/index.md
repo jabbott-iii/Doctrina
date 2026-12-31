@@ -399,48 +399,52 @@ show that you understood the API correctly, so try the plugin in the real host t
 1. A function uses `table.unpack` and `math.type`. Which of the four Luas can run it unchanged, and
    how would you make it run on the others?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Lua 5.4 and 5.5. On 5.1 and LuaJIT, use `local unpack = table.unpack or unpack`, and replace
-   `math.type(x) == "integer"` with a check that makes sense where every number is a float, such as
-   `x == math.floor(x)`, which accepts `3.0` as well.
-   </details>
+Lua 5.4 and 5.5. On 5.1 and LuaJIT, use `local unpack = table.unpack or unpack`, and replace
+`math.type(x) == "integer"` with a check that makes sense where every number is a float, such as
+`x == math.floor(x)`, which accepts `3.0` as well.
+
+</details>
 
 2. Why does a sandbox run the plugin in a coroutine of its own, instead of setting the hook on the
    coroutine the host runs in?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A hook belongs to one coroutine, so setting it on the plugin's coroutine limits the plugin
-   without slowing the host. It also lets the hook keep raising errors at every instruction after a
-   limit is reached: the host's own code, which runs on another coroutine, isn't affected.
-   </details>
+A hook belongs to one coroutine, so setting it on the plugin's coroutine limits the plugin
+without slowing the host. It also lets the hook keep raising errors at every instruction after a
+limit is reached: the host's own code, which runs on another coroutine, isn't affected.
+
+</details>
 
 3. A sandbox's allowlist includes `setmetatable`. What can a plugin do with it that runs outside
    the sandbox's time limit?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Attach a `__gc` finalizer to a table: `setmetatable({}, { __gc = function() while true do end
-   end })`. The collector runs finalizers with hooks turned off, whichever coroutine is running:
-   in a test, a finalizer that looped for 2 seconds inside the plugin's own coroutine never
-   triggered its hook. This loop would run forever, at the next collection after the table becomes
-   garbage, which may be long after the plugin returned.
-   </details>
+Attach a `__gc` finalizer to a table: `setmetatable({}, { __gc = function() while true do end
+end })`. The collector runs finalizers with hooks turned off, whichever coroutine is running:
+in a test, a finalizer that looped for 2 seconds inside the plugin's own coroutine never
+triggered its hook. This loop would run forever, at the next collection after the table becomes
+garbage, which may be long after the plugin returned.
+
+</details>
 
 4. A Neovim plugin works in its tests, which use a stand-in for `vim.api`, but in Neovim it fails
    when called from a timer callback. What is the likely cause, and the fix?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Timer callbacks come from `vim.uv`, where most API functions aren't allowed. Wrap the work in
-   `vim.schedule`, so it runs on the main loop's next turn. The stand-in didn't enforce that rule;
-   a stand-in only checks what you built into it.
-   </details>
+Timer callbacks come from `vim.uv`, where most API functions aren't allowed. Wrap the work in
+`vim.schedule`, so it runs on the main loop's next turn. The stand-in didn't enforce that rule;
+a stand-in only checks what you built into it.
+
+</details>
 
 ## Further reading
 

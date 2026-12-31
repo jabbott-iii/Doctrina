@@ -290,49 +290,54 @@ Reading binary data runs no code, and `unpack` checks every length: a record cut
 1. A function opens a file, reads it, and may `return` early from three places or raise an error.
    How do you make sure the file is always closed?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Declare the handle with `<close>`: `local f <close> = assert(io.open(path))`. Lua closes it
-   when the scope ends, whichever `return` or error ends it, so no path needs its own `close`.
-   </details>
+Declare the handle with `<close>`: `local f <close> = assert(io.open(path))`. Lua closes it
+when the scope ends, whichever `return` or error ends it, so no path needs its own `close`.
+
+</details>
 
 2. What do `f:read("l")` and `f:read("a")` return at the end of a file?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `nil` and the empty string. A loop that reads lines stops at the `nil`; `"a"` always succeeds.
-   </details>
+`nil` and the empty string. A loop that reads lines stops at the `nil`; `"a"` always succeeds.
+
+</details>
 
 3. A backup script runs `os.execute("cp " .. name .. " backup/")` with a name it read from a
    folder listing. Why is that dangerous, and what would you write instead?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A file can be named `x; rm -rf ~`, and the shell would run the second command. Copy the file in
-   Lua instead, by reading it and writing the copy, or reject names that don't match an allowlist,
-   or quote the name for the shell.
-   </details>
+A file can be named `x; rm -rf ~`, and the shell would run the second command. Copy the file in
+Lua instead, by reading it and writing the copy, or reject names that don't match an allowlist,
+or quote the name for the shell.
+
+</details>
 
 4. Why does reading a `%q` file back use `load(text, "=data", "t", {})` rather than `load(text)`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `"t"` refuses binary chunks, and the empty environment hides every global, so the chunk can't
-   reach `os`, `io`, or anything else. It can still run forever, so it is only for trusted data.
-   </details>
+`"t"` refuses binary chunks, and the empty environment hides every global, so the chunk can't
+reach `os`, `io`, or anything else. It can still run forever, so it is only for trusted data.
+
+</details>
 
 5. Which of these CSV fields need quotes: `Ada`, `London, UK`, `5'11"`, and an empty field?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `London, UK`, because of the comma, and `5'11"`, because of the double quote, written as
-   `"5'11"""`. `Ada` and the empty field don't.
-   </details>
+`London, UK`, because of the comma, and `5'11"`, because of the double quote, written as
+`"5'11"""`. `Ada` and the empty field don't.
+
+</details>
 
 ## Further reading
 

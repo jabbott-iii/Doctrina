@@ -246,55 +246,60 @@ Answer each question before you open its answer.
 1. A tokenizer was trained only on English. Will it give more or fewer tokens per word for French
    text than for English, and why?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   More. Its merges were learned from English, so common English words and word pieces are
-   single tokens, while French words split into smaller pieces of the English merges.
-   </details>
+More. Its merges were learned from English, so common English words and word pieces are
+single tokens, while French words split into smaller pieces of the English merges.
+
+</details>
 
 2. A next token has probability 0.2. After temperature 0.5 is applied, is its new probability
    higher, lower, or impossible to tell without the other probabilities?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Impossible to tell. The new value is 0.2 squared, 0.04, divided by the sum of every squared
-   probability, so it depends on the others. Next to one token at 0.8, it falls to
-   0.04 / (0.64 + 0.04), about 0.059. Among five tokens at 0.2 each, it stays at 0.2.
-   </details>
+Impossible to tell. The new value is 0.2 squared, 0.04, divided by the sum of every squared
+probability, so it depends on the others. Next to one token at 0.8, it falls to
+0.04 / (0.64 + 0.04), about 0.059. Among five tokens at 0.2 each, it stays at 0.2.
+
+</details>
 
 3. With probabilities 0.5, 0.3, 0.15, and 0.05, which tokens does top-p sampling with $p = 0.9$
    keep?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The first three: 0.5 + 0.3 = 0.8 is less than 0.9, and adding 0.15 reaches 0.95. The token at
-   0.05 is dropped.
-   </details>
+The first three: 0.5 + 0.3 = 0.8 is less than 0.9, and adding 0.15 reaches 0.95. The token at
+0.05 is dropped.
+
+</details>
 
 4. Why can't you make a current Claude model give the same answer every time by setting its
    temperature to 0?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Current Claude models don't let you set one: the API returns an error if a request sets the
-   temperature to anything but its default. Their outputs vary from run to run, so you narrow the
-   variety with the prompt and measure it with repeated runs.
-   </details>
+Current Claude models don't let you set one: the API returns an error if a request sets the
+temperature to anything but its default. Their outputs vary from run to run, so you narrow the
+variety with the prompt and measure it with repeated runs.
+
+</details>
 
 5. A user tells a chat assistant their name in one conversation, and the next day, in a new
    conversation, the assistant doesn't know it. What happened?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Nothing went wrong. The model keeps nothing between requests, and the new conversation's
-   requests don't contain the earlier one. The assistant could know the name only if the program
-   put it into the new request.
-   </details>
+Nothing went wrong. The model keeps nothing between requests, and the new conversation's
+requests don't contain the earlier one. The assistant could know the name only if the program
+put it into the new request.
+
+</details>
 
 ## Further reading
 

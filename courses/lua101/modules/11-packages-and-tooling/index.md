@@ -224,54 +224,59 @@ number honest:
 
 1. What do the two parts of the version `2.3-1` mean, and when would the second change?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `2.3` is the version of the code and `1` the revision of the rockspec. The revision goes up
-   when only the rockspec changes, for example to fix a dependency's version constraint.
-   </details>
+`2.3` is the version of the code and `1` the revision of the rockspec. The revision goes up
+when only the rockspec changes, for example to fix a dependency's version constraint.
+
+</details>
 
 2. luacheck reports `accessing undefined variable 'totl'` in a function that runs fine in your
    tests. Should you silence it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   No. The function reads a global that nobody sets, which is almost certainly a misspelling of a
-   local, such as `total`. The tests pass only because they never reach that line, or never check
-   its result.
-   </details>
+No. The function reads a global that nobody sets, which is almost certainly a misspelling of a
+local, such as `total`. The tests pass only because they never reach that line, or never check
+its result.
+
+</details>
 
 3. Why run `stylua --check` in continuous integration rather than only `stylua` on your machine?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `--check` fails the build when any file isn't formatted, so every contributor's code stays in
-   the same layout, not only yours. It changes nothing, so it can't make a commit by surprise.
-   </details>
+`--check` fails the build when any file isn't formatted, so every contributor's code stays in
+the same layout, not only yours. It changes nothing, so it can't make a commit by surprise.
+
+</details>
 
 4. A function is annotated `---@param n integer`, and a caller passes a value it read from a file.
    Does the annotation protect the function?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Only from mistakes the checker can see in the source. The value from the file is known only at
-   run time, so the function must still check it, for example with `math.type(n) == "integer"`,
-   if a wrong type would cause harm.
-   </details>
+Only from mistakes the checker can see in the source. The value from the file is known only at
+run time, so the function must still check it, for example with `math.type(n) == "integer"`,
+if a wrong type would cause harm.
+
+</details>
 
 5. The coverage report shows 100% for a module, and a bug is later found in its error handling.
    How is that possible?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The error branch may sit on the same line as its `if`, which counts as covered whenever the
-   `if` runs. Or the tests ran the line but never checked what it did. Coverage shows what never
-   ran, not what works.
-   </details>
+The error branch may sit on the same line as its `if`, which counts as covered whenever the
+`if` runs. Or the tests ran the line but never checked what it did. Coverage shows what never
+ran, not what works.
+
+</details>
 
 ## Further reading
 

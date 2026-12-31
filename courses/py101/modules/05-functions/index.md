@@ -396,12 +396,13 @@ Answer each question before you open its answer.
    print(y)
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `12`, then `None`. The `print` inside `triple` shows 12, and `triple` returns `None`, because
-   it has no `return`.
-   </details>
+`12`, then `None`. The `print` inside `triple` shows 12, and `triple` returns `None`, because
+it has no `return`.
+
+</details>
 
 2. After this code, what are `a` and the global `b`?
 
@@ -417,50 +418,54 @@ Answer each question before you open its answer.
    a = f(5)
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `a` is `11`, and the global `b` is still `1`. Inside `f`, `b = a * 2` creates a local `b` (10),
-   and the function returns 11.
-   </details>
+`a` is `11`, and the global `b` is still `1`. Inside `f`, `b = a * 2` creates a local `b` (10),
+and the function returns 11.
+
+</details>
 
 3. Given `def greet(name, greeting="Hello"):`, which of these calls work:
    `greet("Ada")`, `greet(greeting="Hi", name="Ada")`, `greet(name="Ada", "Hi")`, `greet()`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The first two. `greet(name="Ada", "Hi")` is a `SyntaxError`, because a positional argument
-   follows a keyword one. `greet()` is a `TypeError`, because `name` has no default.
-   </details>
+The first two. `greet(name="Ada", "Hi")` is a `SyntaxError`, because a positional argument
+follows a keyword one. `greet()` is a `TypeError`, because `name` has no default.
+
+</details>
 
 4. Write a function `is_even(n)` that returns `True` when `n` is even, and two `assert` tests
    for it.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   ```python
-   def is_even(n):
-       """Return True if n is even."""
-       return n % 2 == 0
+```python
+def is_even(n):
+    """Return True if n is even."""
+    return n % 2 == 0
 
 
-   assert is_even(4)
-   assert not is_even(7)
-   ```
+assert is_even(4)
+assert not is_even(7)
+```
 
-   `n % 2 == 0` is already `True` or `False`, so there's no need for an `if`.
-   </details>
+`n % 2 == 0` is already `True` or `False`, so there's no need for an `if`.
+
+</details>
 
 5. Why is a function that returns its answer easier to test than one that prints it?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A test can compare a returned value with the expected one, in an `assert`. A printed value
-   only appears on the screen, where code can't check it without extra work.
-   </details>
+A test can compare a returned value with the expected one, in an `assert`. A printed value
+only appears on the screen, where code can't check it without extra work.
+
+</details>
 
 ## Further reading
 

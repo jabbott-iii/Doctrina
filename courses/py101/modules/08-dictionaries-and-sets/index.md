@@ -367,55 +367,60 @@ Answer each question before you open its answer.
 1. After `stock = {"apples": 4}`, what do `stock.get("pears", 0)`, `"apples" in stock`, `4 in
    stock`, and `stock["pears"]` give?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `0`, `True`, `False` (because `in` looks at keys), and `KeyError: 'pears'`.
-   </details>
+`0`, `True`, `False` (because `in` looks at keys), and `KeyError: 'pears'`.
+
+</details>
 
 2. Write a loop that counts how many times each letter appears in `"banana"`, with a dictionary
    and `get`.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   ```python
-   counts = {}
-   for letter in "banana":
-       counts[letter] = counts.get(letter, 0) + 1
-   ```
+```python
+counts = {}
+for letter in "banana":
+    counts[letter] = counts.get(letter, 0) + 1
+```
 
-   `counts` is `{'b': 1, 'a': 3, 'n': 2}`. `Counter("banana")` gives the same counts.
-   </details>
+`counts` is `{'b': 1, 'a': 3, 'n': 2}`. `Counter("banana")` gives the same counts.
+
+</details>
 
 3. Given `data = {"rooms": [{"name": "Hall", "seats": 120}, {"name": "Lab", "seats": 24}]}`,
    write an expression for the number of seats in the Lab.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `data["rooms"][1]["seats"]`, which is 24: the list of rooms, its second item, and that
-   dictionary's seats.
-   </details>
+`data["rooms"][1]["seats"]`, which is 24: the list of rooms, its second item, and that
+dictionary's seats.
+
+</details>
 
 4. What are `sorted(set("banana") & set("bandana"))` and `sorted(set("bandana") - set("banana"))`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `['a', 'b', 'n']` and `['d']`. A set of a string's letters has no repeats.
-   </details>
+`['a', 'b', 'n']` and `['d']`. A set of a string's letters has no repeats.
+
+</details>
 
 5. A program checks each of 10,000 new usernames against a collection of 50,000 names already
    taken. Should the taken names be a list or a set, and why?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A set. With a list, each check compares the new name with up to 50,000 names, so the program
-   can make up to 500 million comparisons. With a set, each check takes about the same short time
-   whatever its size, and building the set once costs about as much as a few searches of the list.
-   </details>
+A set. With a list, each check compares the new name with up to 50,000 names, so the program
+can make up to 500 million comparisons. With a set, each check takes about the same short time
+whatever its size, and building the set once costs about as much as a few searches of the list.
+
+</details>
 
 ## Further reading
 

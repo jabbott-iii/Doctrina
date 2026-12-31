@@ -11,6 +11,16 @@ whether the version you used had the error.
 
 ## The 2026-11-25 edition
 
+- **December 31, 2026.** On the website, the self-check answers at the end of each reading now stay
+  collapsed until you open them; they had shown below an empty box. The answers to Exercises 4.6,
+  12.3, and 12.5 and to Question 3 of Self-test 2 show their formulas, not the formulas' LaTeX
+  source. The fourth part of Exercise 7.1's answer is numbered 4, not 2.
+  [Module 1](modules/01-first-steps/index.md) through
+  [Module 14](modules/14-versions-sandboxes-and-hosts/index.md),
+  [Exercise 4.6](modules/04-strings-and-patterns/practice.md),
+  [Exercise 7.1](modules/07-metatables/practice.md),
+  [Exercises 12.3 and 12.5](modules/12-performance-and-memory/practice.md), and
+  [Self-test 2](self-tests/self-test-2.md)
 - **November 29, 2026.** Module 10's `first_line` example again marks where the file closes
   when the read fails. Lab 13's check now tests the `gcd` range error and the smallest integer,
   and the exercise names the error message, `gcd out of range`. Module 14's summary again lists

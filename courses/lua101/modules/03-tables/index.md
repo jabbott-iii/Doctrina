@@ -456,52 +456,57 @@ in every row. Reading or writing one cell is $O(1)$.
 
 1. What does `local t = { "a", "b", x = "c", "d" }` give for `t[3]`, `t.x`, and `#t`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `t[3]` is `"d"`, `t.x` is `"c"`, and `#t` is 3. List items are numbered among themselves, so
-   `"d"` is the third, and the field `x` doesn't affect the length.
-   </details>
+`t[3]` is `"d"`, `t.x` is `"c"`, and `#t` is 3. List items are numbered among themselves, so
+`"d"` is the third, and the field `x` doesn't affect the length.
+
+</details>
 
 2. `local t = {}; t[1] = "a"; t[2] = "b"; t[4] = "d"`. Which values can `#t` return, and which
    items does `ipairs(t)` visit?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Its borders are 2 (because `t[3]` is `nil`) and 4 (because `t[5]` is `nil`), so `#t` may be
-   either. `ipairs` visits only 1 and 2, because it stops at the first `nil`.
-   </details>
+Its borders are 2 (because `t[3]` is `nil`) and 4 (because `t[5]` is `nil`), so `#t` may be
+either. `ipairs` visits only 1 and 2, because it stops at the first `nil`.
+
+</details>
 
 3. After `local a = { 1, 2 }; local b = a; b = { 3, 4 }`, what is `a[1]`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   1. `b = { 3, 4 }` points `b` at a new table and leaves the first table, which `a` still
-   refers to, unchanged. Only writing through `b`, as in `b[1] = 3`, changes what `a` sees.
-   </details>
+1. `b = { 3, 4 }` points `b` at a new table and leaves the first table, which `a` still
+refers to, unchanged. Only writing through `b`, as in `b[1] = 3`, changes what `a` sees.
+
+</details>
 
 4. Why does a deep copy need its `seen` table? Give a table that the copy can't finish without it.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Without it, every table reached is copied again, so a table that contains itself recurses
-   until the stack overflows: `local t = {}; t.self = t`. `seen` also keeps a table that appears
-   twice in the original as one shared table in the copy.
-   </details>
+Without it, every table reached is copied again, so a table that contains itself recurses
+until the stack overflows: `local t = {}; t.self = t`. `seen` also keeps a table that appears
+twice in the original as one shared table in the copy.
+
+</details>
 
 5. A program keeps the names of 100,000 users in a list, and checks a name against it on every
    login. What would you change, and why?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Keep the names in a set, `names[name] = true`, and test `names[name]`. Each check on the list
-   is $O(n)$, about 100,000 comparisons in the worst case; each check on the set is $O(1)$ on
-   average.
-   </details>
+Keep the names in a set, `names[name] = true`, and test `names[name]`. Each check on the list
+is $O(n)$, about 100,000 comparisons in the worst case; each check on the set is $O(1)$ on
+average.
+
+</details>
 
 ## Further reading
 

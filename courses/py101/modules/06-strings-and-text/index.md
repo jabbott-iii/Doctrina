@@ -645,12 +645,13 @@ Answer each question before you open its answer.
 
 1. Given `s = "notebook"`, what are `s[2]`, `s[-1]`, `s[2:5]`, `s[:4]`, and `s[::-1]`?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `"t"`, `"k"`, `"teb"`, `"note"`, and `"koobeton"`. The slice `s[2:5]` has 5 − 2 = 3
-   characters, at indices 2, 3, and 4.
-   </details>
+`"t"`, `"k"`, `"teb"`, `"note"`, and `"koobeton"`. The slice `s[2:5]` has 5 − 2 = 3
+characters, at indices 2, 3, and 4.
+
+</details>
 
 2. What does this print?
 
@@ -660,41 +661,45 @@ Answer each question before you open its answer.
    print(len(name), len(name.strip()))
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `15 12`. The second line builds a stripped copy and throws it away, so `name` still has its
-   three spaces. Only the call inside `print` uses a stripped copy.
-   </details>
+`15 12`. The second line builds a stripped copy and throws it away, so `name` still has its
+three spaces. Only the call inside `print` uses a stripped copy.
+
+</details>
 
 3. Write one expression that turns `date = "2026-12-04"` into `"04/12/2026"`.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   `date[8:] + "/" + date[5:7] + "/" + date[:4]`. An f-string works as well:
-   `f"{date[8:]}/{date[5:7]}/{date[:4]}"`.
-   </details>
+`date[8:] + "/" + date[5:7] + "/" + date[:4]`. An f-string works as well:
+`f"{date[8:]}/{date[5:7]}/{date[:4]}"`.
+
+</details>
 
 4. Why is `"Zebra" < "apple"` `True`, and how would you compare the two words ignoring case?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   Strings compare by code point, and `ord("Z")` is 90, which is less than `ord("a")`, 97.
-   Compare lowercase copies instead: `"Zebra".lower() < "apple".lower()` is `False`.
-   </details>
+Strings compare by code point, and `ord("Z")` is 90, which is less than `ord("a")`, 97.
+Compare lowercase copies instead: `"Zebra".lower() < "apple".lower()` is `False`.
+
+</details>
 
 5. The word "naïve" looks five characters long. Why can `len` give 5 for it in one program and 6
    in another?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   The `ï` can be one code point, U+00EF, or two: `i` followed by U+0308, the combining
-   diaeresis. `len` counts code points, so the second form gives 6.
-   `unicodedata.normalize("NFC", text)` turns the second form into the first.
-   </details>
+The `ï` can be one code point, U+00EF, or two: `i` followed by U+0308, the combining
+diaeresis. `len` counts code points, so the second form gives 6.
+`unicodedata.normalize("NFC", text)` turns the second form into the first.
+
+</details>
 
 ## Further reading
 

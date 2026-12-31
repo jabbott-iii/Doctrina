@@ -382,11 +382,12 @@ Answer each question before you open its answer.
 
 1. What values does `range(3, 15, 4)` produce, and how many times does a loop over it run?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   3, 7, and 11, so three times. The next value, 15, is the stop, which is never included.
-   </details>
+3, 7, and 11, so three times. The next value, 15, is the stop, which is never included.
+
+</details>
 
 2. What does this print, and how many times is the condition checked?
 
@@ -397,27 +398,29 @@ Answer each question before you open its answer.
    print(n)
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   It prints `1`. `n` goes 10, 5, 2, 1, so the block runs three times and the condition is
-   checked four times; the fourth check, `1 > 1`, is false.
-   </details>
+It prints `1`. `n` goes 10, 5, 2, 1, so the block runs three times and the condition is
+checked four times; the fourth check, `1 > 1`, is false.
+
+</details>
 
 3. Write a loop that counts the spaces in the string `sentence`.
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   ```python
-   spaces = 0
-   for character in sentence:
-       if character == " ":
-           spaces = spaces + 1
-   ```
+```python
+spaces = 0
+for character in sentence:
+    if character == " ":
+        spaces = spaces + 1
+```
 
-   A counter: start at 0 before the loop, and add 1 inside an `if`.
-   </details>
+A counter: start at 0 before the loop, and add 1 inside an `if`.
+
+</details>
 
 4. How many stars does this print?
 
@@ -427,23 +430,25 @@ Answer each question before you open its answer.
            print("*", end="")
    ```
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   12: the outer loop runs 3 times, and the inner loop runs 4 times on each pass.
-   </details>
+12: the outer loop runs 3 times, and the inner loop runs 4 times on each pass.
+
+</details>
 
 5. A program asks for a password until the user types one of 8 or more characters. Which loop and
    which condition would you use?
 
-   <details>
-   <summary>Answer</summary>
+<details>
+<summary>Answer</summary>
 
-   A `while` loop whose condition describes bad input, `while len(password) < 8:`, with one
-   `input` before the loop and another inside it, or `while True:` with a `break` once
-   `len(password) >= 8`. A `for` loop doesn't fit, because the number of tries isn't known in
-   advance.
-   </details>
+A `while` loop whose condition describes bad input, `while len(password) < 8:`, with one
+`input` before the loop and another inside it, or `while True:` with a `break` once
+`len(password) >= 8`. A `for` loop doesn't fit, because the number of tries isn't known in
+advance.
+
+</details>
 
 ## Further reading
 

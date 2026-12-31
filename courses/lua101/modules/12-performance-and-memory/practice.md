@@ -78,8 +78,8 @@ end
 <details>
 <summary>Answer</summary>
 
-Each `select(i, ...)` copies every argument from `i` on, so the loop copies about $n^2/2$ values:
-it is $O(n^2)$. Pack the arguments once, which is $O(n)$:
+Each `select(i, ...)` copies every argument from `i` on, so the loop copies about n²/2 values:
+it is O(n²). Pack the arguments once, which is O(n):
 
 ```lua
 local function max_of(...)
@@ -120,7 +120,7 @@ change would you try?
 <summary>Answer</summary>
 
 The loop: even making the formatter infinitely fast saves only 2%. The lookup searches the list
-for each record, about $50{,}000 \cdot 5{,}000$ comparisons on average; build a set of the names
+for each record, about 50,000 · 5,000 comparisons on average; build a set of the names
 once, and each lookup becomes one table access. Then measure again, to see whether the loop is
 still the hot path.
 </details>
