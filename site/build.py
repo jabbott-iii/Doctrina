@@ -4,7 +4,8 @@
 The site has a home page, a page that describes each skill, a page that describes each rule, and
 each course's Jupyter Book. The skills and rules pages are generated from the "Skills" and "Rules"
 lists in README.md and from each file's front matter, so README.md stays the one place where a
-rule or skill is described. The build stops if a rule or skill is missing from README.md.
+rule or skill is described. The build stops if a rule or skill is missing from README.md, or if a
+course page shows an answer that should stay collapsed.
 
 For search engines and answer engines (AI assistants that search the web and cite what they find),
 every page gets a canonical URL, link-preview tags, and structured data (JSON-LD, which describes
@@ -950,6 +951,17 @@ def first_paragraph(node: dict) -> str:
     return ""
 
 
+def empty_blocks(node: dict) -> int:
+    """Count the <details> blocks in a page's MyST syntax tree that hold only their summary.
+
+    MyST empties a block inside a list item, and puts its content after it, where it can't be
+    collapsed.
+    """
+    children = node.get("children", [])
+    empty = node.get("type") == "details" and all(c.get("type") == "summary" for c in children)
+    return empty + sum(empty_blocks(child) for child in children)
+
+
 def clip(text: str, limit: int = 160) -> str:
     """Shorten text to whole sentences within the limit, or else to whole words and "…"."""
     if len(text) <= limit:
@@ -970,6 +982,8 @@ def finish_book(course: Course, site_url: str, dates: dict[str, str]) -> list[Bo
     MyST already writes each page's title, description, og:title, and og:description. The new tags
     go at the end of <head>, where React, which takes over the page in the browser, leaves alone
     the tags it didn't write. Changing a tag that MyST wrote would make React add its own copy.
+
+    The build stops here if a page has an empty <details> block.
     """
     out = OUT / course.code
     course_url = f"{site_url}{course.code}/"
@@ -1002,7 +1016,7 @@ def finish_book(course: Course, site_url: str, dates: dict[str, str]) -> list[Bo
     image = share_image(site_url, course.code)
     image_alt = f"{course.title}, a free, self-paced course from Doctrina"
     course_ref = {"@id": f"{course_url}#course"}
-    pages = []
+    pages, uncollapsed = [], []
     for slug, listed in entries:
         data = json.loads((out / f"{slug}.json").read_text(encoding="utf-8"))
         path = paths.get(slug, "")
@@ -1030,6 +1044,11 @@ def finish_book(course: Course, site_url: str, dates: dict[str, str]) -> list[Bo
         file.write_text(text, encoding="utf-8")
         source = f"courses/{course.code}{data.get('location', '')}"
         pages.append(BookPage(url, title, description, dates.get(source), listed))
+        if empty := empty_blocks(data["mdast"]):
+            uncollapsed.append(f"{source} ({plural(empty, 'block')})")
+    if uncollapsed:
+        fail("these pages show what their <details> blocks should hide; start each block at the "
+             "left margin, not inside a list item:\n  " + "\n  ".join(uncollapsed))
 
     # MyST's own sitemap.xml and robots.txt name a placeholder host, http://pre.render, and
     # crawlers read robots.txt only at a domain's root, so the site's sitemap.xml replaces them.

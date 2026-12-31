@@ -1,8 +1,9 @@
 # Doctrina's website: the home, skills, and rules pages and both courses' Jupyter Books, built by
 # site/build.py. Every pull request to main builds it, which also checks that README.md lists every
-# rule and skill and that the pages' links resolve. Every push to main builds it and deploys it to
-# GitHub Pages at https://jabbott.dev/Doctrina/. Deploying needs Pages switched on in the
-# repository's settings, with GitHub Actions as its source.
+# rule and skill, that the pages' links resolve, and that the courses' collapsed answers stay
+# collapsed. Every push to main builds it and deploys it to GitHub Pages at
+# https://jabbott.dev/Doctrina/. Deploying needs Pages switched on in the repository's settings,
+# with GitHub Actions as its source.
 name: "Website"
 
 on:

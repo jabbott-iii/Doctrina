@@ -762,8 +762,8 @@ skill, a page that describes each rule, and each course's Jupyter Book, in the s
 The skills and rules pages come from the "Rules" and "Skills" lists in this README and from each
 file's front matter, so a rule or skill appears on the website once it is listed here. Keep each
 entry in its current form, a bullet that starts with the linked path and a colon, because the
-build reads it. The build stops if a rule or skill is missing from the lists, or if a link on the
-three pages leads nowhere.
+build reads it. The build stops if a rule or skill is missing from the lists, if a link on the
+three pages leads nowhere, or if a course page shows an answer that should stay collapsed.
 
 Each course's `myst.yml` extends `site/books.yml`, which gives every book Doctrina's logo and
 icon, a link back to the website, and a GitHub link, in place of MyST's own branding.
