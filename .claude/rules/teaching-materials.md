@@ -213,7 +213,9 @@ form the answer takes.>
 
 <details>
 <summary>Hint</summary>
+
 <A hint that points to the method without giving away the answer.>
+
 </details>
 ```
 
@@ -241,6 +243,14 @@ form the answer takes.>
   sections that start at `##`, as `writing.md` describes.
 - Write inline math as `$…$` and display math as `$$…$$`, or in a fenced block tagged `math`;
   GitHub renders all three. Keep a `$` that isn't math inside code formatting.
+- Put a hint or an answer that readers open themselves in a `<details>` block, as the template
+  under "Exercises" shows. Start the block at the left margin, even between the items of a numbered
+  list: Jupyter Book 2 shows the answer of a block inside a list item in the open, below an empty
+  box. Keep the blank line after the `<summary>`, because without it the answer's Markdown shows as
+  source.
+- Jupyter Book 2 also shows `$…$` math in a `<details>` block as its LaTeX source. There, use a
+  fenced block tagged `math`, or, as the one exception to LaTeX syntax, write a short formula in
+  plain characters, such as `n²/2`.
 - Give every image alternative text that says what it shows and why it matters, and a caption
   when the text refers to it.
 - Link the course hub's pages with relative links, so the course works wherever the repository
