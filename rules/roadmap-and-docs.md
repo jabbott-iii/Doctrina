@@ -155,6 +155,21 @@ file" list, then the milestones in order, then the backlog:
   passed, as the **Definition of done** says.
 - A milestone's exit criteria, or its gate, are checked by a human.
 - Within each milestone, work moves through the **Environments** in their order.
+- Every milestone and task is listed, even behind a gate that hasn't passed, so read ahead to see
+  the project's future goals.
+
+Show the whole plan in this one file. List each milestone with its goal, all its tasks, and its gate
+or exit criteria, whether or not the milestones before it are finished:
+
+- A gate decides when a milestone closes. It never hides, shortens, or puts off what comes after it,
+  so don't write "to be planned once the M3 gate passes" in place of a milestone's tasks.
+- Write a later milestone's tasks in the same full shape as the current one's. Where something isn't
+  settled yet, put the question in the task's `Decide first`, or plan a task that settles it.
+- Give every goal in the overview a place in the roadmap: a milestone, or a backlog item when it is
+  too far off to plan.
+- Keep finished milestones and their tasks in the file after their gates pass.
+- Leave everything in plain view. Don't fold tasks into a collapsed `<details>` block, or move later
+  milestones to another file.
 
 ### Milestones
 
@@ -178,6 +193,7 @@ evidence. The `/phase-gates` skill clusters tasks into gated phases and evaluate
 
 ```markdown
 **Gate (M3):** not passed.
+
 - [ ] <A criterion about the milestone as a whole.>
   - Check: `<command>` (expect <result>), or <what a person observes, where, and how>
   - Evidence: <the date, the commit, and the key output or number, once checked>

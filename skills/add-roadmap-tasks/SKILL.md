@@ -6,7 +6,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: "Joseph Abbott III"
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Add tasks to the roadmap
@@ -314,11 +314,11 @@ complete documents:
 
 ## 7. Check the changes
 
-1. Run the check in step 6, "Check the documents", of the `build-roadmap-and-docs` skill, which
-   is in the skills folder beside this one. It reports task IDs used twice, dependencies listed
-   after the tasks that need them, backlog items with no trigger, records out of order, and cited
-   tasks or records that don't exist. If that skill isn't there, check those things by hand, and
-   say so in the report.
+1. Run the check in step 6, "Check the documents", of the `build-roadmap-and-docs` skill, which is
+   in the skills folder beside this one. It reports task IDs used twice, dependencies listed after
+   the tasks that need them, milestones that list no tasks, backlog items with no trigger, records
+   out of order, and cited tasks or records that don't exist. If that skill isn't there, check those
+   things by hand, and say so in the report.
 2. Check that every spec section a new `Do` line points to exists, and that every link you added
    resolves.
 3. Check that each command in a new `Verify` line exists now, or that the task itself or one in its

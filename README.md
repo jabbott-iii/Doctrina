@@ -189,12 +189,13 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   dependencies locked with Carton and checked with CPAN::Audit. It relies on `writing.md` for POD
   and error messages, so adopt both. The HTML that templates write also follows
   `web-front-end.md`.
-- [`rules/roadmap-and-docs.md`](rules/roadmap-and-docs.md): how to plan and document a project
-  in the style of Nadir's `docs/` folder, covering the numbered core documents, a roadmap of
-  milestones and checkable tasks with a backlog of triggers, append-only decision records,
-  specs for each part of the system, a feature list tied to the roadmap, and where status is
-  reported. It includes a template for each document, and relies on `writing.md` for the text,
-  so adopt both.
+- [`rules/roadmap-and-docs.md`](rules/roadmap-and-docs.md): how to plan and document a project in
+  the style of Nadir's `docs/` folder, covering the numbered core documents, a roadmap of milestones
+  and checkable tasks with a backlog of triggers, append-only decision records, specs for each part
+  of the system, a feature list tied to the roadmap, and where status is reported. The roadmap lists
+  every milestone in full, even behind a gate that hasn't passed, so you can look ahead to future
+  goals. It includes a template for each document, and relies on `writing.md` for the text, so adopt
+  both.
 - [`rules/teaching-materials.md`](rules/teaching-materials.md): how to write courses, workbooks, and
   formal articles that educate readers, as a university professor. It covers when to use Markdown,
   Jupyter notebooks, or LaTeX; objectives-first course design; exercises, answer keys, and rubrics;
@@ -269,8 +270,10 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   clusters the roadmap's tasks into phases by dependency, risk, and deliverable, and gives each
   phase a gate of checkable criteria: integration, budgets, the full check, open work,
   decisions, documents, and risks. Given a phase, it evaluates that gate with evidence gathered
-  in this session and records the result, and you confirm a pass. Empty, it shows every gate's
-  state. It relies on `roadmap-and-docs.md`, `commits.md`, and `writing.md`.
+  in this session and records the result, and you confirm a pass. Empty, it shows every phase, with
+  its goal, its tasks, and its gate's state, so you can look ahead to future goals. It relies on
+  `roadmap-and-docs.md`, `commits.md`, and `writing.md`, and runs the roadmap check from
+  `build-roadmap-and-docs`.
 - [`skills/sweep-code/`](skills/sweep-code/SKILL.md): `/sweep-code [scope]` scans the code for
   bugs, dead code, and slow code: the bugs tools miss, from dropped errors to races; unreachable
   code, unused declarations, files, and dependencies, and suppressions that hide nothing; and code

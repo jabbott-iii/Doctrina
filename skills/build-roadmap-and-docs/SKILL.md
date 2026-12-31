@@ -6,7 +6,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: "Joseph Abbott III"
-  version: "1.1.1"
+  version: "1.2.0"
 ---
 
 # Build the roadmap and the documents
@@ -193,7 +193,8 @@ Ask only the questions whose answers change the documents:
 - each budget, as a number with its unit and the hardware it is measured on, or which task will
   choose the hardware
 - the platforms, and the order work moves through the **Environments**
-- how far ahead to plan in full; work beyond that goes to the backlog, with a trigger
+- how far ahead to plan in full, with every goal as the default; work beyond that goes to the
+  backlog, with a trigger
 - whether milestones end in gates or in free-form exit criteria, which the **Gate evidence**
   records
 - which **Core documents** to keep, and whether to keep a **Feature list**
@@ -213,10 +214,10 @@ Show the user the whole plan before you write any document:
    code with the rest.
 5. **Specs:** one row for each part, with its file, whether it is built or planned, and the
    records that shaped it.
-6. **Milestones:** for each, its goal (what a user can see or use when it ends), its tasks by ID and
-   title, with one line on what each builds and how it will be checked, each task's `Depends`, and
-   its gate or exit criteria. When code already exists, propose a first milestone that records what
-   is built, as step 5 describes.
+6. **Milestones:** for each, including those that wait behind a gate, its goal (what a user can see
+   or use when it ends), its tasks by ID and title, with one line on what each builds and how it
+   will be checked, each task's `Depends`, and its gate or exit criteria. When code already exists,
+   propose a first milestone that records what is built, as step 5 describes.
 7. **Backlog:** each item, with its trigger.
 8. **Features:** each feature, with its tasks, unless the **Feature list** is "none".
 9. **Where status and guidance go:** what the **Status locations** will say, the new rows in the
@@ -295,10 +296,12 @@ The pieces, in order:
       built part or feature, with a dated `Note:` saying it records work done before the
       roadmap, and a `Verify` line that runs the tests covering it. Tick a task only when its
       `Verify` commands pass in this session; otherwise leave it unticked, and note what fails.
-   3. Then the approved milestones. Each task's `Do` points to a spec section, its `Accept`
-      lists results someone can observe, and its `Verify` gives exact commands with their
-      expected results. Each `Verify` command exists now, or the task itself or one in its
-      `Depends` builds it. A task depends only on tasks listed above it.
+   3. Then every approved milestone, with all its tasks in full, however many gates come before it.
+      A gate never stands in for the work behind it, because the user reads ahead to see future
+      goals. Each task's `Do` points to a spec section, its `Accept` lists results someone can
+      observe, and its `Verify` gives exact commands with their expected results. Each `Verify`
+      command exists now, or the task itself or one in its `Depends` builds it. A task depends only
+      on tasks listed above it.
    4. Add the tasks for missing checks where they are first needed.
    5. End each milestone with its gate where the **Gate evidence** isn't "none", and with exit
       criteria otherwise. `/phase-gates plan` can regroup the tasks into phases later.
@@ -319,6 +322,8 @@ prints:
 
 - each task that is used twice, depends on a task listed after it, or is ticked while a task it
   depends on isn't
+- each milestone that lists no tasks, and each collapsed `<details>` block, which hides part of the
+  plan
 - each backlog item without a trigger
 - each record that is numbered out of order or has an unknown status
 - each task or record that a document cites but that doesn't exist
@@ -364,6 +369,21 @@ for task in order:
             problems.append(f"{roadmap}:{n}: {task} depends on {dep}, which comes after it")
         elif tasks[task]["ticked"] and not tasks[dep]["ticked"]:
             problems.append(f"{roadmap}:{n}: {task} is ticked, but {dep} isn't")
+
+# Every milestone lists its tasks in plain view, even behind a gate that hasn't passed.
+title = None
+for n, line in [*lines(roadmap), (0, "## ")]:
+    if line.startswith("## "):
+        if title and milestone and not listed:
+            problems.append(f"{roadmap}:{start}: \"{title}\" lists no tasks")
+        title, start, listed = line[3:].strip(), n, False
+        milestone = re.match(r"\S*\d\S* — ", title)  # such as "M3 — "
+    elif re.match(r"\*\*(Goal:|Gate |Exit criteria)", line):
+        milestone = True
+    elif re.match(r"\s*- \[[ x]\] \*\*" + task_id, line):
+        listed = True
+    if re.match(r"\s*<details", line):
+        problems.append(f"{roadmap}:{n}: a <details> block hides part of the roadmap")
 
 # Every backlog row has a trigger.
 rows = None
