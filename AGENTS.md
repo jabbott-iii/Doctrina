@@ -125,4 +125,8 @@ setting in `agents/openai.yaml` inside its skill folder.
   change, such as a renamed argument.
 - Give a skill no values of its own. Say near its top which rules it relies on, and refer to
   their values by their bold names, so a repository fills each value in once, in the rule.
+- Keep `SKILL.md` under 500 lines. A skill that needs more can hold `references/` pages, which it
+  reads when a step needs them, and `scripts/` that it runs, as `create-pixel-art` does. Name each
+  file by its path from the skill's folder. The website, the plugin, and the README's install steps
+  all copy the whole folder.
 - List the new skill in `README.md`'s "Skills" section in the same commit.

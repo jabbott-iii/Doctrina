@@ -332,6 +332,20 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   and business decisions, engine upgrades, and every addon stay yours. It relies on `godot.md`,
   `commits.md`, and `writing.md`, and uses `testing.md`, `roadmap-and-docs.md`, and
   `pair-programming.md` where they are adopted.
+- [`skills/create-pixel-art/`](skills/create-pixel-art/SKILL.md): `/create-pixel-art [assets]` makes
+  original 2D pixel art at a professional level: characters, animations, tilesets, backgrounds,
+  interface art, icons, and effects. It first agrees on a one-page style guide with you, and proves
+  the style with one finished sample and a mock screen before it makes a batch. It draws in code,
+  with a Python script for each asset, so the art can be changed, reviewed as text, and built again,
+  and it opens each picture to judge and fix it. The skill's own drawing tool needs only Python. It
+  writes sprite sheets, their frame timing, GIF previews, and an Aseprite file that an artist can
+  continue from, and it turns sheets into Godot animations and tilesets. The tool also finds faults
+  that the eye misses, such as colors outside the palette, blurred pixels, seams in tiles, and
+  flashing. A small swarm of agents, separate runs of the LLM with contexts of their own, then looks
+  at the art: viewers who aren't told what it shows, a critic, and an animator. The style, the
+  characters, and what to tell stores about generative AI stay yours to decide. It relies on
+  `commits.md` and `writing.md`, and uses `godot.md` and `roadmap-and-docs.md` where they are
+  adopted.
 - [`skills/build-language-packs/`](skills/build-language-packs/SKILL.md):
   `/build-language-packs [languages] [scope]` translates an app's user-facing text into Mandarin
   Chinese, Hindi, Spanish, Standard Arabic, French, Bengali, Portuguese, Indonesian, and Urdu, as
