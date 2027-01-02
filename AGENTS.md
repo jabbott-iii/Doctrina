@@ -3,7 +3,7 @@
 Doctrina is a library of portable rules for AI coding agents. Any repository can copy a rule into
 its own `.claude/rules/` folder and fill in the values that are specific to it. Doctrina is also
 where classes are built: courses, workbooks, and articles go in `courses/`, `workbooks/`, and
-`articles/`. Doctrina uses three of its own rules and two of its own skills in Claude Code and
+`articles/`. Doctrina uses three of its own rules and three of its own skills in Claude Code and
 Codex.
 
 ## Repository rules and skills
@@ -20,16 +20,18 @@ Codex.
   text, because other repositories copy these files as they are. Each `.mdc` file there is a
   generated copy of the `.md` file with the same name (see the next section).
 - **`skills/` is portable too.** Its skills are content you edit, like the rules in `rules/`.
-  Doctrina uses two itself, as copies in `.claude/skills/`: `build-course/`, for the courses
-  built here, and `set-up-github/`, for Doctrina's own GitHub files. Claude Code offers them as
-  `/build-course` and `/set-up-github`.
+  Doctrina uses three itself, as copies in `.claude/skills/`: `build-course/`, for the courses
+  built here; `set-up-github/`, for Doctrina's own GitHub files; and `apply-dual-license/`, for
+  Doctrina's own license files. Claude Code offers them as `/build-course`, `/set-up-github`, and
+  `/apply-dual-license`.
 - **`.claude/rules/` holds this repository's rules.** They also govern edits to `rules/`.
   Claude Code loads them on its own.
 - **`.agents/` holds Doctrina's Codex imports.** `.agents/rules/` links to `.claude/rules/`.
   If you use Codex or another coding agent, read every Markdown file in `.agents/rules/` before
   starting work. Apply `writing.md` and `commits.md` throughout the repository. Apply
   `teaching-materials.md` to the files its `paths` front matter matches, including both courses.
-  Codex discovers `build-course` and `set-up-github` in `.agents/skills/` for explicit invocation.
+  Codex discovers `build-course`, `set-up-github`, and `apply-dual-license` in `.agents/skills/`
+  for explicit invocation.
 - Doctrina has adopted the three rules shown in the table. Other files in `rules/`, including
   the Lua and Python rules, remain available for repositories that choose to adopt them.
 - **`site/` builds Doctrina's website** at https://jabbott.dev/Doctrina/: a home page, a skills
@@ -88,9 +90,10 @@ for d in .claude/skills/*/; do
 done
 ```
 
-When you update an imported skill in `.claude/skills/`, copy its `SKILL.md`, and any `references/`
-or `scripts/` folder it has, to the matching folder in `.agents/skills/` in the same commit. Each
-Codex skill keeps its explicit-invocation setting in `agents/openai.yaml` inside its skill folder.
+When you update an imported skill in `.claude/skills/`, copy its `SKILL.md`, and any `assets/`,
+`references/`, or `scripts/` folder it has, to the matching folder in `.agents/skills/` in the same
+commit. Each Codex skill keeps its explicit-invocation setting in `agents/openai.yaml` inside its
+skill folder.
 
 ## Write a portable rule
 
