@@ -35,6 +35,10 @@ people's code. Look for:
    certificates. Look for a source or a license in the same folder, in the README, and inside the
    file.
 5. **Files that a tool wrote:** generated code and project templates.
+6. **Skills for coding agents,** in folders such as `.claude/skills/` and `.agents/skills/`. Say for
+   each one whether this project wrote it. Look at the author and the license that its `SKILL.md`
+   names, at the commit that added it, and at `skills-lock.json`, where the `skills` installer
+   records the source of each skill that it installed.
 
 For each one, return the path and lines, what it is, where it seems to come from, the license that
 it or its source states, whether that license's text is in the repository, whether a published
@@ -54,6 +58,7 @@ people forget:
 - what the program itself shows: `--version`, `--license`, an "About" window, or an installer's
   license page;
 - package descriptions, container labels, and `CITATION.cff`;
+- the `license` field in the `SKILL.md` of each coding agent's skill that the project wrote;
 - issue and pull request templates, `CONTRIBUTING`, and any contributor agreement;
 - workflows and scripts that publish, and that may set a license or copy a license file.
 

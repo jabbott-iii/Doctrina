@@ -6,7 +6,7 @@ disable-model-invocation: true
 license: MIT
 metadata:
   author: "Joseph Abbott III"
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Offer a repository under MIT or Apache 2.0
@@ -76,8 +76,8 @@ These hold for the whole run, and override anything a later step seems to allow:
 - **The copyright holders decide.** Nobody else can offer code under a license. Write the choice
   only after the user confirms, in step 4, that everyone who has to agree has agreed.
 - **Leave third-party code alone.** It keeps its license, its notices, and its headers. That
-  includes vendored folders (copies of other projects), Git submodules, copied files and functions,
-  fonts, and pictures.
+  includes vendored folders (copies of other projects), Git submodules, skills for coding agents
+  that came from another project, copied files and functions, fonts, and pictures.
 - **Never invent a holder.** The name comes from the user, or from an existing notice that the user
   confirms. Never take it from `git log`, because a commit's author may not hold the copyright.
 - **Copy the texts; never retype them.** Use the files in `assets/`. A license written from memory
@@ -169,17 +169,23 @@ one recipient.
    folders for other projects' code, such as `vendor/` and `node_modules/`, and says which. Where
    third-party code is anywhere else, add `--skip <path>` for the folder or the file.
 
+   It also leaves out the skills of coding agents, in folders such as `.claude/skills/`, because
+   they can be copies of another project's. If the project wrote one, add `--own <folder>`, such as
+   `--own .claude/skills/release`, here and in step 7. The checker doesn't read the license that a
+   `SKILL.md` names, so read that yourself.
+
    The checker compares and counts. It can't tell who wrote a file, or whether a sentence is true,
    so the next items do that. Without Python, compare each text with the one in `assets/` yourself,
    and read each manifest.
 2. **Start the two finders** of the swarm. Do the next three items yourself while they work, and
    then compare their lists with yours.
 3. **Find the places that the checker doesn't read,** such as documentation, badges, and what the
-   program prints. This command lists each line that names a license:
+   program prints. This command lists each line that names a license. Its last pattern leaves out
+   the skills of coding agents, because this skill's own text would otherwise fill the list:
 
    ```bash
    git grep -n -I -i -w -E 'MIT|Apache|SPDX|licen[cs]e[ds]?' -- \
-     ':!*LICENSE*' ':!*.lock' ':!*-lock.*'
+     ':!*LICENSE*' ':!*.lock' ':!*-lock.*' ':(exclude,glob)**/.*/skills/**'
    ```
 
 4. **List what is published:** each package, where it goes, and what it contains. Read the sections
@@ -189,11 +195,13 @@ one recipient.
 
    ```bash
    git grep -n -I -i -w -E -e '(adapted|based|borrowed|copied|derived|ported|taken) (from|on)' \
-     -e 'stackoverflow\.com' -e 'gist\.github\.com'
+     -e 'stackoverflow\.com' -e 'gist\.github\.com' -- ':(exclude,glob)**/.*/skills/**'
    ```
 
    Then look for names other than the project's in copyright lines, and for fonts, pictures, and
-   data. For each piece, note its license, and whether that license's text is here.
+   data. For each piece, note its license, and whether that license's text is here. Do the same for
+   each skill that the checker left out: its `SKILL.md` may name an author and a license, and
+   `skills-lock.json` records where the `skills` installer got it.
 
 Then compare what you found with the usual ways in which a dual license is unfinished:
 
@@ -368,7 +376,8 @@ The header is two lines, in the file's comment syntax:
 ```
 
 1. **Look first.** Name the project's folders of code, or `.` for the whole repository. A folder
-   stands for the files of code in it, without documents, settings, and folders such as `vendor/`:
+   stands for the files of code in it, without documents, settings, folders such as `vendor/`, and
+   the skills of coding agents. Add `--own <folder>` for each skill that the project wrote:
 
    ```bash
    python3 <skill>/scripts/dual_license.py headers --holder "Example Corp." --dry-run .
@@ -395,20 +404,20 @@ The header is two lines, in the file's comment syntax:
 
 ## 8. Verify
 
-1. **Run the checker again.** It should end with `0 problems`. If one is left, such as a package
-   whose build copies the texts in, show what settles it. Read each `look` line too, and be able to
-   say why it is right.
+1. **Run the checker again,** with the same options. It should end with `0 problems`. If one is
+   left, such as a package whose build copies the texts in, show what settles it. Read each `look`
+   line too, and be able to say why it is right.
 2. **Build each package and check what is in it,** with the commands in "Check a built package" in
    `references/manifests.md`. Build into a folder outside the repository. Where a package can't be
    built here, say so in the report.
 3. **Check that the code still works:** run the **Check commands**, and remove any file that they
    leave behind. Then read `git status` and `git diff HEAD`, and make sure that source files changed
    only in comments, and in text that names the license.
-4. **Check that third-party files didn't change.** With the folders from step 2, this prints nothing
-   except a license text that you added:
+4. **Check that third-party files didn't change.** With the folders from step 2, and each skill that
+   the project didn't write, this prints nothing except a license text that you added:
 
    ```bash
-   git status --short -- vendor/ third_party/
+   git status --short -- vendor/ third_party/ .claude/skills/pdf/
    ```
 
 5. **Send the result to the swarm.** Make a second copy with the command from step 1. Give the

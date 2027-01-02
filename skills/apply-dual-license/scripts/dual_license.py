@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a project that offers its code under the MIT License or the Apache License 2.0.
+"""Check a project's dual license, and correct its source headers.
 
     python3 dual_license.py check [FOLDER]
     python3 dual_license.py package FILE ...
@@ -9,7 +9,9 @@
 `check` changes nothing. It compares the project's license files, word for word, with the official
 texts in the assets folder beside this script's folder. It reads the license field of each
 manifest, and it finds packages, READMEs, and source headers that don't offer both licenses. It
-exits with 1 if it finds a problem.
+exits with 1 if it finds a problem. It leaves out folders that hold other projects' work, such as
+vendor/, and the skills of coding agents, such as those in .claude/skills/, and says which. Name a
+skill that the project wrote with --own, here and for `headers`.
 
 `package` changes nothing either. It reads packages that are already built, such as `.crate`,
 `.tgz`, `.whl`, `.gem`, `.nupkg`, and `.jar` files, and checks that each one holds both texts.
@@ -61,10 +63,10 @@ APACHE_SHA256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d3
 TITLES = {"apache": "Apache License", "mit": "MIT License"}
 NAMES = {"apache": "LICENSE-APACHE", "mit": "LICENSE-MIT"}
 
-# Folders that hold other projects' code. `check` leaves them out, and says so.
+# Folders that hold other projects' work. `check` leaves them out, and says so.
 THIRD_PARTY = {
     "vendor", "vendored", "_vendor", "third_party", "third-party", "thirdparty", "3rdparty",
-    "node_modules", "bower_components", "Pods", "Carthage", "third-party-licenses",
+    "node_modules", "bower_components", "Pods", "Carthage", "third-party-licenses", ".tessl",
 }
 # Folders to pass over when Git can't list the project's files.
 BUILT = {".git", ".hg", ".svn", ".venv", "venv", "__pycache__", "target", "build", "dist"}
@@ -462,18 +464,54 @@ def skipped(path: str, skip: list[str]) -> str | None:
     return None
 
 
-def project_files(root: Path, skip: list[str]) -> tuple[list[str], dict[str, list[str]]]:
+def foreign_folder(path: str, own: set[str]) -> str | None:
+    """Return the folder above a file that holds work the project may not have written.
+
+    That is a folder such as vendor/, or one from which a coding agent reads skills, such as
+    .claude/skills/, because a skill can be a copy of another project's. `own` has the folders of
+    the skills that the project wrote.
+    """
+    parts = path.split("/")
+    for i, name in enumerate(parts[:-1]):
+        if name in THIRD_PARTY:
+            return "/".join(parts[:i + 1])
+        if re.match(r"\.\w", name) and parts[i + 1:-1][:1] == ["skills"] \
+                and "/".join(parts[:i + 3]) not in own:
+            return "/".join(parts[:i + 2])
+    return None
+
+
+def skill_of(path: str, own: set[str]) -> str | None:
+    """Return the folder of the skill that a file is in, unless the project wrote the skill."""
+    folder = foreign_folder(path, own)
+    if folder is None or not folder.endswith("/skills"):
+        return None
+    return "/".join(path.split("/")[:folder.count("/") + 2])
+
+
+def own_skills(names: list[str], root: Path) -> set[str]:
+    """Return the folders that --own names, as paths from the project's root."""
+    own = set()
+    for name in names:
+        folder = Path(name) if Path(name).is_dir() else root / name
+        # A skill's folder can be a link to another folder of skills, so keep both paths.
+        places = {Path(os.path.relpath(at, root)).as_posix()
+                  for at in (folder.parent.resolve() / folder.name, folder.resolve())}
+        if not folder.is_dir() or not any(skill_of(f"{at}/.", set()) == at for at in places):
+            sys.exit(f"{name} isn't the folder of a skill, such as .claude/skills/pdf")
+        own |= places
+    return own
+
+
+def project_files(root: Path, skip: list[str],
+                  own: set[str]) -> tuple[list[str], dict[str, list[str]]]:
     """List the project's own files, and the files left out of each folder."""
     kept: list[str] = []
     left: dict[str, list[str]] = defaultdict(list)
     for path in all_files(root):
-        folders = path.split("/")[:-1]
-        named = skipped(path, skip)
-        third = next((i for i, name in enumerate(folders) if name in THIRD_PARTY), None)
-        if named is not None:
-            left[named].append(path)
-        elif third is not None:
-            left["/".join(folders[:third + 1])].append(path)
+        folder = skipped(path, skip) or foreign_folder(path, own)
+        if folder is not None:
+            left[folder].append(path)
         elif (root / path).is_file():
             kept.append(path)
         elif (root / path).is_dir() and not (root / path).is_symlink():
@@ -484,9 +522,9 @@ def project_files(root: Path, skip: list[str]) -> tuple[list[str], dict[str, lis
 class Project:
     """The project's files, and the license files in each folder."""
 
-    def __init__(self, root: Path, skip: list[str]) -> None:
+    def __init__(self, root: Path, skip: list[str], own: set[str]) -> None:
         self.root = root
-        self.files, self.left = project_files(root, skip)
+        self.files, self.left = project_files(root, skip, own)
         self.official = official()
         self.report = Report()
         self.licenses: dict[str, list[File]] = defaultdict(list)
@@ -1331,8 +1369,6 @@ def rewrite(path: Path, arguments: argparse.Namespace, texts: Official) -> tuple
     style = style_of(str(path))
     if path.is_symlink() or not path.is_file():
         return "left", "not a regular file"
-    if THIRD_PARTY & set(Path(os.path.relpath(path)).parts[:-1]):
-        return "left", "in a folder for other projects' code"
     if style is None:
         return "left", "a kind of file this script can't write comments in"
     data = path.read_bytes()
@@ -1448,14 +1484,23 @@ def run_check(arguments: argparse.Namespace) -> int:
     root = Path(arguments.folder).resolve()
     if not root.is_dir():
         sys.exit(f"{root} isn't a folder")
-    project = Project(root, arguments.skip)
+    own = own_skills(arguments.own, root)
+    project = Project(root, arguments.skip, own)
     print(f"Checked {len(project.files)} files in {root}")
     for folder, files in sorted(project.left.items()):
-        print(f"Left out {folder}: {len(files)} file{'s' * (len(files) != 1)}")
-        if (root / folder).is_dir() and not any(
-                is_license_name(path.rpartition("/")[2]) for path in files):
-            project.report.add("Third-party code", "look", f"{folder} has no license file. Check "
-                               "that its code holds the text of each license it is under")
+        skills = sorted({skill for path in files if (skill := skill_of(path, own))})
+        names = ", ".join(skill.rpartition("/")[2] for skill in skills)
+        print(f"Left out {folder}: {len(files)} file{'s' * (len(files) != 1)}"
+              + f", in the skill{'s' * (len(skills) != 1)} {names}" * bool(skills))
+        # A skill keeps its license file at its top, and files further down can be anything.
+        licensed = {path.rpartition("/")[0] if skills else folder for path in files
+                    if is_license_name(path.rpartition("/")[2])}
+        bare = [place for place in skills or [folder] if place not in licensed
+                and (root / place).is_dir() and not (root / place).is_symlink()]
+        if bare:
+            project.report.add("Third-party code", "look", f"no license file in {', '.join(bare)}. "
+                               "Where another project wrote the code, check that the text of its "
+                               "license is there")
     check_texts(project)
     packages = check_packages(project)
     check_readmes(project, packages)
@@ -1472,20 +1517,36 @@ def run_package(arguments: argparse.Namespace) -> int:
 
 def run_headers(arguments: argparse.Namespace) -> int:
     texts = official()
-    files = []
-    for name in arguments.files:
-        folder = Path(name)
-        files += [name] if not folder.is_dir() else [
-            os.path.normpath(folder / path) for path in project_files(folder, [])[0]
-            if is_code(path)]
-    arguments.files = [path for path in files
-                       if not skipped(Path(os.path.normpath(path)).as_posix(), arguments.skip)]
-    if not arguments.files:
-        sys.exit("There is no file of code here")
-    arguments.years = {} if arguments.year or not arguments.add \
-        else years_added(Path(arguments.files[0]).resolve().parent)
+    first = Path(arguments.files[0]).resolve()
+    top = git(first if first.is_dir() else first.parent, "rev-parse", "--show-toplevel")
+    root = Path(top.rstrip("\n") if top else ".").resolve()
+    own = own_skills(arguments.own, root)
+    chosen: dict[str, str] = {}  # Each file's path from the root, and as it was named.
+    skills: dict[str, set[str]] = defaultdict(set)
     done: dict[str, list[str]] = defaultdict(list)
     for name in arguments.files:
+        folder = Path(name) if Path(name).is_dir() else Path(name).parent
+        inside = [Path(name).name] if not Path(name).is_dir() else [
+            path for path in all_files(folder) if is_code(path) and (folder / path).is_file()]
+        place = folder.resolve()
+        for path in inside:
+            file = os.path.normpath(folder / path)
+            at = Path(os.path.relpath(place / path, root)).as_posix()
+            skill = skill_of(at, own)
+            if at in chosen or skipped(Path(file).as_posix(), arguments.skip):
+                continue
+            if skill:
+                skills[skill].add(at)
+            elif foreign_folder(at, own) is None:
+                chosen[at] = file
+            elif not Path(name).is_dir():
+                done["left"].append(f"{file}: in a folder for other projects' code")
+    files = list(chosen.values())
+    if not files and not skills and not done:
+        sys.exit("There is no file of code here")
+    arguments.years = {} if arguments.year or not arguments.add or not files \
+        else years_added(Path(files[0]).resolve().parent)
+    for name in files:
         what, why = rewrite(Path(name), arguments, texts)
         done[what].append(f"{name}: {why}")
     titles = {"changed": "Would change" if arguments.dry_run else "Changed",
@@ -1496,6 +1557,10 @@ def run_headers(arguments: argparse.Namespace) -> int:
             print(f"{title}: {len(done[what])}")
             if what != "same":
                 print("".join(f"  {line}\n" for line in done[what]), end="")
+    if skills:
+        print(f"Skills left out. If this project wrote one, add --own <folder>: {len(skills)}")
+        for skill, paths in sorted(skills.items()):
+            print(f"  {skill}: {len(paths)} file{'s' * (len(paths) != 1)} of code")
     return 0
 
 
@@ -1523,6 +1588,9 @@ def main() -> int:
     check.add_argument("--skip", action="append", default=[], metavar="PATH",
                        help="leave out a file or folder, such as third-party code; repeatable")
     check.add_argument("--all", action="store_true", help="list every file, not the first five")
+    check.add_argument("--own", action="append", default=[], metavar="FOLDER",
+                       help="the folder of a coding agent's skill that the project wrote, which is "
+                            "left out otherwise; repeatable")
     check.set_defaults(run=run_check)
     package = commands.add_parser("package", help="check that built packages hold both texts")
     package.add_argument("files", nargs="+", metavar="FILE", help="a built package")
@@ -1532,6 +1600,9 @@ def main() -> int:
                          help="one of the project's own files, or a folder of them")
     headers.add_argument("--skip", action="append", default=[], metavar="PATH",
                          help="leave out a file or folder inside a folder you name; repeatable")
+    headers.add_argument("--own", action="append", default=[], metavar="FOLDER",
+                         help="the folder of a coding agent's skill that the project wrote, which "
+                              "is left out otherwise; repeatable")
     headers.add_argument("--holder", action="append", required=True, metavar="NAME",
                          help="the copyright holder; repeat it for each name the project has used")
     headers.add_argument("--add", action="store_true",
