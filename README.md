@@ -386,6 +386,24 @@ Doctrina's courses. "Website," at the end of this README, explains how it is bui
   file. With `check`, it only reports what is missing or out of date. It relies on `commits.md`
   and `writing.md`, and uses `dependencies.md`, the language rules, `teaching-materials.md`, and
   `roadmap-and-docs.md` where they are adopted.
+- [`skills/apply-dual-license/`](skills/apply-dual-license/SKILL.md):
+  `/apply-dual-license [check] [headers]` offers a repository's own code under the MIT License or
+  the Apache License 2.0, as each user chooses. Where part of that is there already, it finds what
+  is missing or wrong, such as a changed license text, a copyright line that nobody filled in, or a
+  manifest that names one license, and completes it. A complete dual license has both official texts
+  in the repository and in each published package, the choice in every README and manifest, and the
+  terms for contributions. The skill's own checker, which needs only Python, compares each license
+  file with the official text word for word, looks inside built packages, and corrects source
+  headers that name one license. Only the copyright holders can change a license, so the skill works
+  out who has to agree, drafts the request for you to send, and doesn't write the choice until you
+  confirm that they did. Third-party code keeps its own license. To keep the result accurate, it
+  works with a swarm of agents, separate runs of the LLM with contexts of their own: finders look
+  for code that the project didn't write and for every place that names a license, a skeptic
+  questions who has to agree, reviewers compare the repository before and after, and recipients who
+  see only the finished package say what they may do with it. With `check`, it only reports what is
+  missing or wrong, and with `headers`, it adds a license header to each source file that has none.
+  It relies on `commits.md` and `writing.md`, and uses the language rules, `teaching-materials.md`,
+  and `roadmap-and-docs.md` where they are adopted.
 
 ## Adopt a rule in a repository
 
